@@ -32,6 +32,8 @@ jobs:
         env:
           COLLECT_DEBUG: ${{ inputs.dry_run && 'debug' || '' }}
         run: python3 tools/collect.py
+      - name: Rebuild the city, type and rink pages with the new times
+        run: python3 tools/build_seo.py
       - name: Keep page dumps (test runs)
         if: ${{ always() && inputs.dry_run }}
         uses: actions/upload-artifact@v4
@@ -41,9 +43,9 @@ jobs:
       - name: Publish if anything changed
         if: ${{ !inputs.dry_run }}
         run: |
-          if git diff --quiet index.html; then echo "No changes"; exit 0; fi
+          if [ -z "$(git status --porcelain -- . ':!debug')" ]; then echo "No changes"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html
+          git add -A -- . ':!debug'
           git commit -m "Live times from booking lists ($(TZ=America/Vancouver date '+%b %-d %-I:%M %p'))"
           for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && break; sleep 5; done

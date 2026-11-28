@@ -1,7 +1,9 @@
 """Builds the search-friendly pages of icetimes.ca from the schedule inside index.html.
 
-Run from the repository root after index.html's SNAPSHOT changes:
+Run from the repository root after index.html's SNAPSHOT or LIVE data changes:
     python3 tools/build_seo.py
+The collector (tools/collect.py) runs it after every update, so the pages show the next 7 days:
+live times from the booking pages where we read them, and the weekly pattern everywhere else.
 
 It writes:
   <city>/index.html      one page per city   (e.g. burnaby/index.html)
@@ -47,7 +49,42 @@ def load():
     m = re.search(r"Last updated <b>([^<]+)</b>", s)
     v = re.search(r"const VALID_TO = (\{.*?\});", s, re.S)
     VALID_TO.update(json.loads(v.group(1)) if v else {})
-    return s, rows, (m.group(1) if m else "")
+    lv = re.search(r"/\*LIVE\*/const LIVE = (\{.*?\});/\*/LIVE\*/", s, re.S)
+    live = json.loads(lv.group(1)) if lv else {"cover": [], "rows": []}
+    return s, rows, live, (m.group(1) if m else "")
+
+
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def cancelled_on(notes, d):
+    """Same rule as the finder: a note like 'Cancelled Dec 2 & 9' cancels those dates."""
+    if not notes or not re.search(r"cancel", notes, re.I):
+        return False
+    for m in re.finditer(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\s+(\d{1,2})((?:\s*(?:&|,|and)\s*\d{1,2}\b)*)", notes):
+        if m.group(1) == MONTHS[d.month - 1] and d.day in [int(m.group(2))] + [int(x) for x in re.findall(r"\d{1,2}", m.group(3))]:
+            return True
+    return False
+
+
+def week_rows(snap, live, start):
+    """The next 7 days, exactly as the finder shows them: dated rows read from booking pages where a rink is covered,
+    the weekly pattern everywhere else (minus dated cancellations and anything past the city's published schedule)."""
+    cover = live.get("cover", [])
+    covered = lambda r, iso: any(c["rink"] == r["rink"] and r["type"] in c["types"] and c["from"] <= iso <= c["to"] for c in cover)
+    out = []
+    for k in range(7):
+        d = start + datetime.timedelta(days=k)
+        iso, dow = d.isoformat(), DAYS[d.weekday()]
+        out += [dict(r, date=iso) for r in live.get("rows", []) if r.get("date") == iso]
+        out += [dict(r, date=iso) for r in snap if r["day"] == dow and not covered(r, iso) and not cancelled_on(r.get("notes"), d)
+                and not (VALID_TO.get(r["city"]) and iso > VALID_TO[r["city"]])]
+    return out
+
+
+def date_label(iso, short=False):
+    d = datetime.date.fromisoformat(iso)
+    return f'{d.strftime("%a" if short else "%A")}, {d.strftime("%b")} {d.day}'
 
 
 VALID_TO = {}          # city -> last date its published ice schedule covers (from index.html)
@@ -63,8 +100,11 @@ def parse_upd(txt):
         return None
 
 
-def upd_line(d):
+def upd_line(d, daily=False):
     """Visible freshness line under each page's heading."""
+    if d and daily:
+        return (f'<p class="upd">Updated <time datetime="{d.isoformat()}">{d.strftime("%b")} {d.day}, {d.year}</time>'
+                f' · the next 7 days · times checked against official booking pages twice a day</p>')
     if not d:
         return '<p class="upd">Refreshed weekly from official schedules</p>'
     nxt = d + datetime.timedelta(days=7)
@@ -83,6 +123,8 @@ def events_ld(rows, place_id, upd, city, kind):
     """schema.org Events with a weekly Schedule, one per session (days grouped). kind: 'ice' or 'gym'."""
     if not upd:
         return []
+    if rows and rows[0].get("date"):
+        return dated_events(rows, place_id, city)
     end = VALID_TO.get(city) if kind == "ice" else None
     end = datetime.date.fromisoformat(end) if end else upd + datetime.timedelta(days=13)
     groups = defaultdict(list)
@@ -155,7 +197,30 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
 PIN = '<svg viewBox="0 0 26 34" aria-hidden="true"><path d="M13 1C6.4 1 1 6.3 1 12.9 1 22 13 33 13 33s12-11 12-20.1C25 6.3 19.6 1 13 1z" fill="#d7262e"/><ellipse cx="13" cy="12.5" rx="6.5" ry="3.4" fill="#0b2d6b"/><ellipse cx="13" cy="11.3" rx="6.5" ry="3.4" fill="#fff"/></svg>'
 
 
-def page(path, title, desc, h1, crumbs, body, jsonld, modified=None):
+def dated_events(rows, place_id, city):
+    """One schema.org Event per real session in the next 7 days."""
+    out = []
+    for r in sorted(rows, key=lambda r: (r["date"], r["start"])):
+        d = datetime.date.fromisoformat(r["date"])
+        a, b = r["start"], min(r["end"], 1439)
+        st = datetime.datetime.combine(d, datetime.time(a // 60 % 24, a % 60), TZ)
+        en = datetime.datetime.combine(d, datetime.time(b // 60, b % 60), TZ)
+        name, label, ages, cost = r["session"], r["type"], r.get("ages", ""), r.get("cost", "")
+        ev = {"@type": "Event", "name": name if label.lower() in name.lower() else f"{name} ({label})",
+              "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled",
+              "startDate": st.isoformat(), "endDate": en.isoformat(), "location": {"@id": place_id},
+              "description": ", ".join(x for x in [label, f"ages {ages}" if ages and ages[0].isdigit() else ages, cost] if x)}
+        pr = price_of(cost)
+        if pr is not None:
+            ev["isAccessibleForFree"] = pr == "0"
+            ev["offers"] = {"@type": "Offer", "price": pr, "priceCurrency": "CAD", "url": f"{SITE}/how-to-book/#{htb_anchor(city, r.get('priv'))}"}
+            if r.get("full"):
+                ev["offers"]["availability"] = "https://schema.org/SoldOut"
+        out.append(ev)
+    return out
+
+
+def page(path, title, desc, h1, crumbs, body, jsonld, modified=None, daily=False):
     url = f"{SITE}/{path}"
     if modified:
         node = {"@type": "WebPage", "@id": url, "url": url, "name": title, "dateModified": modified.isoformat(),
@@ -190,10 +255,10 @@ def page(path, title, desc, h1, crumbs, body, jsonld, modified=None):
 <header class="top"><a class="brand" href="/">{PIN}<span>OPEN ICE <b>FINDER</b></span></a><a href="/">Search all times →</a></header>
 <nav class="crumbs" aria-label="Breadcrumb">{crumbs}</nav>
 <h1>{e(h1)}</h1>
-{upd_line(modified)}
+{upd_line(modified, daily)}
 {body}
 <footer>
-<p><b>Check the rink's website before you go.</b> Times are copied every week from city and rink schedules and can change at short notice (tournaments, holidays, maintenance).</p>
+<p><b>Check the rink's website before you go.</b> {"Times are checked against city and rink booking pages twice a day" if daily else "Times are copied every week from city and rink schedules"} and can change at short notice (tournaments, holidays, maintenance).</p>
 <p>© {datetime.date.today().year} Open Ice Finder · icetimes.ca · Not affiliated with any city or recreation provider. Questions or a wrong time? Email feedback@icetimes.ca.</p>
 </footer>
 </div>
@@ -204,15 +269,20 @@ def page(path, title, desc, h1, crumbs, body, jsonld, modified=None):
 
 def schedule_tables(rows, show_city, show_rink=True):
     out = []
-    for d in DAYS:
-        day = sorted([r for r in rows if r["day"] == d], key=lambda r: (r["start"], r["rink"]))
+    if not rows:
+        return '<p class="muted">Nothing on the schedule for the next 7 days. Check back soon, or see the rink\'s own site.</p>'
+    keys = sorted({r["date"] for r in rows}) if rows[0].get("date") else DAYS
+    for d in keys:
+        day = sorted([r for r in rows if (r.get("date") or r["day"]) == d], key=lambda r: (r["start"], r["rink"]))
         if not day:
             continue
-        out.append(f'<h3>{DAY_NAME[d]} <span class="muted">· {len(day)} session{"s" if len(day) != 1 else ""}</span></h3>')
+        head = date_label(d) if rows[0].get("date") else DAY_NAME[d]
+        out.append(f'<h3>{head} <span class="muted">· {len(day)} session{"s" if len(day) != 1 else ""}</span></h3>')
         out.append("<table><thead><tr><th>Time</th><th>Session</th>" + ("<th>Rink</th>" if show_rink else "")
                    + ("<th>City</th>" if show_city else "") + '<th class="hide">Cost</th></tr></thead><tbody>')
         for r in day:
             tag = '<span class="tag">Private rink · book online</span>' if r.get("priv") else ""
+            tag += '<span class="tag">Full</span>' if r.get("full") else ""
             ages = f' <span class="muted">· {e(r["ages"])}</span>' if r.get("ages") else ""
             out.append(f'<tr><td class="t">{fmt(r["start"])}–{fmt(r["end"])}</td>'
                        f'<td><span class="ty" style="color:{TYPE_COLOR.get(r["type"], "#333")}">{e(r["type"])}</span><br>{e(r["session"])}{ages}</td>'
@@ -222,16 +292,17 @@ def schedule_tables(rows, show_city, show_rink=True):
     return "\n".join(out)
 
 
-def rink_list(rows):
+def rink_list(base, rows):
     by = defaultdict(list)
-    for r in rows:
+    for r in base:
         by[(r["rink"], r["city"], r["address"])].append(r)
     items = []
-    for (rk, city, addr), rs in sorted(by.items()):
-        types = ", ".join(t for t, _ in Counter(r["type"] for r in rs).most_common())
+    for (rk, city, addr), pattern in sorted(by.items()):
+        rs = [r for r in rows if r["rink"] == rk]
+        types = ", ".join(t for t, _ in Counter(r["type"] for r in pattern).most_common())
         maps = "https://www.google.com/maps/search/?api=1&query=" + re.sub(r"\s+", "+", f"{rk}, {addr}, BC")
         priv = " · private rink, book online" if any(r.get("priv") for r in rs) else ""
-        items.append(f'<li><b><a href="/places/{slug(rk)}/">{e(rk)}</a></b><a href="{e(maps)}" rel="noopener">{e(addr)}</a><br><span class="muted">{len(rs)} sessions this week · {e(types)}{priv}</span></li>')
+        items.append(f'<li><b><a href="/places/{slug(rk)}/">{e(rk)}</a></b><a href="{e(maps)}" rel="noopener">{e(addr)}</a><br><span class="muted">{len(rs)} sessions in the next 7 days · {e(types)}{priv}</span></li>')
     return '<ul class="rinks">' + "".join(items) + "</ul>"
 
 
@@ -442,7 +513,7 @@ def prune(base, keep):
             os.rmdir(dirpath)
 
 
-def build_places_and_sports(ice, when):
+def build_places_and_sports(snap, ice, when):
     gym, gym_upd = load_sports()
     UPD["gym"] = parse_upd(gym_upd)
     gym_when = f"Collected {gym_upd}" if gym_upd else when
@@ -450,55 +521,58 @@ def build_places_and_sports(ice, when):
 
     # ---------- places ----------
     venues = {}
+    for r in snap:   # every rink keeps its page, even in a week with nothing on
+        v = venues.setdefault(r["rink"], {"city": r["city"], "address": r["address"], "ice": [], "gym": [], "priv": False, "rinktypes": Counter()})
+        v["priv"] |= bool(r.get("priv")); v["rinktypes"][r["type"]] += 1
     for r in ice:
-        v = venues.setdefault(r["rink"], {"city": r["city"], "address": r["address"], "ice": [], "gym": [], "priv": False})
-        v["ice"].append(r); v["priv"] |= bool(r.get("priv"))
+        venues[r["rink"]]["ice"].append(r)
     for r in gym:
-        v = venues.setdefault(r["venue"], {"city": r["city"], "address": r["address"], "ice": [], "gym": [], "priv": False})
+        v = venues.setdefault(r["venue"], {"city": r["city"], "address": r["address"], "ice": [], "gym": [], "priv": False, "rinktypes": Counter()})
         v["gym"].append(r)
     by_city = defaultdict(list)
     for name, v in sorted(venues.items()):
         by_city[v["city"]].append(name)
         n_ice, n_gym = len(v["ice"]), len(v["gym"])
-        kinds = [TYPES[t][2] for t, _ in Counter(r["type"] for r in v["ice"]).most_common(3)]
+        has_ice = bool(v["rinktypes"])
+        kinds = [TYPES[t][2] for t, _ in v["rinktypes"].most_common(3)]
         kinds += [SPORT_INFO[k][2] for k, _ in Counter(r["sport"] for r in v["gym"]).most_common(4)]
         kind_txt = ", ".join(kinds[:-1]) + (" and " + kinds[-1] if len(kinds) > 1 else (kinds[0] if kinds else ""))
         ps = slug(name)
-        short = [SHORT_ICE[t] for t, _ in Counter(r["type"] for r in v["ice"]).most_common()]
+        short = [SHORT_ICE[t] for t, _ in v["rinktypes"].most_common()]
         short = list(dict.fromkeys(short + [SPORT_INFO[k][1] for k, _ in Counter(r["sport"] for r in v["gym"]).most_common()]))
         title = f"{name} Drop-in Times: {', '.join(short[:3])} | Open Ice Finder"
         if len(title) > 95:
             title = f"{name} Drop-in Times: {', '.join(short[:2])} | Open Ice Finder"
-        desc = (f"This week's drop-in times at {name}, {v['city']}: {n_ice + n_gym} sessions including {kind_txt}. "
-                f"Times, prices, how to book and directions, updated weekly.")
+        desc = (f"Drop-in times at {name}, {v['city']} for the next 7 days: {n_ice + n_gym} sessions including {kind_txt}. "
+                f"Times, prices, how to book and directions, updated {'daily' if has_ice else 'weekly'}.")
         maps = "https://www.google.com/maps/search/?api=1&query=" + re.sub(r"\s+", "+", f"{name}, {v['address']}, BC")
         book = f'<a href="/how-to-book/#{htb_anchor(v["city"], v["priv"])}">How booking works here →</a>'
         btns = []
-        if n_ice:
+        if has_ice:
             btns.append(f'<a class="cta" href="/?city={e(v["city"])}&amp;week=1">Ice times in {e(v["city"])} →</a>')
         if n_gym:
             top = Counter(r["sport"] for r in v["gym"]).most_common(1)[0][0]
             btns.append(f'<a class="cta{" alt" if n_ice else ""}" href="/sports/?city={e(v["city"])}&amp;week=1#{top}">Drop-in sports in {e(v["city"])} →</a>')
-        body = (f'<p class="lead"><b>{n_ice + n_gym} drop-in sessions</b> this week at {e(name)}: {e(kind_txt)}.</p>'
+        body = (f'<p class="lead"><b>{n_ice + n_gym} drop-in sessions</b> in the next 7 days at {e(name)}: {e(kind_txt)}.</p>'
                 f'<p class="addr">📍 <a href="{e(maps)}" rel="noopener">{e(v["address"])}</a> · {e(v["city"])}'
                 + (' · <span class="tag">Private rink · book online</span>' if v["priv"] else "") + f'</p><p class="muted">{book}</p>'
                 + "".join(btns))
-        if n_ice:
-            body += f'<h2>Ice times this week</h2><p class="muted">{e(when)}.</p>{schedule_tables(v["ice"], False, False)}'
+        if has_ice:
+            body += f'<h2>Ice times for the next 7 days</h2><p class="muted">{e(when)}.</p>{schedule_tables(v["ice"], False, False)}'
         if n_gym:
             body += f'<h2>Gym &amp; court sports this week</h2><p class="muted">{e(gym_when)}.</p>{gym_tables(v["gym"], False, False)}'
         others = sorted(n for n, w in venues.items() if w["city"] == v["city"] and n != name)[:12]
         if others:
             body += f'<h2>Other places in {e(v["city"])}</h2><ul class="links">' + "".join(f'<li><a href="/places/{slug(o)}/">{e(o)}</a></li>' for o in others) + "</ul>"
         pid = f"{SITE}/places/{ps}/#place"
-        place = {"@type": "IceRink" if n_ice and not n_gym else "SportsActivityLocation", "@id": pid, "name": name, "url": f"{SITE}/places/{ps}/",
+        place = {"@type": "IceRink" if has_ice and not n_gym else "SportsActivityLocation", "@id": pid, "name": name, "url": f"{SITE}/places/{ps}/",
                  "address": {"@type": "PostalAddress", "streetAddress": v["address"].rsplit(",", 1)[0], "addressLocality": v["city"],
                              "addressRegion": "BC", "addressCountry": "CA"}}
         ld = {"@context": "https://schema.org", "@graph": [ld_crumbs(("Open Ice Finder", "/"), (v["city"], f"/{slug(v['city'])}/") if os.path.isdir(os.path.join(ROOT, slug(v["city"]))) else ("Places", "/places/"), (name, f"/places/{ps}/")), place]
               + events_ld(v["ice"], pid, UPD["ice"], v["city"], "ice") + events_ld(v["gym"], pid, UPD["gym"], v["city"], "gym")}
-        mod = max([d for d, n in ((UPD["ice"], n_ice), (UPD["gym"], n_gym)) if d and n], default=None)
+        mod = max([d for d, n in ((UPD["ice"], has_ice), (UPD["gym"], n_gym)) if d and n], default=None)
         cr = f'<a href="/">Open Ice Finder</a> › <a href="/places/">Places</a> › {e(name)}'
-        write(f"places/{ps}", page(f"places/{ps}/", title, desc, f"{name}: drop-in times", cr, body, ld, mod))
+        write(f"places/{ps}", page(f"places/{ps}/", title, desc, f"{name}: drop-in times", cr, body, ld, mod, daily=has_ice))
         paths.append(f"places/{ps}/")
 
     # places index
@@ -506,7 +580,7 @@ def build_places_and_sports(ice, when):
     for city in sorted(by_city):
         lis.append(f'<h2>{e(city)}</h2><ul class="links">' + "".join(f'<li><a href="/places/{slug(n)}/">{e(n)}</a></li>' for n in sorted(by_city[city])) + "</ul>")
     write("places", page("places/", "Rinks & Community Centres with Drop-in Times – Metro Vancouver | Open Ice Finder",
-                         f"Drop-in skating, hockey and gym sports schedules for {len(venues)} rinks and community centres across the Lower Mainland, updated weekly.",
+                         f"Drop-in skating, hockey and gym sports schedules for {len(venues)} rinks and community centres across the Lower Mainland, updated daily.",
                          "Rinks & community centres", crumbs("Places"),
                          f'<p class="lead">This week\'s drop-in schedule for each of the {len(venues)} rinks and community centres on Open Ice Finder.</p>' + "".join(lis),
                          {"@context": "https://schema.org", **ld_crumbs(("Open Ice Finder", "/"), ("Places", "/places/"))},
@@ -567,10 +641,9 @@ GLANCE_GROUPS = [("Stick & puck", ["Stick & Puck"]), ("Drop-in hockey & shinny",
 
 def glance_block(rows, upd):
     """Plain-text copy of the week's ice times on the main page, for readers that don't run JavaScript (search engines, AI assistants)."""
-    when = (f'Updated <time datetime="{upd.isoformat()}">{upd.strftime("%b")} {upd.day}, {upd.year}</time>, next update by '
-            f'{(upd + datetime.timedelta(days=7)).strftime("%b")} {(upd + datetime.timedelta(days=7)).day}.') if upd else "Updated weekly."
-    out = [f'<!--GLANCE--><section class="browse glance" aria-labelledby="glanceH"><details><summary><h2 id="glanceH">This week\'s ice times as a plain list</h2></summary>'
-           f'<p>{when} Weekly drop-in times across Metro Vancouver, copied from official city and rink schedules; times repeat each week unless noted. '
+    when = f'Updated <time datetime="{upd.isoformat()}">{upd.strftime("%b")} {upd.day}, {upd.year}</time>.' if upd else "Updated daily."
+    out = [f'<!--GLANCE--><section class="browse glance" aria-labelledby="glanceH"><details><summary><h2 id="glanceH">The next 7 days of ice times as a plain list</h2></summary>'
+           f'<p>{when} Drop-in times across Metro Vancouver for the next 7 days, checked against official city and rink booking pages twice a day. '
            f'Check the rink\'s website before you go. Booking rules: <a href="/how-to-book/">how to book</a>.</p>']
     for title, types in GLANCE_GROUPS:
         rs = [r for r in rows if r["type"] in types]
@@ -579,74 +652,77 @@ def glance_block(rows, upd):
         out.append(f"<h3>{e(title)}</h3>")
         for city in sorted({r["city"] for r in rs}):
             items = []
-            for r in sorted((r for r in rs if r["city"] == city), key=lambda r: (WD[r["day"]], r["start"], r["rink"])):
+            for r in sorted((r for r in rs if r["city"] == city), key=lambda r: (r["date"], r["start"], r["rink"])):
                 pr = price_of(r.get("cost"))
-                extra = [x for x in [r.get("ages") or "", "free" if pr == "0" else f"${pr}" if pr else "",
+                extra = [x for x in [r.get("ages") or "", "full" if r.get("full") else "", "free" if pr == "0" else f"${pr}" if pr else "",
                                      "book online" if r.get("priv") else ""] if x]
                 nm = "" if r["session"].strip().lower() in (r["type"].lower(), "public skate", "stick & puck") else f' {e(r["session"])},'
-                items.append(f'{r["day"]} {fmt(r["start"])}–{fmt(r["end"])}{nm} {e(r["rink"])}' + (f' ({e(", ".join(extra))})' if extra else ""))
+                items.append(f'{date_label(r["date"], True)} {fmt(r["start"])}–{fmt(r["end"])}{nm} {e(r["rink"])}' + (f' ({e(", ".join(extra))})' if extra else ""))
             out.append(f'<p><b><a href="/{slug(city)}/">{e(city)}</a>:</b> ' + "; ".join(items) + ".</p>")
     out.append("</details></section><!--/GLANCE-->")
     return "".join(out)
 
 
 def main():
-    idx, rows, updated = load()
+    idx, snap, live, updated = load()
     UPD["ice"] = parse_upd(updated)
-    cities = sorted({r["city"] for r in rows})
-    types_present = {r["type"] for r in rows}
+    rows = week_rows(snap, live, datetime.datetime.now(TZ).date())
+    cities = sorted({r["city"] for r in snap})
+    types_present = {r["type"] for r in snap}
     clinks, tlinks = links_block(cities, types_present)
     more = f'<h2>Other cities</h2><ul class="links">{clinks}</ul><h2>By type of ice time</h2><ul class="links">{tlinks}</ul>'
-    when = f"Updated {e(updated)}" if updated else "Updated weekly"
+    when = f"Updated {e(updated)}" if updated else "Updated daily"
     paths = []
 
     for city in cities:
         rs = [r for r in rows if r["city"] == city]
-        nr = len({r["rink"] for r in rs})
-        tc = Counter(r["type"] for r in rs)
+        base = [r for r in snap if r["city"] == city]
+        nr = len({r["rink"] for r in base})
+        tc = Counter(r["type"] for r in base)
         kinds = ", ".join(TYPES[t][2] for t, _ in tc.most_common(4))
         title = f"Public Skating & Drop-in Hockey in {city} – This Week's Times | Open Ice Finder"
-        desc = (f"This week's drop-in ice times in {city}, BC: {len(rs)} sessions at {nr} rink{'s' if nr != 1 else ''}, "
-                f"including {kinds}. Times, prices and booking rules, updated weekly.")
+        desc = (f"Drop-in ice times in {city}, BC for the next 7 days: {len(rs)} sessions at {nr} rink{'s' if nr != 1 else ''}, "
+                f"including {kinds}. Times, prices and booking rules, updated daily.")
         h1 = f"Drop-in skating & hockey in {city}"
-        body = (f'<p class="lead">This week\'s public skating, stick &amp; puck, drop-in hockey and other drop-in ice times at '
-                f'{nr} rink{"s" if nr != 1 else ""} in {e(city)}: <b>{len(rs)} sessions</b>. {when}, collected from official schedules.</p>'
+        body = (f'<p class="lead">Public skating, stick &amp; puck, drop-in hockey and other drop-in ice times for the next 7 days at '
+                f'{nr} rink{"s" if nr != 1 else ""} in {e(city)}: <b>{len(rs)} sessions</b>. {when}, checked against official booking pages.</p>'
                 f'<a class="cta" href="/?city={e(city)}&amp;week=1">Open the finder for {e(city)} →</a>'
                 f'<p class="muted"><a href="/how-to-book/#{slug(city) if slug(city) in HTB_IDS else "canlan"}">How booking works in {e(city)} →</a></p>'
                 f'<p class="muted">The finder adds filters for time and type, distance from where you are, a map for each session and directions.</p>'
-                f'<h2>Rinks in {e(city)}</h2>{rink_list(rs)}<h2>This week\'s ice times in {e(city)}</h2>{schedule_tables(rs, False)}{more}')
+                f'<h2>Rinks in {e(city)}</h2>{rink_list(base, rs)}<h2>Ice times in {e(city)} for the next 7 days</h2>{schedule_tables(rs, False)}{more}')
         ld = {"@context": "https://schema.org", "@graph": [
             {"@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "Open Ice Finder", "item": SITE + "/"},
                 {"@type": "ListItem", "position": 2, "name": city, "item": f"{SITE}/{slug(city)}/"}]},
             {"@type": "ItemList", "name": f"Ice rinks with drop-in times in {city}", "itemListElement": [
-                {"@type": "ListItem", "position": i + 1, "item": it} for i, it in enumerate(rink_ld(rs))]}]}
+                {"@type": "ListItem", "position": i + 1, "item": it} for i, it in enumerate(rink_ld(base))]}]}
         path = f"{slug(city)}/"
         os.makedirs(os.path.join(ROOT, slug(city)), exist_ok=True)
-        open(os.path.join(ROOT, slug(city), "index.html"), "w", encoding="utf-8").write(page(path, title, desc, h1, crumbs(city), body, ld, UPD["ice"]))
+        open(os.path.join(ROOT, slug(city), "index.html"), "w", encoding="utf-8").write(page(path, title, desc, h1, crumbs(city), body, ld, UPD["ice"], daily=True))
         paths.append(path)
 
     for t, (sl, noun, plural) in TYPES.items():
         rs = [r for r in rows if r["type"] == t]
-        if not rs:
+        base = [r for r in snap if r["type"] == t]
+        if not base:
             continue
-        nc = len({r["city"] for r in rs}); nr = len({r["rink"] for r in rs})
+        nc = len({r["city"] for r in base}); nr = len({r["rink"] for r in base})
         title = f"{noun} Times in Vancouver & the Lower Mainland – This Week | Open Ice Finder"
-        desc = (f"Every drop-in {plural.rstrip('s') if plural.endswith('sessions') else plural} time this week across Metro Vancouver: "
-                f"{len(rs)} sessions at {nr} rinks in {nc} cities. Times, prices and booking rules, updated weekly.")
+        desc = (f"Every drop-in {plural.rstrip('s') if plural.endswith('sessions') else plural} time in the next 7 days across Metro Vancouver: "
+                f"{len(rs)} sessions at {nr} rinks in {nc} cities. Times, prices and booking rules, updated daily.")
         h1 = f"{noun} in Vancouver & the Lower Mainland"
-        bycity = Counter(r["city"] for r in rs)
+        bycity = {c: sum(r["city"] == c for r in rs) for c in {r["city"] for r in base}}
         citylist = " ".join(f'<li><a href="/{slug(c)}/">{e(c)}</a> <span class="muted">({n})</span></li>' for c, n in sorted(bycity.items()))
-        body = (f'<p class="lead">All {e(plural)} on this week\'s schedules across Metro Vancouver: <b>{len(rs)} sessions</b> at {nr} rinks in {nc} cities. '
-                f'{when}, collected from official city and rink schedules.</p>'
+        body = (f'<p class="lead">All {e(plural)} in the next 7 days across Metro Vancouver: <b>{len(rs)} sessions</b> at {nr} rinks in {nc} cities. '
+                f'{when}, checked against official city and rink booking pages.</p>'
                 f'<a class="cta" href="/?type={e(t)}&amp;week=1">Find {e(noun.lower())} near you →</a>'
                 f'<h2>By city</h2><ul class="links">{citylist}</ul>'
-                f'<h2>This week\'s {e(noun.lower())} times</h2>{schedule_tables(rs, True)}{more}')
+                f'<h2>{e(noun)} times for the next 7 days</h2>{schedule_tables(rs, True)}{more}')
         ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Open Ice Finder", "item": SITE + "/"},
             {"@type": "ListItem", "position": 2, "name": noun, "item": f"{SITE}/{sl}/"}]}
         os.makedirs(os.path.join(ROOT, sl), exist_ok=True)
-        open(os.path.join(ROOT, sl, "index.html"), "w", encoding="utf-8").write(page(f"{sl}/", title, desc, h1, crumbs(noun), body, ld, UPD["ice"]))
+        open(os.path.join(ROOT, sl, "index.html"), "w", encoding="utf-8").write(page(f"{sl}/", title, desc, h1, crumbs(noun), body, ld, UPD["ice"], daily=True))
         paths.append(f"{sl}/")
 
     # how-to-book guide
@@ -661,7 +737,7 @@ def main():
     paths.append("how-to-book/")
 
     # places + sport pages
-    more_paths, hub_links, places_by_city = build_places_and_sports(rows, when)
+    more_paths, hub_links, places_by_city = build_places_and_sports(snap, rows, when)
     paths += more_paths
 
     # remove pages for cities/types that dropped out of the data
@@ -686,10 +762,10 @@ def main():
     if idx2 != idx:
         open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(idx2)
 
-    today = datetime.date.today().isoformat()
+    today = datetime.datetime.now(TZ).date().isoformat()
     urls = [SITE + "/", SITE + "/sports/", SITE + "/nyc/"] + [f"{SITE}/{p}" for p in paths]  # /sports/ is the multi-sport Drop-in Finder; /nyc/ the NYC finder
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    sm += [f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>weekly</changefreq></url>" for u in urls]
+    sm += [f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>{'weekly' if '/sports/' in u[len(SITE):] or u.endswith('/how-to-book/') else 'daily'}</changefreq></url>" for u in urls]
     sm.append("</urlset>")
     open(os.path.join(ROOT, "sitemap.xml"), "w").write("\n".join(sm) + "\n")
     open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
