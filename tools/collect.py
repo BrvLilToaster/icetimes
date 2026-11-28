@@ -61,31 +61,42 @@ def load_snapshot():
     return s, json.loads(re.search(r"const SNAPSHOT = (\[.*?\]);", s, re.S).group(1))
 
 
-def template_for(snap, rink, typ, day, start, name):
-    """Copy details (cost, booking, ages, notes...) from the weekly row this session belongs to."""
-    same = [r for r in snap if r["rink"] == rink and r["type"] == typ]
-    for r in same:
-        if r["day"] == day and r["start"] == start:
-            return r, True
-    norm = lambda x: re.sub(r"[^a-z0-9+]+", " ", x.lower()).strip()
-    for r in same:
-        if norm(r["session"]) == norm(name):
-            return r, False
-    any_rink = [r for r in snap if r["rink"] == rink]
-    return (same or any_rink or [None])[0], False
+def words(x):
+    w = set(re.findall(r"[a-z0-9+]+", x.lower())) - {"and", "the", "drop", "in", "&", "a"}
+    return {t[:-1] if len(t) > 3 and t.endswith("s") else t for t in w}
+
+
+def best_template(snap, rink, typ, name):
+    w, best, score = words(name), None, 0.0
+    for r in snap:
+        if r["rink"] != rink or (typ and r["type"] != typ):
+            continue
+        o = words(r["session"])
+        sc = len(w & o) / max(len(w | o), 1)
+        if sc > score:
+            best, score = r, sc
+    return best, score
+
+
+def tidy(name):
+    n = name.strip()
+    if n.isupper():
+        n = n.title().replace(" And ", " and ")
+    return n
 
 
 def make_row(snap, date, start, end, typ, name, rink, extra_notes=""):
     day = DAYS[date.weekday()]
-    tpl, exact = template_for(snap, rink, typ, day, start, name)
-    row = {k: (tpl or {}).get(k, "") for k in ["city", "ages", "cost", "booking", "address", "priv", "link"]}
+    exact = next((r for r in snap if r["rink"] == rink and r["type"] == typ and r["day"] == day and r["start"] == start), None)
+    near, score = best_template(snap, rink, typ, name)
+    named = exact or (near if score >= 0.5 else None)
+    base = named or near or next((r for r in snap if r["rink"] == rink), {})
+    row = {k: base.get(k, "") for k in ["city", "cost", "booking", "address", "priv", "link"]}
     row["priv"] = bool(row["priv"])
-    notes = "" if not tpl else tpl.get("notes", "")
-    notes = "" if re.search(r"cancel|time change|only|runs to", notes, re.I) else notes
-    if tpl and not exact and tpl["type"] == typ and tpl["session"] != name and re.sub(r"\W", "", tpl["session"].lower()) != re.sub(r"\W", "", name.lower()):
-        row["ages"] = ""   # different session at the same rink: don't borrow its ages
+    notes = (named or {}).get("notes", "")
+    notes = "" if re.search(r"cancel|time change|only|runs to|\b(nov|dec|jan)\b", notes, re.I) else notes
     row.update(date=date.isoformat(), day=day, start=start, end=end, type=typ,
-               session=(tpl["session"] if tpl and tpl["type"] == typ and re.sub(r"\W", "", tpl["session"].lower()) == re.sub(r"\W", "", name.lower()) else name),
+               session=named["session"] if named else tidy(name), ages=named["ages"] if named else "",
                rink=rink, notes="; ".join(x for x in [notes, extra_notes] if x))
     return row
 
@@ -111,12 +122,13 @@ def clean_name(raw):
     n = re.sub(r"\s+#\d+$", "", raw.strip())
     n = re.sub(r"^(Drop[- ]In|Registered Visit)\s*[-:]?\s*", "", n, flags=re.I)
     n = re.sub(r"\s*\((Player|Skater)\)", "", n, flags=re.I)
+    n = re.sub(r"\s+\d{1,2}(:\d{2})?\s*(-\s*\d{1,2}(:\d{2})?)?\s*[ap]m\s+(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$", "", n, flags=re.I)
     return re.sub(r"\s+-\s+", " ", n).strip()
 
 
 def kind_of(name):
     n = name.lower()
-    if "goalie" in n:
+    if re.search(r"goalie|camp|clinic|lesson|program", n):
         return None
     if "stick" in n or "ring" in n and "puck" in n:
         return "Stick & Puck"
@@ -188,6 +200,8 @@ def collect_pm(page, snap, today, src):
         if not rink:
             continue
         name = clean_name(lines[j])
+        if not kind_of(name):           # goalies, camps, anything that isn't open ice
+            continue
         typ = match_type(snap, rink, name) or kind_of(name)
         if typ not in src["types"]:
             continue
@@ -234,6 +248,7 @@ def collect_oval(page, snap, today):
     idx = next((i for i, u in enumerate(srcs) if re.search(r"mindbody|brandedweb|healcode|widgets", u, re.I)), 0)
     fr = page.frame_locator("iframe").nth(idx)
     fr.locator("text=Find a Class").wait_for(timeout=60000)
+    fr.locator("button").filter(has_text=re.compile(r"^\s*Today\s*\d+\s*$")).first.wait_for(timeout=45000)
     rows, seen = [], 0
     for k in range(7):
         d = today + dt.timedelta(days=k)
@@ -328,7 +343,7 @@ def collect_canlan(page, snap, today):
                 while j > 0 and re.match(r"^\$?\d+(\.\d\d)?$|^free$", lines[j], re.I):
                     j -= 1
                 name = lines[j]
-                typ = canlan_type(name)
+                typ = canlan_type(name) if kind_of(name) else None
                 if not typ:
                     continue
                 reg = next((x for x in lines[i + 1:i + 6] if re.search(r"\d+/\d+ Registered", x)), "")
