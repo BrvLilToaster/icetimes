@@ -395,8 +395,10 @@ def van_type(name):
         return "Figure Skating"
     if "hockey" in n:
         return "Drop-in Hockey"
+    if re.search(r"parent|preschool", n):
+        return "Family Skate"
     if "skat" in n:
-        return "Family Skate" if re.search(r"family|parent", n) else \
+        return "Family Skate" if "family" in n else \
                "Adult Public Skate" if re.search(r"adult|50 and better|senior", n) else "Public Skate"
     return None
 
