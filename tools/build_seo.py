@@ -304,7 +304,7 @@ HOW_TO_BOOK = [
      ["Booking opens 3 days before the session; spots not booked online go on sale at the rink 30 minutes before.",
       "Check in with the attendant within 5 minutes of the start, or your spot can go to someone waiting.",
       "Cancel online by 11:59 pm the day before for a refund or credit."],
-     [("Public Skating & Ice Hockey calendar", "https://anc.ca.apm.activecommunities.com/vancouver/calendars"), ("Vancouver ice rinks", "https://vancouver.ca/parks-recreation-culture/ice-rinks.aspx")], ""),
+     [("Public Skating & Ice Hockey calendar", "https://anc.ca.apm.activecommunities.com/vancouver/calendars?onlineSiteId=0&no_scroll_top=true&defaultCalendarId=3&displayType=0&view=2"), ("Vancouver ice rinks", "https://vancouver.ca/parks-recreation-culture/ice-rinks.aspx")], ""),
     ("maple-ridge", "Maple Ridge", "no", "Drop-in only, no booking. Pay at Planet Ice.",
      [], [("Maple Ridge public skating", "https://www.mapleridge.ca/node/1958")], ""),
     ("canlan", "Canlan rinks (private)", "yes", "Scotia Barn, Langley Twin Rinks and North Shore: book and pay online.",
