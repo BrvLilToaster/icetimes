@@ -366,6 +366,96 @@ def collect_canlan(page, snap, today):
     return rows, cover
 
 
+# ---------------------------------------------------------------- Vancouver (ActiveNet drop-in calendar, public week view)
+VAN_CAL = ("https://anc.ca.apm.activecommunities.com/vancouver/calendars?onlineSiteId=0&no_scroll_top=true"
+           "&defaultCalendarId=3&displayType=0&view=2&locationId={id}")
+VAN_CENTRE = {"Britannia Rink": 24, "Hillcrest Rink": 22, "Kerrisdale Cyclone Taylor Arena": 23, "Killarney Rink": 25,
+              "Kitsilano Rink": 26, "Sunset Rink": 27, "Trout Lake Rink": 28, "West End Rink": 9}
+VAN_EVENT = re.compile(r"^Center (.+?) ([A-Z][a-z]{2} \d{1,2}, \d{4}) (\d{1,2}:\d{2} [AP]M) - (\d{1,2}:\d{2} [AP]M) Activity (.+?)(?: \1)?$")
+
+
+def van_name(raw):
+    n = raw.strip().strip("|").strip()
+    parts = [x.strip() for x in n.split(" - ")]
+    if len(parts) >= 3 and re.search(r"(day)\s+\d", parts[-1], re.I):
+        n = " - ".join(parts[1:-1])
+    elif len(parts) == 2 and re.search(r"arena|rink", parts[0], re.I):
+        n = parts[1]
+    return n.strip("|").strip()
+
+
+def van_type(name):
+    n = name.lower()
+    if re.search(r"goalie|camp|clinic|program|private|rental", n):
+        return None
+    if "stick" in n or "ring" in n and "puck" in n:
+        return "Stick & Puck"
+    if "figure" in n:
+        return "Figure Skating"
+    if "hockey" in n:
+        return "Drop-in Hockey"
+    if "skat" in n:
+        return "Family Skate" if re.search(r"family|parent", n) else \
+               "Adult Public Skate" if re.search(r"adult|50 and better|senior", n) else "Public Skate"
+    return None
+
+
+def collect_vancouver(page, snap, today):
+    rows, cover, last = [], [], today + dt.timedelta(days=6)
+    for rink, cid in VAN_CENTRE.items():
+        try:
+            page.goto(VAN_CAL.format(id=cid), wait_until="domcontentloaded", timeout=60000)
+            labels, weeks = [], 0
+            while True:
+                page.get_by_role("button", name=re.compile(r"^[A-Z][a-z]{2} \d{1,2} - ")).first.wait_for(timeout=45000)
+                wk = page.get_by_role("button", name=re.compile(r"^[A-Z][a-z]{2} \d{1,2} - ")).first.inner_text().strip()
+                try:
+                    page.wait_for_selector('[role="gridcell"] [aria-label^="Center "]', timeout=20000)
+                except Exception:
+                    pass
+                page.wait_for_timeout(1500)
+                got = page.eval_on_selector_all('[role="gridcell"] [aria-label^="Center "]', "els => els.map(e => e.getAttribute('aria-label'))")
+                if DEBUG and not got:
+                    dump(page, f"vancouver_{cid}_{weeks}")
+                labels += got
+                weeks += 1
+                dates = [dt.datetime.strptime(m.group(2), "%b %d, %Y").date() for m in map(VAN_EVENT.match, labels) if m]
+                if weeks >= 2 or (dates and max(dates) >= last) or today.weekday() == 6:
+                    break
+                page.get_by_role("button", name="next Week").click()
+                page.wait_for_function("w => !document.body.innerText.includes(w)", arg=wk, timeout=30000)
+            if weeks < 2 and today.weekday() != 6:
+                raise RuntimeError("next week not read")
+        except Exception as e:
+            print(f"  Vancouver {rink}: {e.__class__.__name__} {str(e)[:120]}", file=sys.stderr)
+            continue
+        found, seen = 0, set()
+        for lab in labels:
+            m = VAN_EVENT.match(lab)
+            if not m:
+                if DEBUG:
+                    print("   unparsed:", lab[:160])
+                continue
+            d = dt.datetime.strptime(m.group(2), "%b %d, %Y").date()
+            if not today <= d <= last:
+                continue
+            name = van_name(m.group(5))
+            typ = van_type(name)
+            key = (d, m.group(3), name)
+            if DEBUG and not typ:
+                print(f"   skipped {d} {m.group(3)} {name}")
+            if not typ or key in seen:
+                continue
+            seen.add(key)
+            rows.append(make_row(snap, d, mins(m.group(3)), mins(m.group(4)), typ, name, rink))
+            found += 1
+        if not found:
+            print(f"  Vancouver {rink}: nothing recognised; not covering it", file=sys.stderr)
+            continue
+        cover.append({"rink": rink, "types": ICE_TYPES, "from": today.isoformat(), "to": last.isoformat()})
+    return rows, cover
+
+
 # ---------------------------------------------------------------- write
 def write_live(src, rows, cover, checked):
     rows.sort(key=lambda r: (r["date"], r["start"], r["rink"]))
@@ -390,7 +480,7 @@ def main():
         b = p.chromium.launch()
         page = b.new_page(user_agent=UA, viewport={"width": 1280, "height": 1000}, timezone_id="America/Vancouver")
         sources = [(src["name"], lambda pg, sn, td, src=src: collect_pm(pg, sn, td, src)) for src in PM_SOURCES]
-        sources += [("Oval", collect_oval), ("Canlan", collect_canlan)]
+        sources += [("Oval", collect_oval), ("Canlan", collect_canlan), ("Vancouver", collect_vancouver)]
         for name, fn in sources:
             try:
                 r, c = fn(page, snap, today)
