@@ -248,19 +248,19 @@ def collect_oval(page, snap, today):
     idx = next((i for i, u in enumerate(srcs) if re.search(r"mindbody|brandedweb|healcode|widgets", u, re.I)), 0)
     fr = page.frame_locator("iframe").nth(idx)
     fr.locator("text=Find a Class").wait_for(timeout=60000)
-    fr.locator("button").filter(has_text=re.compile(r"^\s*Today\s*\d+\s*$")).first.wait_for(timeout=45000)
+    fr.get_by_role("button", name=re.compile(r"^Today \d+$")).first.wait_for(timeout=45000)
     rows, seen = [], 0
     for k in range(7):
         d = today + dt.timedelta(days=k)
         lbl = "Today" if k == 0 else d.strftime("%a")
-        btn = fr.locator("button").filter(has_text=re.compile(rf"^\s*{lbl}\s*{d.day}\s*$"))
+        btn = fr.get_by_role("button", name=re.compile(rf"^{lbl} {d.day}$"))
         if DEBUG and k == 0:
             print("  Oval day buttons:", fr.locator("button").all_inner_texts()[:20])
         if not btn.count():
-            nxt = fr.locator("button:has-text('Next')")
+            nxt = fr.get_by_role("button", name="Next")
             if nxt.count():
                 nxt.first.click(); page.wait_for_timeout(1500)
-                btn = fr.locator("button").filter(has_text=re.compile(rf"^\s*{lbl}\s*{d.day}\s*$"))
+                btn = fr.get_by_role("button", name=re.compile(rf"^{lbl} {d.day}$"))
         if not btn.count():
             break
         btn.first.click()
