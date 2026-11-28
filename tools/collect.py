@@ -227,18 +227,25 @@ OVAL_URL = "https://richmondoval.ca/drop_ins/drop-in-ice/"
 
 def collect_oval(page, snap, today):
     page.goto(OVAL_URL, wait_until="domcontentloaded", timeout=60000)
-    fr = page.frame_locator("iframe").first
+    page.wait_for_timeout(4000)
+    srcs = page.eval_on_selector_all("iframe", "els => els.map(e => e.src || '')")
+    if DEBUG:
+        print("  Oval iframes:", srcs)
+    idx = next((i for i, u in enumerate(srcs) if re.search(r"mindbody|brandedweb|healcode|widgets", u, re.I)), 0)
+    fr = page.frame_locator("iframe").nth(idx)
     fr.locator("text=Find a Class").wait_for(timeout=60000)
     rows, seen = [], 0
     for k in range(7):
         d = today + dt.timedelta(days=k)
         lbl = "Today" if k == 0 else d.strftime("%a")
-        btn = fr.locator(f"button:has-text('{lbl}'):has-text('{d.day}')")
+        btn = fr.locator("button").filter(has_text=re.compile(rf"^\s*{lbl}\s*{d.day}\s*$"))
+        if DEBUG and k == 0:
+            print("  Oval day buttons:", fr.locator("button").all_inner_texts()[:20])
         if not btn.count():
             nxt = fr.locator("button:has-text('Next')")
             if nxt.count():
                 nxt.first.click(); page.wait_for_timeout(1500)
-                btn = fr.locator(f"button:has-text('{lbl}'):has-text('{d.day}')")
+                btn = fr.locator("button").filter(has_text=re.compile(rf"^\s*{lbl}\s*{d.day}\s*$"))
         if not btn.count():
             break
         btn.first.click()
@@ -374,6 +381,11 @@ def main():
                 r, c = fn(page, snap, today)
                 rows += r; cover += c
                 print(f"{name}: {len(r)} sessions, {len(c)} rinks covered")
+                if DEBUG:
+                    for cv in c:
+                        print(f"   cover {cv['rink']}: {cv['from']} to {cv['to']}")
+                    for x in r:
+                        print(f"   {x['date']} {x['start']//60}:{x['start']%60:02d}-{x['end']//60}:{x['end']%60:02d} {x['rink'][:24]:24} {x['type']:15} {x['session']}")
             except Exception as e:
                 failed.append(name)
                 print(f"{name}: FAILED ({e})", file=sys.stderr)
