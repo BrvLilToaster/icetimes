@@ -41,7 +41,9 @@ show a placeholder like "500 spots left" (Delta).
 
 ## Automatic collector (from Nov 28, 2026)
 - .github/workflows/collect.yml runs tools/collect.py at ~5:17 am and ~3:17 pm Vancouver time.
-- It reads Surrey's Drop In Hockey list and Canlan's drop-in lists and writes dated sessions into the LIVE block in index.html.
+- It reads the next 7 days from: Surrey (Drop In Hockey list), Richmond Ice Centre, Minoru, Delta, Port Moody (PerfectMind),
+  the Richmond Olympic Oval (Mindbody) and Canlan Scotia Barn / Langley / North Shore (DaySmart page, never the API),
+  writes dated sessions into the LIVE block in index.html, and moves the page's "Last updated" date forward.
   Where it has checked a rink/type/date, the site shows those sessions instead of the weekly SNAPSHOT pattern.
 - Manual refreshes still matter: SNAPSHOT is the fallback for dates beyond what the collector saw, and for everything else.
 - Test without publishing: Actions → "Collect live ice times" → Run workflow → tick "Test only" (prints page text to the log).
