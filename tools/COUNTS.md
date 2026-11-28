@@ -38,3 +38,10 @@ show a placeholder like "500 spots left" (Delta).
 ## Canlan Scotia Barn (Burnaby) note (Nov 27, 2026)
 - Scotia Barn stick & puck is NOT under program_types=73; check https://apps.daysmartrecreation.com/dash/x/canlan/event-registration?date=YYYY-MM-DD&facility_ids=1 (no program filter). Read-only, never Add to cart.
 - Times shift week to week (e.g. Fri Nov 27 was 12:30-1:35 vs usual 12:00-1:05). Re-check each refresh.
+
+## Automatic collector (from Nov 28, 2026)
+- .github/workflows/collect.yml runs tools/collect.py at ~5:17 am and ~3:17 pm Vancouver time.
+- It reads Surrey's Drop In Hockey list and Canlan's drop-in lists and writes dated sessions into the LIVE block in index.html.
+  Where it has checked a rink/type/date, the site shows those sessions instead of the weekly SNAPSHOT pattern.
+- Manual refreshes still matter: SNAPSHOT is the fallback for dates beyond what the collector saw, and for everything else.
+- Test without publishing: Actions → "Collect live ice times" → Run workflow → tick "Test only" (prints page text to the log).
