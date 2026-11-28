@@ -381,7 +381,8 @@ def van_name(raw):
         n = " - ".join(parts[1:-1])
     elif len(parts) == 2 and re.search(r"arena|rink", parts[0], re.I):
         n = parts[1]
-    return n.strip("|").strip()
+    n = re.sub(r"\s*-?\s*\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s+\d{1,2}(:\d{2})?\s*[ap]m$", "", n.strip("|").strip(), flags=re.I)
+    return n.replace("Women+Gender", "Women + Gender").strip()
 
 
 def van_type(name):
