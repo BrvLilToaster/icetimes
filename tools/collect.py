@@ -1,12 +1,13 @@
-"""Daily collector: reads public booking lists in a headless browser and writes the real,
+"""Twice-daily collector: reads public booking lists in a headless browser and writes the real,
 dated sessions into index.html (the LIVE block), so one-off changes and cancellations show.
 
 Read-only: it only loads public pages. It never signs in, registers, adds to a cart or joins a waitlist.
 Canlan is read through its normal public page (never its JSON API directly).
 
-Sources (v1):
-  Surrey  - PerfectMind "Drop In Hockey" list: hockey + stick & puck at all six Surrey rinks
-  Canlan  - DaySmart drop-in list for Scotia Barn, Langley Twin Rinks and North Shore
+Sources (next 7 days each):
+  PerfectMind - Surrey (hockey list), Richmond Ice Centre, Minoru, Delta (hockey & stick & puck), Port Moody
+  Mindbody    - Richmond Olympic Oval drop-in ice
+  DaySmart    - Canlan Scotia Barn, Langley Twin Rinks and North Shore
 
 Each source that loads correctly "covers" its rinks and types for the dates it checked; the site then
 shows the dated sessions there instead of the weekly pattern. A source that fails covers nothing,
@@ -22,7 +23,7 @@ INDEX = ROOT / "index.html"
 TZ = zoneinfo.ZoneInfo("America/Vancouver")
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 icetimes.ca-collector (+https://icetimes.ca)"
-CANLAN_DAYS = 10
+CANLAN_DAYS = 7
 DEBUG = Path(os.environ["COLLECT_DEBUG"]) if os.environ.get("COLLECT_DEBUG") else None
 
 
@@ -89,65 +90,183 @@ def make_row(snap, date, start, end, typ, name, rink, extra_notes=""):
     return row
 
 
-# ---------------------------------------------------------------- Surrey
-def surrey_name(raw):
-    if re.search(r"goalie", raw, re.I):
-        return None, None
-    name = re.sub(r"^Drop In\s+", "", raw.strip())
-    name = name.replace("(Player) ", "").replace(" (Player)", "")
-    name = re.sub(r"\s+-\s+", " ", name).strip()
-    typ = "Stick & Puck" if re.search(r"stick", name, re.I) else "Drop-in Hockey" if re.search(r"hockey", name, re.I) else None
-    return name, typ
+# ---------------------------------------------------------------- PerfectMind (Surrey, Richmond, Delta, Port Moody)
+PM = "https://{host}/{path}/BookMe4BookingPages/Classes?calendarId={cal}&widgetId={wid}&embed=False"
+PM_SOURCES = [
+    {"name": "Surrey hockey", "url": PM.format(host="cityofsurrey.perfectmind.com", path="23615/Clients", cal="7333623a-774c-4e63-aaac-b85a2cfbd17d", wid="b4059e75-9755-401f-a7b5-d7c75361420d"),
+     "rinks": SURREY_RINKS, "types": ["Stick & Puck", "Drop-in Hockey"]},
+    {"name": "Richmond Ice Centre", "url": PM.format(host="richmondcity.perfectmind.com", path="23650/Clients", cal="8bd697eb-ee1e-4067-b6bb-be1901a7753d", wid="15f6af07-39c5-473e-b053-96653f77a406"),
+     "rinks": [("", "Richmond Ice Centre")], "types": ["Stick & Puck", "Drop-in Hockey", "Figure Skating"]},
+    {"name": "Minoru", "url": PM.format(host="richmondcity.perfectmind.com", path="23650/Clients", cal="5bc32e4a-6607-47f5-8513-53b2dbc4f83e", wid="15f6af07-39c5-473e-b053-96653f77a406"),
+     "rinks": [("", "Minoru Arenas")], "types": ["Stick & Puck", "Figure Skating"]},
+    {"name": "Delta", "url": PM.format(host="cityofdelta.perfectmind.com", path="24140/Clients", cal="c9b7ca71-56dc-43e3-aec7-d976239a5660", wid="0da93182-93fb-4314-87bd-a8ba4ee9a4c9"),
+     "rinks": [("Ladner", "Ladner Leisure Centre"), ("North Delta", "North Delta Recreation Centre"), ("South Delta", "South Delta Recreation Centre"), ("Sungod", "Sungod Recreation Centre")],
+     "types": ["Stick & Puck", "Drop-in Hockey"]},
+    {"name": "Port Moody", "url": PM.format(host="cityofportmoody.perfectmind.com", path="Contacts", cal="da287199-756a-422e-8fbc-b2e5063b77f8", wid="15f6af07-39c5-473e-b053-96653f77a406"),
+     "rinks": [("", "Port Moody Recreation Complex")], "types": ["Stick & Puck", "Drop-in Hockey"]},
+]
 
 
-def surrey_rink(loc):
-    for prefix, rink in SURREY_RINKS:
-        if loc.startswith(prefix):
+def clean_name(raw):
+    n = re.sub(r"\s+#\d+$", "", raw.strip())
+    n = re.sub(r"^(Drop[- ]In|Registered Visit)\s*[-:]?\s*", "", n, flags=re.I)
+    n = re.sub(r"\s*\((Player|Skater)\)", "", n, flags=re.I)
+    return re.sub(r"\s+-\s+", " ", n).strip()
+
+
+def kind_of(name):
+    n = name.lower()
+    if "goalie" in n:
+        return None
+    if "stick" in n or "ring" in n and "puck" in n:
+        return "Stick & Puck"
+    if "figure" in n or "freestyle" in n:
+        return "Figure Skating"
+    if "hockey" in n or "shinny" in n:
+        return "Drop-in Hockey"
+    if "skat" in n:
+        return "Family Skate" if re.search(r"family|parent", n) else "Youth Skate" if "youth" in n else \
+               "Adult Public Skate" if re.search(r"adult|55\+|senior|toonie", n) else "Public Skate"
+    return None
+
+
+def pm_rink(loc, rinks):
+    for prefix, rink in rinks:
+        if loc.lower().startswith(prefix.lower()):
             return rink
     return None
 
 
-def collect_surrey(page, snap, today):
-    page.goto(SURREY_URL, wait_until="domcontentloaded", timeout=60000)
+def collect_pm(page, snap, today, src):
+    end_day = today + dt.timedelta(days=6)
+    page.goto(src["url"], wait_until="domcontentloaded", timeout=60000)
     try:
         page.wait_for_selector("text=/\\d{2}:\\d{2} [ap]m - /", timeout=60000)
     finally:
-        dump(page, "surrey_first")
-    for _ in range(12):
-        btn = page.locator("button:has-text('Load More')")
-        if not btn.count() or not btn.first.is_visible():
+        dump(page, "pm_" + src["name"].split()[0].lower())
+    tre = re.compile(r"^(\d{1,2}:\d{2} [ap]m) - (\d{1,2}:\d{2} [ap]m)$", re.I)
+    dre = re.compile(r"^(?:Events for )?\w{3}, (\w+) (\d+)\w*, (\d{4})$")
+    count = lambda: page.locator("text=/\\d{2}:\\d{2} [ap]m - /").count()
+
+    def last_date():
+        ds = [dt.datetime.strptime(f"{m.group(1)[:3]} {m.group(2)} {m.group(3)}", "%b %d %Y").date()
+              for l in page.locator("body").inner_text().splitlines() if (m := dre.match(l.strip()))]
+        return max(ds) if ds else None
+    exhausted = False
+    for _ in range(15):                       # "Load More" until the list reaches a full week
+        ld = last_date()
+        if ld and ld > end_day:
             break
+        btn = page.locator("button:has-text('Load More'), a:has-text('Load More')")
+        if not btn.count():
+            exhausted = True
+            break
+        n0 = count()
+        btn.first.scroll_into_view_if_needed()
         btn.first.click()
-        page.wait_for_timeout(2500)
+        for _ in range(20):                   # wait until more sessions appear
+            page.wait_for_timeout(500)
+            if count() > n0:
+                break
+        else:
+            exhausted = True
+            break
     lines = [l.strip() for l in page.locator("body").inner_text().splitlines() if l.strip()]
     rows, cur, last = [], None, None
-    tre = re.compile(r"^(\d{1,2}:\d{2} [ap]m) - (\d{1,2}:\d{2} [ap]m)$", re.I)
     for i, l in enumerate(lines):
-        m = re.match(r"^(?:Events for )?\w{3}, (\w+) (\d+)\w*, (\d{4})$", l)
+        m = dre.match(l)
         if m:
-            cur = dt.datetime.strptime(f"{m.group(1)[:3]} {m.group(2)} {m.group(3)}", "%b %d %Y").date()
-            last = cur
+            cur = last = dt.datetime.strptime(f"{m.group(1)[:3]} {m.group(2)} {m.group(3)}", "%b %d %Y").date()
             continue
         m = tre.match(l)
-        if not (m and cur):
+        if not (m and cur) or cur < today or cur > end_day:
             continue
         j = i - 1
-        while j >= 0 and (re.match(r"^#\d+$", lines[j]) or lines[j].lower() in ("register", "waitlist")):
+        while j >= 0 and (re.match(r"^#\d+$", lines[j]) or lines[j].lower() in ("register", "waitlist", "full")):
             j -= 1
-        name, typ = surrey_name(re.sub(r"\s+#\d+$", "", lines[j]))
-        rink = surrey_rink(lines[i + 1]) if i + 1 < len(lines) else None
-        if not (typ and rink) or cur < today:
+        rink = pm_rink(lines[i + 1], src["rinks"]) if i + 1 < len(lines) else None
+        if not rink:
             continue
-        spots = next((x for x in lines[i + 2:i + 5] if re.search(r"spots? left|FULL", x, re.I)), "")
+        name = clean_name(lines[j])
+        typ = match_type(snap, rink, name) or kind_of(name)
+        if typ not in src["types"]:
+            continue
+        spots = next((x for x in lines[i + 2:i + 5] if re.search(r"spots? left|full", x, re.I)), "")
         r = make_row(snap, cur, mins(m.group(1)), mins(m.group(2)), typ, name, rink)
-        if re.search(r"FULL", spots):
+        if re.search(r"\bfull\b", spots, re.I):
             r["full"] = True
         rows.append(r)
-    if len(rows) < 10 or not last:
-        raise RuntimeError(f"Surrey: only {len(rows)} sessions parsed; not trusting it")
-    cover = [{"rink": rk, "types": ["Stick & Puck", "Drop-in Hockey"], "from": today.isoformat(), "to": last.isoformat()}
-             for _, rk in SURREY_RINKS]
+    if not last:
+        raise RuntimeError("no dates found")
+    upto = end_day if (exhausted or last > end_day) else last - dt.timedelta(days=1)
+    if not rows or upto < today:
+        raise RuntimeError(f"{len(rows)} sessions parsed, list reaches {last}; not trusting it")
+    cover = [{"rink": rk, "types": src["types"], "from": today.isoformat(), "to": min(upto, end_day).isoformat()}
+             for rk in sorted({rk for _, rk in src["rinks"]})]
     return rows, cover
+
+
+def match_type(snap, rink, name):
+    """Use our own name for a session when it clearly is one we already list at this rink."""
+    words = lambda x: set(re.findall(r"[a-z0-9+]+", x.lower())) - {"and", "the", "drop", "in", "&"}
+    w = words(name)
+    best, score = None, 0.0
+    for r in snap:
+        if r["rink"] != rink:
+            continue
+        o = words(r["session"])
+        sc = len(w & o) / max(len(w | o), 1)
+        if sc > score:
+            best, score = r, sc
+    return best["type"] if best and score >= 0.6 else None
+
+
+# ---------------------------------------------------------------- Richmond Olympic Oval (Mindbody widget)
+OVAL_URL = "https://richmondoval.ca/drop_ins/drop-in-ice/"
+
+
+def collect_oval(page, snap, today):
+    page.goto(OVAL_URL, wait_until="domcontentloaded", timeout=60000)
+    fr = page.frame_locator("iframe").first
+    fr.locator("text=Find a Class").wait_for(timeout=60000)
+    rows, seen = [], 0
+    for k in range(7):
+        d = today + dt.timedelta(days=k)
+        lbl = "Today" if k == 0 else d.strftime("%a")
+        btn = fr.locator(f"button:has-text('{lbl}'):has-text('{d.day}')")
+        if not btn.count():
+            nxt = fr.locator("button:has-text('Next')")
+            if nxt.count():
+                nxt.first.click(); page.wait_for_timeout(1500)
+                btn = fr.locator(f"button:has-text('{lbl}'):has-text('{d.day}')")
+        if not btn.count():
+            break
+        btn.first.click()
+        fr.locator(f"text=/{d.strftime('%A')}, {d.strftime('%b')} {d.day}/").first.wait_for(timeout=20000)
+        page.wait_for_timeout(1500)
+        text = fr.locator("body").inner_text()
+        if k == 1:
+            if DEBUG:
+                print("===== DUMP oval =====\n" + text[:1500].replace("\n", " ⏎ ") + "\n===== END =====")
+        lines = [l.strip() for l in text.splitlines() if l.strip()]
+        for i, l in enumerate(lines):
+            m = re.match(r"^(\d{1,2}:\d{2}\s*[AP]M)$", l)
+            if not m or i + 2 >= len(lines):
+                continue
+            dur = re.match(r"^(\d+) min$", lines[i + 1])
+            name = lines[i + 2] if dur else lines[i + 1]
+            typ = kind_of(name)
+            if typ not in ("Stick & Puck", "Public Skate") or not dur:
+                continue
+            st = mins(m.group(1))
+            r = make_row(snap, d, st, st + int(dur.group(1)), typ, name, "Richmond Olympic Oval")
+            r["notes"] = re.sub(r"\.?\s*Times vary week to week", "", r["notes"])
+            rows.append(r)
+        seen = k + 1
+    if seen < 7:
+        raise RuntimeError(f"only {seen} days read")
+    return rows, [{"rink": "Richmond Olympic Oval", "types": ["Stick & Puck", "Public Skate"], "from": today.isoformat(),
+                   "to": (today + dt.timedelta(days=6)).isoformat()}]
 
 
 # ---------------------------------------------------------------- Canlan
@@ -234,6 +353,8 @@ def write_live(src, rows, cover, checked):
         out = re.sub(r"/\*LIVE\*/.*?/\*/LIVE\*/", lambda m: block, src, flags=re.S)
     else:
         out = src.replace("let DATA = SNAPSHOT;", block + "\nlet DATA = SNAPSHOT;", 1)
+    d = dt.datetime.fromisoformat(checked)
+    out = re.sub(r"Last updated <b>[^<]*</b>", f"Last updated <b>{d.strftime('%b')} {d.day}, {d.year}</b>", out, count=1)
     INDEX.write_text(out, encoding="utf-8")
 
 
@@ -246,7 +367,9 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         page = b.new_page(user_agent=UA, viewport={"width": 1280, "height": 1000}, timezone_id="America/Vancouver")
-        for name, fn in [("Surrey", collect_surrey), ("Canlan", collect_canlan)]:
+        sources = [(src["name"], lambda pg, sn, td, src=src: collect_pm(pg, sn, td, src)) for src in PM_SOURCES]
+        sources += [("Oval", collect_oval), ("Canlan", collect_canlan)]
+        for name, fn in sources:
             try:
                 r, c = fn(page, snap, today)
                 rows += r; cover += c
