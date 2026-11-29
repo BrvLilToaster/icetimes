@@ -361,7 +361,9 @@ def collect_canlan(page, snap, today):
         while run < len(ok_days) and ok_days[run] == today + dt.timedelta(days=run):
             run += 1
         if run:
-            cover.append({"rink": rink, "types": ICE_TYPES, "from": today.isoformat(), "to": (today + dt.timedelta(days=run - 1)).isoformat()})
+            # privOnly: the list only has Canlan's own sessions, so city-run sessions at the same rink (NVRC at North Shore) stay on the weekly pattern
+            cover.append({"rink": rink, "types": ICE_TYPES, "from": today.isoformat(), "to": (today + dt.timedelta(days=run - 1)).isoformat(),
+                          "privOnly": True})
         print(f"  Canlan {rink}: {run}/{CANLAN_DAYS} days read")
     return rows, cover
 

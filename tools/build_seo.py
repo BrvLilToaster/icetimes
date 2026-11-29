@@ -71,7 +71,8 @@ def week_rows(snap, live, start):
     """The next 7 days, exactly as the finder shows them: dated rows read from booking pages where a rink is covered,
     the weekly pattern everywhere else (minus dated cancellations and anything past the city's published schedule)."""
     cover = live.get("cover", [])
-    covered = lambda r, iso: any(c["rink"] == r["rink"] and r["type"] in c["types"] and c["from"] <= iso <= c["to"] for c in cover)
+    covered = lambda r, iso: any(c["rink"] == r["rink"] and r["type"] in c["types"] and c["from"] <= iso <= c["to"]
+                                  and not (c.get("privOnly") and not r.get("priv")) for c in cover)
     out = []
     for k in range(7):
         d = start + datetime.timedelta(days=k)
