@@ -32,6 +32,8 @@ jobs:
         env:
           COLLECT_DEBUG: ${{ inputs.dry_run && 'debug' || '' }}
         run: python3 tools/collect.py
+      - name: Copy the ice schedule into the drop-in sports finder
+        run: python3 tools/sync_sports_ice.py
       - name: Rebuild the city, type and rink pages with the new times
         run: python3 tools/build_seo.py
       - name: Keep page dumps (test runs)

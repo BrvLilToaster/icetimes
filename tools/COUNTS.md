@@ -47,3 +47,6 @@ show a placeholder like "500 spots left" (Delta).
   Where it has checked a rink/type/date, the site shows those sessions instead of the weekly SNAPSHOT pattern.
 - Manual refreshes still matter: SNAPSHOT is the fallback for dates beyond what the collector saw, and for everything else.
 - Test without publishing: Actions → "Collect live ice times" → Run workflow → tick "Test only" (prints page text to the log).
+
+## Keeping /sports/ in step (Nov 29, 2026)
+- After any manual change to SNAPSHOT or VALID_TO in index.html, run `python3 tools/sync_sports_ice.py` (the twice-daily workflow also runs it), so the drop-in sports finder shows the same ice times.
