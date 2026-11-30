@@ -54,6 +54,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- header ---------- */
+.stripe { height: 4px; margin: 0 0 14px; background: linear-gradient(90deg, #1E5BC6, #D7262E 50%, #1E5BC6); box-shadow: 0 0 10px rgba(215,38,46,.35); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .stripe { background: linear-gradient(90deg, #6FA8FF, #FF4B55 50%, #6FA8FF); box-shadow: 0 0 14px rgba(255,75,85,.6); } }
 header { max-width: 1200px; margin: 0 auto; padding: 18px 20px 6px; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 8px 24px; }
 .brand { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; text-align: left; }
 .brand svg { width: 34px; height: 46px; flex: none; }
@@ -293,6 +295,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="source"><i class="dot"></i><span id="srctext"></span></div>
   </div>
 </header>
+<div class="stripe" aria-hidden="true"></div>
 <dialog class="share" id="shareDlg" aria-labelledby="shH"><div class="sh-in">
   <div class="sh-top"><h2 id="shH"></h2><button type="button" class="sh-x" id="shX" aria-label="Close">×</button></div>
   <div class="sh-prev" id="shPrev"></div>
