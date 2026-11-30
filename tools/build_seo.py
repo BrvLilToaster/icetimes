@@ -727,6 +727,32 @@ def main():
         open(os.path.join(ROOT, sl, "index.html"), "w", encoding="utf-8").write(page(f"{sl}/", title, desc, h1, crumbs(noun), body, ld, UPD["ice"], daily=True))
         paths.append(f"{sl}/")
 
+    # today's page: the single most common question ("what's on today?"), answered on one page
+    tday = datetime.datetime.now(TZ).date()
+    rs = [r for r in rows if r["date"] == tday.isoformat()]
+    tc = Counter(r["type"] for r in rs)
+    nice = f'{tday.strftime("%A, %B")} {tday.day}'
+    title = f"Drop-in Skating & Hockey Today in Vancouver & the Lower Mainland ({tday.strftime('%b')} {tday.day}) | Open Ice Finder"
+    desc = (f"Every drop-in ice time today, {nice}, across Metro Vancouver: {len(rs)} sessions of public skating, stick & puck, "
+            f"drop-in hockey and more at {len({r['rink'] for r in rs})} rinks. Checked against official booking pages twice a day.")
+    counts = " · ".join(f'<a href="/{TYPES[t][0]}/">{e(t)}</a> <span class="muted">({n})</span>' for t, n in tc.most_common())
+    body = (f'<p class="lead" id="todayLead" data-date="{tday.isoformat()}"><b>{len(rs)} drop-in ice sessions</b> today, {e(nice)}, '
+            f'at {len({r["rink"] for r in rs})} rinks across Metro Vancouver. {when}, checked against official booking pages.</p>'
+            f'<p id="staleNote" class="muted" hidden><b>This list is for {e(nice)}.</b> <a href="/">Open the finder for today\'s times →</a></p>'
+            f'<a class="cta" href="/">Open the finder: filter by type, time and distance →</a>'
+            f'<p>{counts}</p>'
+            f'<h2>Today\'s ice times, earliest first</h2>{schedule_tables(rs, True)}'
+            f'<p class="muted">Looking further ahead? Every city and type page lists the next 7 days.</p>{more}'
+            f'<script>(function(){{var p=document.getElementById("todayLead"),d=new Date(),t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");'
+            f'if(p&&p.dataset.date!==t)document.getElementById("staleNote").hidden=false;}})();</script>')
+    ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Open Ice Finder", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Today", "item": f"{SITE}/today/"}]}
+    os.makedirs(os.path.join(ROOT, "today"), exist_ok=True)
+    open(os.path.join(ROOT, "today", "index.html"), "w", encoding="utf-8").write(
+        page("today/", title, desc, "Drop-in ice times today", crumbs("Today"), body, ld, UPD["ice"], daily=True))
+    paths.append("today/")
+
     # how-to-book guide
     hb_title = "How to Book Drop-in Hockey, Skating, Pickleball & Gym Sports in Metro Vancouver | Open Ice Finder"
     hb_desc = "Which Lower Mainland drop-in ice and gym sports need booking, when booking opens in each city, and direct links to each booking page."
@@ -753,7 +779,7 @@ def main():
     # browse links on the main page
     slinks = " ".join(f'<li><a href="/sports/{sl}/">{e(n)}</a></li>' for sl, n, _ in hub_links)
     block = (f'<!--SEO-LINKS--><section class="browse" aria-label="Browse ice times by city and type">'
-             f'<h2>Browse this week\'s ice times</h2><p>By city:</p><ul>{clinks}</ul><p>By type of ice time:</p><ul>{tlinks}</ul>'
+             f'<h2>Browse this week\'s ice times</h2><p><a href="/today/">Everything on today →</a></p><p>By city:</p><ul>{clinks}</ul><p>By type of ice time:</p><ul>{tlinks}</ul>'
              f'<p>Drop-in sports:</p><ul>{slinks}</ul><p><a href="/places/">Every rink &amp; community centre →</a></p></section><!--/SEO-LINKS-->')
     idx2 = re.sub(r"<!--SEO-LINKS-->.*?<!--/SEO-LINKS-->", lambda m: block, idx, flags=re.S)
     glance = glance_block(rows, UPD["ice"])
@@ -771,7 +797,43 @@ def main():
     sm.append("</urlset>")
     open(os.path.join(ROOT, "sitemap.xml"), "w").write("\n".join(sm) + "\n")
     open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
-    print(f"{len(paths)} pages + sitemap ({len(urls)} URLs)")
+    open(os.path.join(ROOT, "llms.txt"), "w", encoding="utf-8").write(llms_txt(cities, types_present, rows, updated))
+    print(f"{len(paths)} pages + sitemap ({len(urls)} URLs) + llms.txt")
+
+
+def llms_txt(cities, types_present, rows, updated):
+    """A plain-text guide for AI assistants and agents (the llms.txt convention: https://llmstxt.org)."""
+    city_lines = "\n".join(f"- [{c}]({SITE}/{slug(c)}/): drop-in ice times in {c} for the next 7 days" for c in cities)
+    type_lines = "\n".join(f"- [{noun}]({SITE}/{sl}/): every {noun.lower()} session across Metro Vancouver, next 7 days"
+                            for t, (sl, noun, _) in TYPES.items() if t in types_present)
+    n_rinks = len({r["rink"] for r in rows})
+    return f"""# Open Ice Finder (icetimes.ca)
+
+> Free, independent finder for drop-in ice times in Metro Vancouver and the Lower Mainland, BC, Canada: public skating, adult and family skates, stick & puck, drop-in hockey (shinny) and figure skating at about {n_rinks} city and private rinks. Times are read from each city's or rink's official booking pages twice a day and cover the next 7 days. Last updated {updated or "daily"}.
+
+Use these pages to answer questions like "where can I skate today", "stick and puck near Surrey this week" or "drop-in hockey tonight in Vancouver". Every page is plain HTML with the times in the page text. Times can change at short notice, so point people to the official booking link shown for each session, and tell them to check the rink before going. Many sessions must be booked ahead (often 48 to 72 hours, or from 6am a week before); see How to book.
+
+## Main pages
+
+- [Today]({SITE}/today/): every drop-in ice session today, earliest first
+- [Finder]({SITE}/): interactive finder with filters for type, city, day, time and distance (needs JavaScript; the static pages below have the same data)
+- [How to book]({SITE}/how-to-book/): which sessions need booking, when booking opens in each city, and links to each booking site
+- [All rinks]({SITE}/places/): one page per rink and community centre, with address and the next 7 days of times
+
+## By city
+
+{city_lines}
+
+## By type of ice time
+
+{type_lines}
+
+## Other
+
+- [Drop-in sports finder]({SITE}/sports/): pickleball, basketball, volleyball, badminton and other gym drop-ins (updated weekly)
+- [Sitemap]({SITE}/sitemap.xml)
+"""
+
 
 
 if __name__ == "__main__":

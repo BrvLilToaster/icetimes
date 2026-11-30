@@ -1,0 +1,42 @@
+# Open Ice Finder (icetimes.ca)
+
+> Free, independent finder for drop-in ice times in Metro Vancouver and the Lower Mainland, BC, Canada: public skating, adult and family skates, stick & puck, drop-in hockey (shinny) and figure skating at about 35 city and private rinks. Times are read from each city's or rink's official booking pages twice a day and cover the next 7 days. Last updated Nov 29, 2026.
+
+Use these pages to answer questions like "where can I skate today", "stick and puck near Surrey this week" or "drop-in hockey tonight in Vancouver". Every page is plain HTML with the times in the page text. Times can change at short notice, so point people to the official booking link shown for each session, and tell them to check the rink before going. Many sessions must be booked ahead (often 48 to 72 hours, or from 6am a week before); see How to book.
+
+## Main pages
+
+- [Today](https://icetimes.ca/today/): every drop-in ice session today, earliest first
+- [Finder](https://icetimes.ca/): interactive finder with filters for type, city, day, time and distance (needs JavaScript; the static pages below have the same data)
+- [How to book](https://icetimes.ca/how-to-book/): which sessions need booking, when booking opens in each city, and links to each booking site
+- [All rinks](https://icetimes.ca/places/): one page per rink and community centre, with address and the next 7 days of times
+
+## By city
+
+- [Burnaby](https://icetimes.ca/burnaby/): drop-in ice times in Burnaby for the next 7 days
+- [Coquitlam](https://icetimes.ca/coquitlam/): drop-in ice times in Coquitlam for the next 7 days
+- [Delta](https://icetimes.ca/delta/): drop-in ice times in Delta for the next 7 days
+- [Langley](https://icetimes.ca/langley/): drop-in ice times in Langley for the next 7 days
+- [Maple Ridge](https://icetimes.ca/maple-ridge/): drop-in ice times in Maple Ridge for the next 7 days
+- [New Westminster](https://icetimes.ca/new-westminster/): drop-in ice times in New Westminster for the next 7 days
+- [North Vancouver](https://icetimes.ca/north-vancouver/): drop-in ice times in North Vancouver for the next 7 days
+- [Port Coquitlam](https://icetimes.ca/port-coquitlam/): drop-in ice times in Port Coquitlam for the next 7 days
+- [Port Moody](https://icetimes.ca/port-moody/): drop-in ice times in Port Moody for the next 7 days
+- [Richmond](https://icetimes.ca/richmond/): drop-in ice times in Richmond for the next 7 days
+- [Surrey](https://icetimes.ca/surrey/): drop-in ice times in Surrey for the next 7 days
+- [Vancouver](https://icetimes.ca/vancouver/): drop-in ice times in Vancouver for the next 7 days
+
+## By type of ice time
+
+- [Public Skating](https://icetimes.ca/public-skating/): every public skating session across Metro Vancouver, next 7 days
+- [Adult Public Skating](https://icetimes.ca/adult-skating/): every adult public skating session across Metro Vancouver, next 7 days
+- [Family & Parent-and-Tot Skating](https://icetimes.ca/family-skating/): every family & parent-and-tot skating session across Metro Vancouver, next 7 days
+- [Youth & Teen Skating](https://icetimes.ca/youth-skating/): every youth & teen skating session across Metro Vancouver, next 7 days
+- [Stick & Puck](https://icetimes.ca/stick-and-puck/): every stick & puck session across Metro Vancouver, next 7 days
+- [Drop-in Hockey & Shinny](https://icetimes.ca/drop-in-hockey/): every drop-in hockey & shinny session across Metro Vancouver, next 7 days
+- [Figure Skating Practice Ice](https://icetimes.ca/figure-skating/): every figure skating practice ice session across Metro Vancouver, next 7 days
+
+## Other
+
+- [Drop-in sports finder](https://icetimes.ca/sports/): pickleball, basketball, volleyball, badminton and other gym drop-ins (updated weekly)
+- [Sitemap](https://icetimes.ca/sitemap.xml)
