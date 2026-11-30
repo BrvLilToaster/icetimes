@@ -776,10 +776,10 @@ const L = {
   discH: "Disclaimer",
   discP: "Open Ice Finder is independent and is not affiliated with, endorsed by or operated by any city, parks department, rink operator or arena. Schedules are copied from public sources and may be incomplete, out of date or wrong. Sessions can be canceled or changed without notice. Always confirm with the rink before you go. All information is provided as is, without any guarantee, and we're not responsible for any loss or inconvenience from relying on it.",
   privH: "Privacy",
-  privP: "We don't ask for accounts and don't collect your name, location or any other personal information. Your filter, distance and language choices are saved only in your own browser, so the page remembers them next time. The page loads its fonts from Google Fonts and uses Google Analytics (through Google Tag Manager) to count visits and see which features are used; this sets cookies and shares basic, non-identifying usage data with Google. You can block it with your browser's privacy settings or an ad blocker and the page still works. Links to rink sites and Google Maps open those services, which have their own privacy policies. If you email us, we only use your message and address to reply and to improve the site.",
+  privP: "We don't ask for accounts and don't collect your name, location or any other personal information. Your filter, distance and language choices are saved only in your own browser, so the page remembers them next time. The page loads its fonts from Google Fonts and uses Google Analytics (through Google Tag Manager) to count visits and see which features are used; this sets cookies and shares basic, non-identifying usage data with Google. You can block it with your browser's privacy settings or an ad blocker and the page still works. Opening a session's details shows an embedded Google map, which loads from Google. Links to rink sites and Google Maps open those services, which have their own privacy policies. If you email us, we only use your message and address to reply and to improve the site.",
   termsH: "Terms of use",
   termsP: "You're welcome to use and share this page for personal, non-commercial use. Please don't republish the schedule data as your own or use it to make bookings on someone else's behalf. Rink, city and program names belong to their respective owners.",
-  creditsH: "Credits", creditsP: "Map data © OpenStreetMap contributors, available under the Open Database License.",
+  creditsH: "Credits", creditsG: "Maps and directions by Google Maps.", creditsP: "Map data © OpenStreetMap contributors, available under the Open Database License.",
   copyright: y => `© ${y} Open Ice Finder`, notAffiliated: "Not affiliated with any city, park or rink operator.",
   stepWhat: "What kind of ice?", stepWhere: "Where?", stepWhen: "When?", next: "Next", showSessions: "Show sessions",
   types: {}
@@ -825,10 +825,10 @@ const L = {
   discH: "Aviso legal",
   discP: "Open Ice Finder es independiente y no está afiliado, respaldado ni administrado por ninguna ciudad, departamento de parques, operador de pistas o arena. Los horarios se copian de fuentes públicas y pueden estar incompletos, desactualizados o equivocados. Las sesiones pueden cancelarse o cambiar sin aviso. Confirma siempre con la pista antes de ir. Toda la información se ofrece tal cual, sin garantía, y no nos hacemos responsables de pérdidas o molestias por usarla.",
   privH: "Privacidad",
-  privP: "No pedimos cuentas ni recopilamos tu nombre, ubicación ni ningún otro dato personal. Tus filtros, distancia e idioma se guardan solo en tu navegador para que la página los recuerde la próxima vez. La página carga sus fuentes desde Google Fonts. Los enlaces a sitios de pistas y a Google Maps abren esos servicios, que tienen sus propias políticas de privacidad. Si nos escribes, solo usamos tu mensaje y tu dirección para responder y mejorar el sitio.",
+  privP: "No pedimos cuentas ni recopilamos tu nombre, ubicación ni ningún otro dato personal. Tus filtros, distancia e idioma se guardan solo en tu navegador para que la página los recuerde la próxima vez. La página carga sus fuentes desde Google Fonts. Al abrir los detalles de una sesión se muestra un mapa de Google integrado, que se carga desde Google. Los enlaces a sitios de pistas y a Google Maps abren esos servicios, que tienen sus propias políticas de privacidad. Si nos escribes, solo usamos tu mensaje y tu dirección para responder y mejorar el sitio.",
   termsH: "Condiciones de uso",
   termsP: "Puedes usar y compartir esta página para uso personal y no comercial. No vuelvas a publicar los datos de horarios como propios ni los uses para hacer reservas en nombre de otras personas. Los nombres de pistas, ciudades y programas pertenecen a sus dueños.",
-  creditsH: "Créditos", creditsP: "Datos del mapa © colaboradores de OpenStreetMap, bajo la Open Database License.",
+  creditsH: "Créditos", creditsG: "Mapas e indicaciones de Google Maps.", creditsP: "Datos del mapa © colaboradores de OpenStreetMap, bajo la Open Database License.",
   copyright: y => `© ${y} Open Ice Finder`, notAffiliated: "Sin afiliación con ninguna ciudad, parque u operador de pistas.",
   brandSr: "Open Ice Finder: horarios de patinaje libre en Nueva York", title: "Open Ice Finder · Patinaje libre en Nueva York",
   disclaimer: `<b>Consulta el sitio de la pista antes de ir.</b> <span class="dlong">Estos horarios se copiaron de los calendarios de pistas y parques, y las sesiones pueden cancelarse o cambiar con poco aviso (eventos, feriados, clima en pistas al aire libre). Usa el enlace de cada sesión para confirmar.</span><span class="dshort">Los horarios pueden cambiar con poco aviso.</span>`,
@@ -1248,7 +1248,7 @@ function buildFooter() {
   </section>
   <div class="fcols">
     <div><h3>${esc(t("aboutH"))}</h3><p>${esc(t("aboutP"))}</p>
-      <h3 style="margin-top:14px">${esc(t("creditsH"))}</h3><p>${esc(t("creditsP"))} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a></p></div>
+      <h3 style="margin-top:14px">${esc(t("creditsH"))}</h3><p>${GMAPS_KEY ? esc(t("creditsG")) : esc(t("creditsP")) + ' <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">openstreetmap.org/copyright</a>'}</p></div>
     <div><h3>${esc(t("srcH"))}</h3><p>${esc(t("srcP"))}</p>
       <ul class="cities">${cities.map(c => `<li><a href="${CITY_LINKS[c]}" target="_blank" rel="noopener">${esc(c)}</a></li>`).join("")}${Object.entries(PRIVATE_LINKS).map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul></div>
     <div><h3>${esc(t("infoH"))}</h3>${det("discH", "discP")}${det("privH", "privP")}${det("termsH", "termsP")}</div>
