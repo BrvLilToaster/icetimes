@@ -1,0 +1,34 @@
+# One-off read-only data runs (they only load public pages; never sign in, book or add to a cart).
+# Triggered by pushing a change to tools/oneoff_request.txt (first line = script to run);
+# results land in debug-oneoff/. Safe to delete when no longer needed.
+name: One-off data run
+on:
+  push:
+    paths: ["tools/oneoff_request.txt"]
+permissions:
+  contents: write
+concurrency:
+  group: collect
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install playwright==1.49.1
+          python -m playwright install --with-deps chromium
+      - run: python3 "$(head -1 tools/oneoff_request.txt)"
+      - name: Save results
+        if: always()
+        run: |
+          mkdir -p debug-oneoff && cp -r debug/* debug-oneoff/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add debug-oneoff
+          git commit -m "One-off data run results" || exit 0
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin main && break; sleep 5; done
