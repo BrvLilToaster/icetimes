@@ -15,7 +15,7 @@ import datetime, html, json, os, re, shutil, zoneinfo
 from collections import Counter, defaultdict
 
 SITE = "https://icetimes.ca"
-GTM = "GTM-PTJW8J7X"
+GTM = "GTM-TQZZVFGR"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 DAY_NAME = dict(zip(DAYS, ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]))
