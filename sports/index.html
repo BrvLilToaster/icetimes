@@ -906,7 +906,24 @@ const slug = s => norm(s).replace(/ /g, "-");
 const skey = r => `${r.sport}-${r.start}-${slug(r.venue)}`;
 const touch = () => matchMedia("(pointer: coarse)").matches;
 let shareData = null;
-document.addEventListener("click", e => { const a = e.target.closest("a[data-book]"); if (!a) return; const c = a.closest(".card"), r = c ? ROWS[+c.dataset.k.split("|")[0]] : null; try { (window.dataLayer = window.dataLayer || []).push({ event: "book_online", ice_city: r ? r.city : "", ice_type: r ? r.sport : "", ice_rink: r ? r.venue : "" }); } catch {} });
+/* ---------- booking clicks ----------
+   One "booking_click" event in Tag Manager's dataLayer whenever someone leaves for a booking or schedule page.
+   It says what was clicked (activity, session, rink, city, the date it was for), never who clicked. */
+function bookingClick(a, r, iso, from, section) {
+  try {
+    let ahead = "";
+    if (iso) { const s = new Date(iso + "T12:00"), n = new Date(); n.setHours(12, 0, 0, 0); ahead = String(Math.round((s - n) / 864e5)); }
+    (window.dataLayer = window.dataLayer || []).push({ event: "booking_click",
+      link_kind: a.dataset.track || (a.hasAttribute("data-book") ? "book_online" : "outbound"),
+      activity: r ? (r.type || r.sport || "") : "", session: r ? r.session : "", venue: r ? (r.rink || r.venue) : "", city: r ? r.city : "",
+      session_date: iso || "", days_ahead: ahead, click_from: from, link_domain: new URL(a.href, location.href).hostname, site_section: section });
+  } catch {}
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-book]"); if (!a) return;
+  const c = a.closest(".card"), [id, iso] = c ? c.dataset.k.split("|") : [];
+  bookingClick(a, c ? ROWS[+id] : null, iso || "", a.classList.contains("book") ? "card" : "details", "sports");
+}, true);
 function track(method) { try { (window.dataLayer = window.dataLayer || []).push({ event: "share", method, content_type: shareData.kind }); } catch {} }
 function sessionShare(r) {
   const d = dateFmt(r.dateObj, { weekday: "short", month: "short", day: "numeric" });

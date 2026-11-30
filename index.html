@@ -1029,7 +1029,7 @@ function render() {
     const color = TYPE_COLOR[r.type] || "--accent";
     const running = r.iso === todayISO && r.start <= nowMin && r.end > nowMin;
     const isOpen = r.id === openId;
-    return `<article class="card${r.cancelled ? " cancelled" : ""}" style="--c:var(${color})" data-id="${r.id}" tabindex="0" role="button" aria-expanded="${isOpen}">
+    return `<article class="card${r.cancelled ? " cancelled" : ""}" style="--c:var(${color})" data-id="${r.id}" data-iso="${r.iso || ""}" tabindex="0" role="button" aria-expanded="${isOpen}">
       <div class="time">${fmt(r.start)}<small>${t("toTime")} ${fmt(r.end)}</small></div>
       <div class="what">
         ${sameName(r) ? "" : `<span class="pill">${esc(typeLbl(r.type))}</span>`}
@@ -1410,6 +1410,25 @@ applyLang();
 function track(action, p = {}) {
   try { if (Array.isArray(window.dataLayer)) window.dataLayer.push({ event: "ice_" + action, ice_type: "", ice_city: "", ice_rink: "", ice_label: "", ...p }); } catch {}
 }
+/* ---------- booking clicks ----------
+   One "booking_click" event in Tag Manager's dataLayer whenever someone leaves for a booking or schedule page.
+   It says what was clicked (activity, session, rink, city, the date it was for), never who clicked. */
+function bookingClick(a, r, iso, from, section) {
+  try {
+    let ahead = "";
+    if (iso) { const s = new Date(iso + "T12:00"), n = new Date(); n.setHours(12, 0, 0, 0); ahead = String(Math.round((s - n) / 864e5)); }
+    (window.dataLayer = window.dataLayer || []).push({ event: "booking_click",
+      link_kind: a.dataset.track || (a.hasAttribute("data-book") ? "book_online" : "outbound"),
+      activity: r ? (r.type || r.sport || "") : "", session: r ? r.session : "", venue: r ? (r.rink || r.venue) : "", city: r ? r.city : "",
+      session_date: iso || "", days_ahead: ahead, click_from: from, link_domain: new URL(a.href, location.href).hostname, site_section: section });
+  } catch {}
+}
+document.addEventListener("click", e => {
+  const a = e.target.closest('a[data-track="book_online"], a[data-track="city_schedule"], .site-foot .cities a');
+  if (!a) return;
+  const card = a.closest(".card"), r = card ? DATA[+card.dataset.id] : null;
+  bookingClick(a, r, card ? card.dataset.iso : "", a.closest(".cities") ? "footer" : a.classList.contains("book") ? "card" : "details", "ice");
+}, true);
 const typesLabel = () => state.types.size === TYPES.length ? "All types" : [...state.types].join(" | ");
 const timeLabel = () => fmt(state.from) + "–" + fmt(state.to);
 document.addEventListener("click", e => {

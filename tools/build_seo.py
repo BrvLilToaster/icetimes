@@ -263,6 +263,7 @@ def page(path, title, desc, h1, crumbs, body, jsonld, modified=None, daily=False
 <p>© {datetime.date.today().year} Open Ice Finder · icetimes.ca · Not affiliated with any city or recreation provider. Questions or a wrong time? Email feedback@icetimes.ca.</p>
 </footer>
 </div>
+<script>document.addEventListener("click",function(e){{var a=e.target.closest("a[href^='http']");if(!a||a.hostname===location.hostname)return;try{{(window.dataLayer=window.dataLayer||[]).push({{event:"booking_click",link_kind:"outbound",activity:"",session:"",venue:"",city:"",session_date:"",days_ahead:"",click_from:location.pathname,link_domain:a.hostname,site_section:"pages"}})}}catch(x){{}}}},true);</script>
 </body>
 </html>
 """
