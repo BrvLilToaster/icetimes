@@ -50,3 +50,13 @@ show a placeholder like "500 spots left" (Delta).
 
 ## Keeping /sports/ in step (Nov 29, 2026)
 - After any manual change to SNAPSHOT or VALID_TO in index.html, run `python3 tools/sync_sports_ice.py` (the twice-daily workflow also runs it), so the drop-in sports finder shows the same ice times.
+
+## Faster Monday refresh (Nov 30, 2026)
+- `tools/oneoff_weekly.py` reads, in one read-only GitHub run, the next 7 days from Surrey (hockey + skating), Richmond Ice Centre,
+  Minoru, Delta (all types), Port Moody (all types), New Westminster (skating + hockey) and Canlan, with the spots-left /
+  registered text. Start it by putting `tools/oneoff_weekly.py` on the first line of `tools/oneoff_request.txt` and pushing;
+  results arrive in `debug-oneoff/weekly.json` (delete that folder afterwards: it is published with the site).
+- Vancouver, Canlan and Delta/Port Moody hockey are already read twice a day by the collector (the LIVE block).
+- One-day sessions (Pro-D Days etc.): give the SNAPSHOT row a `"date": "YYYY-MM-DD"` so it shows on that day only.
+- Watch for "full hockey equipment required" text: it is not a FULL session.
+- Burnaby's Fri 7:45 pm Family Hockey & Ringette is not in Burnaby's online registration; only the PDF says where it is.

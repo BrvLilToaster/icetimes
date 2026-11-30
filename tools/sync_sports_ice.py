@@ -33,6 +33,8 @@ def main():
 
     rows = []
     for r in snap:   # ice first, as before
+        if r.get("date"):   # one-day sessions (e.g. a Pro-D Day): the sports finder has no dated rows, so leave them out
+            continue
         rows.append([DAYS.index(r["day"]), r["start"], r["end"], ICE_IDX.get(r["type"], 0), intern(r["session"]), intern(r["rink"]),
                      intern(r["city"]), intern(""), intern(r["cost"]), intern(r["booking"]), intern(r["notes"]),
                      intern(r["address"]), intern(r["ages"]), 1 if r.get("priv") else 0, intern(r.get("link", ""))])

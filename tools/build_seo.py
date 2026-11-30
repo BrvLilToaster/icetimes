@@ -78,7 +78,7 @@ def week_rows(snap, live, start):
         d = start + datetime.timedelta(days=k)
         iso, dow = d.isoformat(), DAYS[d.weekday()]
         out += [dict(r, date=iso) for r in live.get("rows", []) if r.get("date") == iso]
-        out += [dict(r, date=iso) for r in snap if r["day"] == dow and not covered(r, iso) and not cancelled_on(r.get("notes"), d)
+        out += [dict(r, date=iso) for r in snap if (r["date"] == iso if r.get("date") else r["day"] == dow and not covered(r, iso)) and not cancelled_on(r.get("notes"), d)
                 and not (VALID_TO.get(r["city"]) and iso > VALID_TO[r["city"]])]
     return out
 

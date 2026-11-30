@@ -1,1 +1,96 @@
 date,day,start,rink,type,spots_left,registered,capacity,mins_before,source
+2026-11-30,Mon,630,Cloverdale Sport & Ice Complex,Stick & Puck,26,,,72,surrey
+2026-11-30,Mon,645,Cloverdale Arena,Stick & Puck,16,,,87,surrey
+2026-11-30,Mon,690,North Surrey Sport & Ice Complex,Drop-in Hockey,6,,,132,surrey
+2026-11-30,Mon,690,South Surrey Arena,Drop-in Hockey,5,,,132,surrey
+2026-11-30,Mon,720,Surrey Sport & Leisure Complex,Stick & Puck,14,,,162,surrey
+2026-11-30,Mon,765,North Surrey Sport & Ice Complex,Stick & Puck,20,,,207,surrey
+2026-11-30,Mon,795,North Surrey Sport & Ice Complex,Stick & Puck,20,,,237,surrey
+2026-11-30,Mon,810,Newton Arena,Stick & Puck,20,,,252,surrey
+2026-11-30,Mon,930,Surrey Sport & Leisure Complex,Stick & Puck,15,,,372,surrey
+2026-11-30,Mon,1020,Surrey Sport & Leisure Complex,Stick & Puck,0,,,462,surrey
+2026-12-01,Tue,360,North Surrey Sport & Ice Complex,Drop-in Hockey,17,,,1242,surrey
+2026-12-01,Tue,495,Surrey Sport & Leisure Complex,Drop-in Hockey,19,,,1377,surrey
+2026-12-01,Tue,510,South Surrey Arena,Stick & Puck,18,,,1392,surrey
+2026-12-01,Tue,600,Surrey Sport & Leisure Complex,Drop-in Hockey,1,,,1482,surrey
+2026-12-01,Tue,615,Surrey Sport & Leisure Complex,Stick & Puck,18,,,1497,surrey
+2026-12-01,Tue,720,North Surrey Sport & Ice Complex,Drop-in Hockey,20,,,1602,surrey
+2026-12-01,Tue,735,Cloverdale Sport & Ice Complex,Drop-in Hockey,19,,,1617,surrey
+2026-12-01,Tue,765,Cloverdale Sport & Ice Complex,Stick & Puck,20,,,1647,surrey
+2026-12-01,Tue,900,North Surrey Sport & Ice Complex,Stick & Puck,26,,,1782,surrey
+2026-12-01,Tue,990,North Surrey Sport & Ice Complex,Stick & Puck,15,,,1872,surrey
+2026-12-01,Tue,1035,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,1917,surrey
+2026-12-01,Tue,1230,Cloverdale Sport & Ice Complex,Drop-in Hockey,0,,,2112,surrey
+2026-12-02,Wed,555,Cloverdale Sport & Ice Complex,Drop-in Hockey,19,,,2877,surrey
+2026-12-02,Wed,615,Cloverdale Sport & Ice Complex,Stick & Puck,20,,,2937,surrey
+2026-12-02,Wed,645,Cloverdale Sport & Ice Complex,Stick & Puck,19,,,2967,surrey
+2026-12-02,Wed,690,Surrey Sport & Leisure Complex,Drop-in Hockey,20,,,3012,surrey
+2026-12-02,Wed,735,North Surrey Sport & Ice Complex,Stick & Puck,19,,,3057,surrey
+2026-12-02,Wed,780,Newton Arena,Stick & Puck,20,,,3102,surrey
+2026-12-02,Wed,900,North Surrey Sport & Ice Complex,Drop-in Hockey,20,,,3222,surrey
+2026-12-02,Wed,990,North Surrey Sport & Ice Complex,Stick & Puck,20,,,3312,surrey
+2026-12-02,Wed,1020,Surrey Sport & Leisure Complex,Stick & Puck,18,,,3342,surrey
+2026-12-02,Wed,1095,Surrey Sport & Leisure Complex,Drop-in Hockey,11,,,3417,surrey
+2026-12-02,Wed,1155,Cloverdale Sport & Ice Complex,Drop-in Hockey,19,,,3477,surrey
+2026-11-30,Mon,600,Surrey Sport & Leisure Complex,Figure Skating,2,,,42,surrey
+2026-11-30,Mon,840,Cloverdale Sport & Ice Complex,Figure Skating,17,,,282,surrey
+2026-12-01,Tue,555,Cloverdale Sport & Ice Complex,Figure Skating,15,,,1437,surrey
+2026-12-01,Tue,615,North Surrey Sport & Ice Complex,Figure Skating,14,,,1497,surrey
+2026-12-02,Wed,570,Newton Arena,Figure Skating,17,,,2892,surrey
+2026-12-02,Wed,810,Cloverdale Sport & Ice Complex,Figure Skating,18,,,3132,surrey
+2026-12-02,Wed,930,Surrey Sport & Leisure Complex,Figure Skating,11,,,3252,surrey
+2026-12-02,Wed,930,Surrey Sport & Leisure Complex,Figure Skating,8,,,3252,surrey
+2026-12-06,Sun,780,Surrey Sport & Leisure Complex,Family Skate,299,,,8862,surrey
+2026-11-30,Mon,675,Richmond Ice Centre,Stick & Puck,19,,,117,richmond
+2026-11-30,Mon,690,Richmond Ice Centre,Drop-in Hockey,0,,,132,richmond
+2026-11-30,Mon,810,Richmond Ice Centre,Stick & Puck,20,,,252,richmond
+2026-11-30,Mon,1170,Richmond Ice Centre,Drop-in Hockey,12,,,612,richmond
+2026-12-01,Tue,540,Richmond Ice Centre,Public Skate,20,,,1422,richmond
+2026-12-01,Tue,675,Richmond Ice Centre,Stick & Puck,20,,,1557,richmond
+2026-12-01,Tue,690,Richmond Ice Centre,Drop-in Hockey,16,,,1572,richmond
+2026-12-01,Tue,810,Richmond Ice Centre,Stick & Puck,20,,,1692,richmond
+2026-12-02,Wed,540,Richmond Ice Centre,Public Skate,20,,,2862,richmond
+2026-12-02,Wed,540,Richmond Ice Centre,Public Skate,20,,,2862,richmond
+2026-12-02,Wed,675,Richmond Ice Centre,Stick & Puck,20,,,2997,richmond
+2026-12-02,Wed,690,Richmond Ice Centre,Drop-in Hockey,0,,,3012,richmond
+2026-12-02,Wed,810,Richmond Ice Centre,Stick & Puck,20,,,3132,richmond
+2026-12-03,Thu,540,Richmond Ice Centre,Public Skate,20,,,4302,richmond
+2026-12-03,Thu,675,Richmond Ice Centre,Stick & Puck,20,,,4437,richmond
+2026-12-03,Thu,690,Richmond Ice Centre,Drop-in Hockey,16,,,4452,richmond
+2026-12-03,Thu,810,Richmond Ice Centre,Stick & Puck,20,,,4572,richmond
+2026-12-04,Fri,540,Richmond Ice Centre,Public Skate,20,,,5742,richmond
+2026-12-04,Fri,675,Richmond Ice Centre,Stick & Puck,20,,,5877,richmond
+2026-12-04,Fri,690,Richmond Ice Centre,Drop-in Hockey,0,,,5892,richmond
+2026-12-04,Fri,810,Richmond Ice Centre,Stick & Puck,20,,,6012,richmond
+2026-12-05,Sat,555,Richmond Ice Centre,Stick & Puck,18,,,7197,richmond
+2026-12-05,Sat,645,Richmond Ice Centre,Stick & Puck,20,,,7287,richmond
+2026-12-06,Sun,810,Richmond Ice Centre,Drop-in Hockey,20,,,8892,richmond
+2026-12-01,Tue,720,Minoru Arenas,Figure Skating,19,,,1602,richmond
+2026-12-02,Wed,690,Minoru Arenas,Stick & Puck,20,,,3012,richmond
+2026-11-30,Mon,600,South Delta Recreation Centre,Drop-in Hockey,24,,,42,delta
+2026-11-30,Mon,720,North Delta Recreation Centre,Stick & Puck,0,,,162,delta
+2026-11-30,Mon,915,South Delta Recreation Centre,Stick & Puck,0,,,357,delta
+2026-12-02,Wed,690,South Delta Recreation Centre,Drop-in Hockey,24,,,3012,delta
+2026-11-30,Mon,585,Port Moody Recreation Complex,Family Skate,14,,,27,portmoody
+2026-11-30,Mon,690,Port Moody Recreation Complex,Stick & Puck,10,,,132,portmoody
+2026-11-30,Mon,780,Canlan Sports Scotia Barn,Stick & Puck,,0,20,222,canlan
+2026-11-30,Mon,855,Canlan Sports Scotia Barn,Stick & Puck,,0,20,297,canlan
+2026-12-01,Tue,720,Canlan Sports Scotia Barn,Stick & Puck,,0,20,1602,canlan
+2026-12-01,Tue,795,Canlan Sports Scotia Barn,Stick & Puck,,0,20,1677,canlan
+2026-12-02,Wed,795,Canlan Sports Scotia Barn,Stick & Puck,,0,20,3117,canlan
+2026-12-02,Wed,820,Canlan Sports Scotia Barn,Stick & Puck,,0,20,3142,canlan
+2026-12-03,Thu,720,Canlan Sports Scotia Barn,Stick & Puck,,0,20,4482,canlan
+2026-12-03,Thu,795,Canlan Sports Scotia Barn,Stick & Puck,,0,20,4557,canlan
+2026-12-04,Fri,720,Canlan Sports Scotia Barn,Stick & Puck,,0,20,5922,canlan
+2026-11-30,Mon,690,Canlan Sports Langley Twin Rinks,Stick & Puck,,0,24,132,canlan
+2026-12-02,Wed,435,Canlan Sports Langley Twin Rinks,Stick & Puck,,0,24,2757,canlan
+2026-12-05,Sat,360,Canlan Sports Langley Twin Rinks,Stick & Puck,,0,24,7002,canlan
+2026-11-30,Mon,720,Canlan Ice Sports North Shore,Stick & Puck,,1,24,162,canlan
+2026-11-30,Mon,885,Canlan Ice Sports North Shore,Stick & Puck,,0,24,327,canlan
+2026-12-01,Tue,720,Canlan Ice Sports North Shore,Stick & Puck,,3,24,1602,canlan
+2026-12-01,Tue,795,Canlan Ice Sports North Shore,Figure Skating,,1,24,1677,canlan
+2026-12-02,Wed,720,Canlan Ice Sports North Shore,Stick & Puck,,0,24,3042,canlan
+2026-12-03,Thu,720,Canlan Ice Sports North Shore,Stick & Puck,,0,24,4482,canlan
+2026-12-03,Thu,795,Canlan Ice Sports North Shore,Figure Skating,,0,24,4557,canlan
+2026-12-04,Fri,720,Canlan Ice Sports North Shore,Drop-in Hockey,,0,20,5922,canlan
+2026-12-04,Fri,795,Canlan Ice Sports North Shore,Stick & Puck,,0,24,5997,canlan
