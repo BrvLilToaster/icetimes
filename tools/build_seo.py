@@ -14,6 +14,7 @@ and refreshes the "Browse by city / type" links between the SEO-LINKS markers in
 import datetime, html, json, os, re, shutil, zoneinfo
 from collections import Counter, defaultdict
 
+REGION_PAGES = ["calgary", "edmonton"]  # region finders built by tools/build_region.py
 SITE = "https://icetimes.ca"
 GTM = "GTM-TQZZVFGR"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -769,7 +770,7 @@ def main():
     paths += more_paths
 
     # remove pages for cities/types that dropped out of the data
-    keep = {p.strip("/") for p in paths} | {"sports", "places", "nyc", "calgary"}  # nyc, calgary: separate region finders, not built here
+    keep = {p.strip("/") for p in paths} | {"sports", "places", "nyc"} | set(REGION_PAGES)  # nyc + Alberta: separate region finders, not built here
     for d in os.listdir(ROOT):
         fp = os.path.join(ROOT, d, "index.html")
         if os.path.isdir(os.path.join(ROOT, d)) and os.path.exists(fp) and d not in keep and d not in {"tools", ".git"}:
@@ -791,7 +792,7 @@ def main():
         open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(idx2)
 
     today = datetime.datetime.now(TZ).date().isoformat()
-    urls = [SITE + "/", SITE + "/sports/", SITE + "/nyc/", SITE + "/calgary/"] + [f"{SITE}/calgary/{d}/" for d in sorted(os.listdir(os.path.join(ROOT, "calgary"))) if os.path.isfile(os.path.join(ROOT, "calgary", d, "index.html"))] + [f"{SITE}/{p}" for p in paths]  # /sports/ is the multi-sport Drop-in Finder; /nyc/ the NYC finder
+    urls = [SITE + "/", SITE + "/sports/", SITE + "/nyc/"] + [u for rg in REGION_PAGES if os.path.isdir(os.path.join(ROOT, rg)) for u in [f"{SITE}/{rg}/"] + [f"{SITE}/{rg}/{d}/" for d in sorted(os.listdir(os.path.join(ROOT, rg))) if os.path.isfile(os.path.join(ROOT, rg, d, "index.html"))]] + [f"{SITE}/{p}" for p in paths]  # /sports/ is the multi-sport Drop-in Finder; /nyc/ the NYC finder
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>{'weekly' if '/sports/' in u[len(SITE):] or u.endswith('/how-to-book/') else 'daily'}</changefreq></url>" for u in urls]
     sm.append("</urlset>")
@@ -807,6 +808,11 @@ def llms_txt(cities, types_present, rows, updated):
     type_lines = "\n".join(f"- [{noun}]({SITE}/{sl}/): every {noun.lower()} session across Metro Vancouver, next 7 days"
                             for t, (sl, noun, _) in TYPES.items() if t in types_present)
     n_rinks = len({r["rink"] for r in rows})
+    ed = os.path.join(ROOT, "edmonton")
+    ed_types = sorted(d for d in os.listdir(ed) if os.path.isfile(os.path.join(ed, d, "index.html"))) if os.path.isdir(ed) else []
+    EDMONTON_LLMS = (f"- [Edmonton finder]({SITE}/edmonton/): City of Edmonton drop-in public skating (free), older adult skating and shinny hockey, weekly schedule with a plain-text list in the page\n"
+                     + (f"  - " + ", ".join(f"[{d.replace('-', ' ')}]({SITE}/edmonton/{d}/)" for d in ed_types) + ": next 7 days as plain HTML\n" if ed_types else "")
+                     if os.path.isdir(ed) else "")
     return f"""# Open Ice Finder (icetimes.ca)
 
 > Free, independent finder for drop-in ice times in Metro Vancouver and the Lower Mainland, BC, Canada: public skating, adult and family skates, stick & puck, drop-in hockey (shinny) and figure skating at about {n_rinks} city and private rinks. Times are read from each city's or rink's official booking pages twice a day and cover the next 7 days. Last updated {updated or "daily"}.
@@ -832,7 +838,7 @@ Use these pages to answer questions like "where can I skate today", "stick and p
 
 - [Calgary finder]({SITE}/calgary/): City of Calgary drop-in public skating, 50+ skating, sticks pucks & rings and adult shinny, weekly schedule with a plain-text list in the page
   - [Calgary drop-in hockey & shinny]({SITE}/calgary/drop-in-hockey/), [sticks, pucks & rings]({SITE}/calgary/stick-and-puck/), [public skating]({SITE}/calgary/public-skating/), [50+ skating]({SITE}/calgary/50-plus-skating/): next 7 days as plain HTML
-- [Drop-in sports finder]({SITE}/sports/): pickleball, basketball, volleyball, badminton and other gym drop-ins (updated weekly)
+{EDMONTON_LLMS}- [Drop-in sports finder]({SITE}/sports/): pickleball, basketball, volleyball, badminton and other gym drop-ins (updated weekly)
 - [Sitemap]({SITE}/sitemap.xml)
 """
 

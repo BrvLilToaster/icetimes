@@ -958,5 +958,13 @@
  "timezone": "America/Edmonton",
  "valid_to": {
   "Calgary": "2027-03-31"
- }
+ },
+ "labels": {
+  "skate_en": "Drop-in · some spots reservable 7 days ahead",
+  "hockey_en": "Book a spot online, up to 7 days ahead",
+  "skate_fr": "Accès libre · certaines places réservables 7 jours à l'avance",
+  "hockey_fr": "Réservez une place en ligne, jusqu'à 7 jours à l'avance"
+ },
+ "how_hockey": "Book a player or goalie spot online up to 7 days ahead (from 5:30 am); the booking doesn't include admission, so pay drop-in admission or show a pass at the door.",
+ "how_skate": "Just show up and pay drop-in admission. Some sessions let you reserve a spot online up to 7 days ahead (from 5:30 am)."
 }

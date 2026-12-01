@@ -1,4 +1,4 @@
-"""Builds a region page (e.g. icetimes.ca/calgary/) from the main Lower Mainland page.
+"""Builds a region page (e.g. icetimes.ca/calgary/, /edmonton/) from the main Lower Mainland page.
 
     python3 tools/build_region.py calgary
 
@@ -40,20 +40,20 @@ def fmt(m):
 def glance(cfg):
     """Plain-HTML list of the weekly pattern, for search engines and no-JS readers."""
     days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-    groups = [("Drop-in hockey (shinny)", ["Drop-in Hockey"]), ("Sticks, pucks & rings", ["Stick & Puck"]),
-              ("Public skating", ["Public Skate", "Family Skate", "Youth Skate"]), ("50+ skating", ["Adult Public Skate"])]
+    groups = [(n, t) for t, sl, n, _ in region_types(cfg)]
     out = ['<!--GLANCE--><section class="browse glance" aria-labelledby="glanceH"><details><summary>'
            f'<h2 id="glanceH">{html.escape(cfg["region"])} drop-in ice times as a plain list</h2></summary>'
            f'<p>{html.escape(cfg["schedule_note"])}, checked {html.escape(cfg["checked"])}. '
-           'Times can change; check the City of Calgary schedule before you go.</p>']
-    rows = sorted(cfg["snapshot"], key=lambda r: (days.index(r["day"]), r["start"]))
+           f'Times can change; check the City of {html.escape(cfg["region"])} schedule before you go.</p>']
+    rows = sorted(cfg["snapshot"], key=lambda r: (r.get("date", ""), days.index(r["day"]), r["start"]))
     for title, types in groups:
         sel = [r for r in rows if r["type"] in types]
         if not sel:
             continue
         out.append(f"<h3>{html.escape(title)}</h3><ul>")
         for r in sel:
-            out.append(f'<li>{r["day"]} {fmt(r["start"])}–{fmt(r["end"])}: {html.escape(r["session"])}, '
+            when = datetime.date.fromisoformat(r["date"]).strftime("%a %b %-d") if r.get("date") else r["day"]
+            out.append(f'<li>{when} {fmt(r["start"])}–{fmt(r["end"])}: {html.escape(r["session"])}, '
                        f'{html.escape(r["rink"])}{" (" + html.escape(r["ages"]) + ")" if r["ages"] else ""}</li>')
         out.append("</ul>")
     out.append("</details></section><!--/GLANCE-->")
@@ -116,13 +116,13 @@ def build(slug):
     # --- region rules: province for map searches, booking labels and links, help links
     s = sub1(r'", BC"\)', f'", {prov}")', s, count=2, what="province")
     s = sub1(r'(  if \(r\.priv\) return \["privTag"\];\n)',
-             lambda m: m.group(1) + '  if (r.city === "Calgary") return r.type === "Drop-in Hockey" ? ["bkCalHockey"] : ["bkCalSkate"];\n',
+             lambda m: m.group(1) + f'  if (r.city === {js(reg)}) return r.type === "Drop-in Hockey" ? ["bkRegHockey"] : '
+             + (f'r.cost === {js(cfg["free_cost"])} ? ["bkRegFree"] : ' if cfg.get("free_cost") else "") + '["bkRegSkate"];\n',
              s, what="bookRule")
-    s = sub1(r'bkDrop: "Drop-in",', 'bkDrop: "Drop-in", bkCalSkate: "Drop-in · some spots reservable 7 days ahead", '
-             'bkCalHockey: "Book a spot online, up to 7 days ahead",', s, what="bkDrop en")
-    s = sub1(r'bkDrop: "Accès libre",', 'bkDrop: "Accès libre", bkCalSkate: "Accès libre · certaines places réservables 7 jours à l\'avance", '
-             'bkCalHockey: "Réservez une place en ligne, jusqu\'à 7 jours à l\'avance",', s, what="bkDrop fr")
-    s = sub1(r"const BOOK_LINKS = \{", lambda m: f'const BOOK_LINKS = {{\n  "Calgary": r => r.type === "Drop-in Hockey" ? {js(cfg["book_hockey"])} : {js(cfg["book_skate"])},', s, what="BOOK_LINKS")
+    L = cfg["labels"]
+    s = sub1(r'bkDrop: "Drop-in",', lambda m: f'bkDrop: "Drop-in", bkRegSkate: {js(L["skate_en"])}, bkRegHockey: {js(L["hockey_en"])}, bkRegFree: {js(L.get("free_en", "Free"))},', s, what="bkDrop en")
+    s = sub1(r'bkDrop: "Accès libre",', lambda m: f'bkDrop: "Accès libre", bkRegSkate: {js(L["skate_fr"])}, bkRegHockey: {js(L["hockey_fr"])}, bkRegFree: {js(L.get("free_fr", "Gratuit"))},', s, what="bkDrop fr")
+    s = sub1(r"const BOOK_LINKS = \{", lambda m: f'const BOOK_LINKS = {{\n  {js(reg)}: r => r.type === "Drop-in Hockey" ? {js(cfg["book_hockey"])} : {js(cfg["book_skate"])},', s, what="BOOK_LINKS")
     help_js = (f'const regionHelp = r => r.type === "Drop-in Hockey" ? {js(cfg["hockey_link"])} : '
                f'{js(cfg["city_links"][reg])};\n')
     s = sub1(r"(const HTB_IDS = )", lambda m: help_js + m.group(1), s, what="HTB_IDS")
@@ -138,7 +138,9 @@ def build(slug):
              '<!--SEO-LINKS--><section class="browse" aria-label="Browse ice times"><h2>Browse this week\'s ice times</h2><ul>'
              + "".join(f'<li><a href="/{slug}/{t[1]}/">{html.escape(t[2])} in {html.escape(reg)}</a></li>' for t in present)
              + '</ul><h2>Other regions</h2>'
-             '<ul><li><a href="/">Metro Vancouver &amp; Lower Mainland</a></li><li><a href="/nyc/">New York City</a></li></ul>'
+             '<ul><li><a href="/">Metro Vancouver &amp; Lower Mainland</a></li>'
+             + "".join(f'<li><a href="/{o}/">{html.escape(n)}</a></li>' for o, n in OTHER_REGIONS if o != slug)
+             + '<li><a href="/nyc/">New York City</a></li></ul>'
              '</section><!--/SEO-LINKS-->', s, flags=re.S, what="SEO-LINKS")
 
     if "Burnaby" in s.split("const SNAPSHOT")[1].split("const DAYS")[0]:
@@ -155,7 +157,19 @@ REGION_TYPES = [  # finder type(s), url, page name, plural noun
     (["Stick & Puck"], "stick-and-puck", "Sticks, Pucks & Rings (Stick & Puck)", "sticks, pucks & rings sessions"),
     (["Public Skate", "Family Skate", "Youth Skate"], "public-skating", "Public Skating", "public skates"),
     (["Adult Public Skate"], "50-plus-skating", "50+ Leisure Skating", "50+ leisure skates"),
+    (["Figure Skating"], "figure-skating", "Figure Skating", "figure skating sessions"),
 ]
+
+
+def region_types(cfg):
+    """REGION_TYPES with this region's own page names (and url, if it gives one), limited to types it has."""
+    out = []
+    for t, sl, n, pl in REGION_TYPES:
+        o = cfg.get("type_names", {}).get(sl)
+        if any(r["type"] in t for r in cfg["snapshot"]):
+            out.append((t, o[2] if o and len(o) > 2 else sl, o[0] if o else n, o[1] if o else pl))
+    return out
+OTHER_REGIONS = [("calgary", "Calgary"), ("edmonton", "Edmonton")]
 
 
 def type_pages(cfg):
@@ -167,7 +181,7 @@ def type_pages(cfg):
     today = datetime.datetime.now(bs.TZ).date()
     rows = bs.week_rows(cfg["snapshot"], {}, today)
     e, out = bs.e, []
-    present = [t for t in REGION_TYPES if any(r["type"] in t[0] for r in cfg["snapshot"])]
+    present = region_types(cfg)
     others = lambda sl: "".join(f'<li><a href="/{slug}/{x[1]}/">{e(x[2])}</a></li>' for x in present if x[1] != sl)
     for types, sl, noun, plural in present:
         rs = [r for r in rows if r["type"] in types]
@@ -181,9 +195,7 @@ def type_pages(cfg):
         h1 = f"{noun} in {reg}"
         rinks = "".join(f'<li><b>{e(rk)}</b> <span class="muted">· {e(ad)}</span></li>'
                         for rk, ad in sorted({r["rink"]: r["address"] for r in base}.items()))
-        how = ("Book a player or goalie spot online up to 7 days ahead (from 5:30 am); the booking doesn't include admission, "
-               "so pay drop-in admission or show a pass at the door." if hockey else
-               "Just show up and pay drop-in admission. Some sessions let you reserve a spot online up to 7 days ahead (from 5:30 am).")
+        how = cfg["how_hockey"] if hockey else cfg["how_skate"]
         body = (f'<p class="lead">All City of {reg} {e(plural)} in the next 7 days: <b>{len(rs)} sessions</b> at {nr} arenas, '
                 f'from the City\'s {e(cfg["schedule_note"].replace("City of " + reg + " ", ""))}.</p>'
                 f'<a class="cta" href="/{slug}/?type={e(types[0])}&amp;week=1">Find {e(noun.lower())} near you →</a>'
@@ -212,5 +224,5 @@ def type_pages(cfg):
 
 
 if __name__ == "__main__":
-    for slug in sys.argv[1:] or ["calgary"]:
+    for slug in sys.argv[1:] or [o for o, _ in OTHER_REGIONS]:
         build(slug)
