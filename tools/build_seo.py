@@ -106,7 +106,7 @@ def upd_line(d, daily=False):
     """Visible freshness line under each page's heading."""
     if d and daily:
         return (f'<p class="upd">Updated <time datetime="{d.isoformat()}">{d.strftime("%b")} {d.day}, {d.year}</time>'
-                f' · the next 7 days · times checked against official booking pages twice a day</p>')
+                f' · the next 7 days · times checked against official booking pages three times a day</p>')
     if not d:
         return '<p class="upd">Refreshed weekly from official schedules</p>'
     nxt = d + datetime.timedelta(days=7)
@@ -260,7 +260,7 @@ def page(path, title, desc, h1, crumbs, body, jsonld, modified=None, daily=False
 {upd_line(modified, daily)}
 {body}
 <footer>
-<p><b>Check the rink's website before you go.</b> {"Times are checked against city and rink booking pages twice a day" if daily else "Times are copied every week from city and rink schedules"} and can change at short notice (tournaments, holidays, maintenance).</p>
+<p><b>Check the rink's website before you go.</b> {"Times are checked against city and rink booking pages three times a day" if daily else "Times are copied every week from city and rink schedules"} and can change at short notice (tournaments, holidays, maintenance).</p>
 <p>© {datetime.date.today().year} Open Ice Finder · icetimes.ca · Not affiliated with any city or recreation provider. Questions or a wrong time? Email feedback@icetimes.ca.</p>
 </footer>
 </div>
@@ -646,7 +646,7 @@ def glance_block(rows, upd):
     """Plain-text copy of the week's ice times on the main page, for readers that don't run JavaScript (search engines, AI assistants)."""
     when = f'Updated <time datetime="{upd.isoformat()}">{upd.strftime("%b")} {upd.day}, {upd.year}</time>.' if upd else "Updated daily."
     out = [f'<!--GLANCE--><section class="browse glance" aria-labelledby="glanceH"><details><summary><h2 id="glanceH">The next 7 days of ice times as a plain list</h2></summary>'
-           f'<p>{when} Drop-in times across Metro Vancouver for the next 7 days, checked against official city and rink booking pages twice a day. '
+           f'<p>{when} Drop-in times across Metro Vancouver for the next 7 days, checked against official city and rink booking pages three times a day. '
            f'Check the rink\'s website before you go. Booking rules: <a href="/how-to-book/">how to book</a>.</p>']
     for title, types in GLANCE_GROUPS:
         rs = [r for r in rows if r["type"] in types]
@@ -735,7 +735,7 @@ def main():
     nice = f'{tday.strftime("%A, %B")} {tday.day}'
     title = f"Drop-in Skating & Hockey Today in Vancouver & the Lower Mainland ({tday.strftime('%b')} {tday.day}) | Open Ice Finder"
     desc = (f"Every drop-in ice time today, {nice}, across Metro Vancouver: {len(rs)} sessions of public skating, stick & puck, "
-            f"drop-in hockey and more at {len({r['rink'] for r in rs})} rinks. Checked against official booking pages twice a day.")
+            f"drop-in hockey and more at {len({r['rink'] for r in rs})} rinks. Checked against official booking pages three times a day.")
     counts = " · ".join(f'<a href="/{TYPES[t][0]}/">{e(t)}</a> <span class="muted">({n})</span>' for t, n in tc.most_common())
     body = (f'<p class="lead" id="todayLead" data-date="{tday.isoformat()}"><b>{len(rs)} drop-in ice sessions</b> today, {e(nice)}, '
             f'at {len({r["rink"] for r in rs})} rinks across Metro Vancouver. {when}, checked against official booking pages.</p>'
@@ -815,7 +815,7 @@ def llms_txt(cities, types_present, rows, updated):
                      if os.path.isdir(ed) else "")
     return f"""# Open Ice Finder (icetimes.ca)
 
-> Free, independent finder for drop-in ice times in Metro Vancouver and the Lower Mainland, BC, Canada: public skating, adult and family skates, stick & puck, drop-in hockey (shinny) and figure skating at about {n_rinks} city and private rinks. Times are read from each city's or rink's official booking pages twice a day and cover the next 7 days. Last updated {updated or "daily"}.
+> Free, independent finder for drop-in ice times in Metro Vancouver and the Lower Mainland, BC, Canada: public skating, adult and family skates, stick & puck, drop-in hockey (shinny) and figure skating at about {n_rinks} city and private rinks. Times are read from each city's or rink's official booking pages three times a day and cover the next 7 days. Last updated {updated or "daily"}.
 
 Use these pages to answer questions like "where can I skate today", "stick and puck near Surrey this week" or "drop-in hockey tonight in Vancouver". Every page is plain HTML with the times in the page text. Times can change at short notice, so point people to the official booking link shown for each session, and tell them to check the rink before going. Many sessions must be booked ahead (often 48 to 72 hours, or from 6am a week before); see How to book.
 

@@ -3,7 +3,10 @@
 name: Collect live ice times
 on:
   schedule:
-    - cron: "17 13,23 * * *"   # about 5:17 am and 3:17 pm Vancouver time
+    # Three runs a day at a quiet minute (GitHub skips or delays scheduled runs near the top of the hour);
+    # if one is dropped, the next still refreshes the times. About 4:43 am, 11:43 am and 6:43 pm Vancouver time (UTC-7).
+    - cron: "43 11,18 * * *"
+    - cron: "43 1 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

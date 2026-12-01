@@ -40,7 +40,7 @@ show a placeholder like "500 spots left" (Delta).
 - Times shift week to week (e.g. Fri Nov 27 was 12:30-1:35 vs usual 12:00-1:05). Re-check each refresh.
 
 ## Automatic collector (from Nov 28, 2026)
-- .github/workflows/collect.yml runs tools/collect.py at ~5:17 am and ~3:17 pm Vancouver time.
+- .github/workflows/collect.yml runs tools/collect.py at ~4:43 am, ~11:43 am and ~6:43 pm Vancouver time.
 - It reads the next 7 days from: Surrey (Drop In Hockey list), Richmond Ice Centre, Minoru, Delta, Port Moody (PerfectMind),
   the Richmond Olympic Oval (Mindbody) and Canlan Scotia Barn / Langley / North Shore (DaySmart page, never the API),
   writes dated sessions into the LIVE block in index.html, and moves the page's "Last updated" date forward.
