@@ -1,0 +1,141 @@
+"""Builds a region page (e.g. icetimes.ca/calgary/) from the main Lower Mainland page.
+
+    python3 tools/build_region.py calgary
+
+The region's schedule and settings live in tools/regions/<slug>.json. The page itself is copied from
+index.html every time, so new features on the main finder carry over automatically; only the data,
+the region wording and a few region-specific rules are swapped. If index.html changes so much that a
+swap can't be made, the script stops with an error instead of publishing a half-converted page.
+"""
+import html
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def sub1(pattern, repl, text, flags=0, count=1, what=""):
+    """re.sub that insists the pattern is found (count = how many times it must match, 0 = at least once)."""
+    new, n = re.subn(pattern, lambda m: repl if not callable(repl) else repl(m), text, flags=flags)
+    if n == 0 or (count and n != count):
+        sys.exit(f"build_region: expected {count or '1+'} match(es) for {what or pattern!r}, found {n}")
+    return new
+
+
+def js(v):
+    return json.dumps(v, ensure_ascii=False)
+
+
+def fmt(m):
+    h, mi = divmod(m, 60)
+    ap = "am" if h < 12 or h == 24 else "pm"
+    h = h % 12 or 12
+    return f"{h}{':%02d' % mi if mi else ''}{ap}"
+
+
+def glance(cfg):
+    """Plain-HTML list of the weekly pattern, for search engines and no-JS readers."""
+    days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    groups = [("Drop-in hockey (shinny)", ["Drop-in Hockey"]), ("Sticks, pucks & rings", ["Stick & Puck"]),
+              ("Public skating", ["Public Skate", "Family Skate", "Youth Skate"]), ("50+ skating", ["Adult Public Skate"])]
+    out = ['<!--GLANCE--><section class="browse glance" aria-labelledby="glanceH"><details><summary>'
+           f'<h2 id="glanceH">{html.escape(cfg["region"])} drop-in ice times as a plain list</h2></summary>'
+           f'<p>{html.escape(cfg["schedule_note"])}, checked {html.escape(cfg["checked"])}. '
+           'Times can change; check the City of Calgary schedule before you go.</p>']
+    rows = sorted(cfg["snapshot"], key=lambda r: (days.index(r["day"]), r["start"]))
+    for title, types in groups:
+        sel = [r for r in rows if r["type"] in types]
+        if not sel:
+            continue
+        out.append(f"<h3>{html.escape(title)}</h3><ul>")
+        for r in sel:
+            out.append(f'<li>{r["day"]} {fmt(r["start"])}–{fmt(r["end"])}: {html.escape(r["session"])}, '
+                       f'{html.escape(r["rink"])}{" (" + html.escape(r["ages"]) + ")" if r["ages"] else ""}</li>')
+        out.append("</ul>")
+    out.append("</details></section><!--/GLANCE-->")
+    return "".join(out)
+
+
+def build(slug):
+    cfg = json.loads((ROOT / "tools" / "regions" / f"{slug}.json").read_text())
+    src = (ROOT / "index.html").read_text()
+    reg, prov, url = cfg["region"], cfg["province"], f"https://icetimes.ca/{slug}/"
+    s = src
+
+    # --- head: title, description, canonical, social, structured data
+    s = sub1(r"<title>.*?</title>", f"<title>{html.escape(cfg['title'])}</title>", s, what="title")
+    s = sub1(r'(<meta name="description" content=")[^"]*', lambda m: m.group(1) + html.escape(cfg["description"]), s, what="description")
+    s = sub1(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{url}">', s, what="canonical")
+    s = sub1(r'(<meta property="og:title" content=")[^"]*', lambda m: m.group(1) + html.escape(cfg["og_title"]), s, what="og:title")
+    s = sub1(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + url, s, what="og:url")
+    ld = {"@context": "https://schema.org", "@type": "WebPage", "name": cfg["og_title"], "url": url,
+          "description": cfg["description"], "inLanguage": ["en-CA", "fr-CA"],
+          "isPartOf": {"@type": "WebSite", "name": "Open Ice Finder", "url": "https://icetimes.ca/"}}
+    s = sub1(r'<script type="application/ld\+json">.*?</script>', f'<script type="application/ld+json">{js(ld)}</script>', s, flags=re.S, what="ld+json")
+
+    # --- region wording (visible text and both languages)
+    for a, b in [("Lower Mainland drop-in ice times", f"{reg} drop-in ice times"),
+                 ("glace libre dans le Lower Mainland", f"glace libre à {reg}"),
+                 ("e.g. Vancouver", f"e.g. {reg}"), ("p. ex. Vancouver", f"p. ex. {reg}"),
+                 ("at rinks across the Lower Mainland", f"at City of {reg} arenas")]:
+        s = sub1(re.escape(a), b, s, count=0, what=a)
+    s = sub1(r'title: "Drop-in Hockey[^"]*"', f'title: {js(cfg["title"])}', s, what="i18n title en")
+    s = sub1(r'title: "Hockey libre[^"]*"', f'title: {js(cfg["title_fr"])}', s, what="i18n title fr")
+    # Not refreshed twice a day like the Lower Mainland: say what the schedule is instead.
+    s = sub1(r"checked twice daily", "weekly schedule", s, count=0)
+    s = sub1(r"vérifié deux fois par jour", "horaire hebdomadaire", s, count=0)
+    s = sub1(r'(<span id="srctext">Last updated <b>)[^<]*', lambda m: m.group(1) + cfg["checked"], s, what="srctext")
+
+    # --- data
+    s = sub1(r"const SNAPSHOT = \[.*?\];\n", lambda m: f"const SNAPSHOT = {js(cfg['snapshot'])};\n", s, flags=re.S, what="SNAPSHOT")
+    s = sub1(r"const RINKS = \{.*?\n\};\n", lambda m: f"const RINKS = {js(cfg['rinks'])};\n", s, flags=re.S, what="RINKS")
+    s = sub1(r"const PLACES = \[.*?\n\];\n", lambda m: f"const PLACES = {js(cfg['places'])};\n", s, flags=re.S, what="PLACES")
+    s = sub1(r"const CITY_LINKS = \{.*?\n\};\n", lambda m: f"const CITY_LINKS = {js(cfg['city_links'])};\n", s, flags=re.S, what="CITY_LINKS")
+    s = sub1(r"const PRIVATE_LINKS = \{.*?\};\n", "const PRIVATE_LINKS = {};\n", s, flags=re.S, what="PRIVATE_LINKS")
+    s = sub1(r"const VALID_TO = \{.*?\};\n", "const VALID_TO = {};\n", s, flags=re.S, what="VALID_TO")
+    s = sub1(r"const WEEKLY = \[.*?\];\n", f"const WEEKLY = {js(list(cfg['city_links']))};\n", s, what="WEEKLY")
+    s = sub1(r"/\*LIVE\*/const LIVE = .*?/\*/LIVE\*/", '/*LIVE*/const LIVE = {"checked":"","cover":[],"rows":[]};/*/LIVE*/', s, flags=re.S, what="LIVE")
+    s = sub1(r"const BUSY = \[.*?\n\];\n", "const BUSY = [];\n", s, flags=re.S, what="BUSY")
+    s = sub1(r"const BUSY_AUTO = \[.*?\];\n", "const BUSY_AUTO = [];\n", s, flags=re.S, what="BUSY_AUTO")
+
+    # Only show ice-type chips that this region actually has.
+    s = sub1(r"(const TYPE_COLOR = Object\.fromEntries\(TYPES\);)",
+             lambda m: "TYPES.splice(0, TYPES.length, ...TYPES.filter(t => SNAPSHOT.some(r => r.type === t[0])));\n" + m.group(1), s, what="TYPES")
+
+    # --- region rules: province for map searches, booking labels and links, help links
+    s = sub1(r'", BC"\)', f'", {prov}")', s, count=2, what="province")
+    s = sub1(r'(  if \(r\.priv\) return \["privTag"\];\n)',
+             lambda m: m.group(1) + '  if (r.city === "Calgary") return r.type === "Drop-in Hockey" ? ["bkCalHockey"] : ["bkCalSkate"];\n',
+             s, what="bookRule")
+    s = sub1(r'bkDrop: "Drop-in",', 'bkDrop: "Drop-in", bkCalSkate: "Drop-in · some spots reservable 7 days ahead", '
+             'bkCalHockey: "Book a spot online, up to 7 days ahead",', s, what="bkDrop en")
+    s = sub1(r'bkDrop: "Accès libre",', 'bkDrop: "Accès libre", bkCalSkate: "Accès libre · certaines places réservables 7 jours à l\'avance", '
+             'bkCalHockey: "Réservez une place en ligne, jusqu\'à 7 jours à l\'avance",', s, what="bkDrop fr")
+    s = sub1(r"const BOOK_LINKS = \{", lambda m: f'const BOOK_LINKS = {{\n  "Calgary": r => r.type === "Drop-in Hockey" ? {js(cfg["book_hockey"])} : {js(cfg["book_skate"])},', s, what="BOOK_LINKS")
+    help_js = (f'const regionHelp = r => r.type === "Drop-in Hockey" ? {js(cfg["hockey_link"])} : '
+               f'{js(cfg["city_links"][reg])};\n')
+    s = sub1(r"(const HTB_IDS = )", lambda m: help_js + m.group(1), s, what="HTB_IDS")
+    s = sub1(re.escape('href="/how-to-book/#${htbId(r)}">'), 'href="${regionHelp(r)}" target="_blank" rel="noopener">', s, what="htb link")
+    s = sub1(re.escape('<a href="/how-to-book/" data-track="how_to_book">'),
+             f'<a href="{cfg["city_links"][reg]}" target="_blank" rel="noopener" data-track="how_to_book">', s, what="footer htb")
+
+    # --- static blocks under the finder
+    s = sub1(r"<!--GLANCE-->.*?<!--/GLANCE-->", glance(cfg), s, flags=re.S, what="GLANCE")
+    s = sub1(r"<!--SEO-LINKS-->.*?<!--/SEO-LINKS-->",
+             '<!--SEO-LINKS--><section class="browse" aria-label="Other regions"><h2>Other regions</h2>'
+             '<ul><li><a href="/">Metro Vancouver &amp; Lower Mainland</a></li><li><a href="/nyc/">New York City</a></li></ul>'
+             '</section><!--/SEO-LINKS-->', s, flags=re.S, what="SEO-LINKS")
+
+    if "Burnaby" in s.split("const SNAPSHOT")[1].split("const DAYS")[0]:
+        sys.exit("build_region: Lower Mainland data still present")
+    out = ROOT / slug / "index.html"
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(s)
+    print(f"wrote {out.relative_to(ROOT)} ({len(cfg['snapshot'])} weekly sessions)")
+
+
+if __name__ == "__main__":
+    for slug in sys.argv[1:] or ["calgary"]:
+        build(slug)

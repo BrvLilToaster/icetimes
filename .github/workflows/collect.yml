@@ -36,6 +36,9 @@ jobs:
         run: python3 tools/sync_sports_ice.py
       - name: Rebuild the city, type and rink pages with the new times
         run: python3 tools/build_seo.py
+      - name: Rebuild the region pages (Calgary) so they pick up finder changes
+        continue-on-error: true
+        run: python3 tools/build_region.py calgary
       - name: Keep page dumps (test runs)
         if: ${{ always() && inputs.dry_run }}
         uses: actions/upload-artifact@v4
