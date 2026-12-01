@@ -10,7 +10,9 @@ swap can't be made, the script stops with an error instead of publishing a half-
 import html
 import json
 import re
+import datetime
 import sys
+import zoneinfo
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -128,10 +130,14 @@ def build(slug):
     s = sub1(re.escape('<a href="/how-to-book/" data-track="how_to_book">'),
              f'<a href="{cfg["city_links"][reg]}" target="_blank" rel="noopener" data-track="how_to_book">', s, what="footer htb")
 
+    present = type_pages(cfg)
+
     # --- static blocks under the finder
     s = sub1(r"<!--GLANCE-->.*?<!--/GLANCE-->", glance(cfg), s, flags=re.S, what="GLANCE")
     s = sub1(r"<!--SEO-LINKS-->.*?<!--/SEO-LINKS-->",
-             '<!--SEO-LINKS--><section class="browse" aria-label="Other regions"><h2>Other regions</h2>'
+             '<!--SEO-LINKS--><section class="browse" aria-label="Browse ice times"><h2>Browse this week\'s ice times</h2><ul>'
+             + "".join(f'<li><a href="/{slug}/{t[1]}/">{html.escape(t[2])} in {html.escape(reg)}</a></li>' for t in present)
+             + '</ul><h2>Other regions</h2>'
              '<ul><li><a href="/">Metro Vancouver &amp; Lower Mainland</a></li><li><a href="/nyc/">New York City</a></li></ul>'
              '</section><!--/SEO-LINKS-->', s, flags=re.S, what="SEO-LINKS")
 
@@ -141,6 +147,68 @@ def build(slug):
     out.parent.mkdir(exist_ok=True)
     out.write_text(s)
     print(f"wrote {out.relative_to(ROOT)} ({len(cfg['snapshot'])} weekly sessions)")
+
+
+# Search-friendly pages, one per type of ice time: /<slug>/drop-in-hockey/ etc.
+REGION_TYPES = [  # finder type(s), url, page name, plural noun
+    (["Drop-in Hockey"], "drop-in-hockey", "Drop-in Hockey & Shinny", "adult shinny (drop-in hockey) sessions"),
+    (["Stick & Puck"], "stick-and-puck", "Sticks, Pucks & Rings (Stick & Puck)", "sticks, pucks & rings sessions"),
+    (["Public Skate", "Family Skate", "Youth Skate"], "public-skating", "Public Skating", "public skates"),
+    (["Adult Public Skate"], "50-plus-skating", "50+ Leisure Skating", "50+ leisure skates"),
+]
+
+
+def type_pages(cfg):
+    sys.path.insert(0, str(ROOT / "tools"))
+    import build_seo as bs
+    reg, slug, prov = cfg["region"], cfg["slug"], cfg["province"]
+    bs.TZ = zoneinfo.ZoneInfo(cfg.get("timezone", "America/Edmonton"))
+    bs.VALID_TO.update(cfg.get("valid_to", {}))
+    today = datetime.datetime.now(bs.TZ).date()
+    rows = bs.week_rows(cfg["snapshot"], {}, today)
+    e, out = bs.e, []
+    present = [t for t in REGION_TYPES if any(r["type"] in t[0] for r in cfg["snapshot"])]
+    others = lambda sl: "".join(f'<li><a href="/{slug}/{x[1]}/">{e(x[2])}</a></li>' for x in present if x[1] != sl)
+    for types, sl, noun, plural in present:
+        rs = [r for r in rows if r["type"] in types]
+        base = [r for r in cfg["snapshot"] if r["type"] in types]
+        nr = len({r["rink"] for r in base})
+        hockey = "Drop-in Hockey" in types
+        book = cfg["book_hockey"] if hockey else cfg["city_links"][reg]
+        title = f"{noun} Times in {reg} – This Week | Open Ice Finder"
+        desc = (f"Every City of {reg} drop-in {plural.rstrip('s')} time in the next 7 days: {len(rs)} sessions at {nr} arenas. "
+                f"Times, prices and how to book.")
+        h1 = f"{noun} in {reg}"
+        rinks = "".join(f'<li><b>{e(rk)}</b> <span class="muted">· {e(ad)}</span></li>'
+                        for rk, ad in sorted({r["rink"]: r["address"] for r in base}.items()))
+        how = ("Book a player or goalie spot online up to 7 days ahead (from 5:30 am); the booking doesn't include admission, "
+               "so pay drop-in admission or show a pass at the door." if hockey else
+               "Just show up and pay drop-in admission. Some sessions let you reserve a spot online up to 7 days ahead (from 5:30 am).")
+        body = (f'<p class="lead">All City of {reg} {e(plural)} in the next 7 days: <b>{len(rs)} sessions</b> at {nr} arenas, '
+                f'from the City\'s {e(cfg["schedule_note"].replace("City of " + reg + " ", ""))}.</p>'
+                f'<a class="cta" href="/{slug}/?type={e(types[0])}&amp;week=1">Find {e(noun.lower())} near you →</a>'
+                f'<h2>How to book</h2><p>{e(how)} <a href="{e(book)}" rel="noopener">Book or check on the City of {reg} site →</a></p>'
+                f'<h2>{e(noun)} times for the next 7 days</h2>{bs.schedule_tables(rs, False)}'
+                f'<h2>Arenas</h2><ul class="rinks">{rinks}</ul>'
+                f'<h2>More {e(reg)} ice times</h2><ul class="links"><li><a href="/{slug}/">{e(reg)} finder</a></li>{others(sl)}</ul>')
+        place = f"https://icetimes.ca/{slug}/"
+        events = bs.dated_events(rs, place, reg)
+        for ev in events:
+            if "offers" in ev:
+                ev["offers"]["url"] = book
+        ld = {"@context": "https://schema.org", "@graph": [
+            bs.ld_crumbs(("Open Ice Finder", "/"), (reg, f"/{slug}/"), (noun, f"/{slug}/{sl}/")),
+            {"@type": "Place", "@id": place, "name": f"City of {reg} arenas",
+             "address": {"@type": "PostalAddress", "addressLocality": reg, "addressRegion": prov, "addressCountry": "CA"}}] + events}
+        crumbs = f'<a href="/">Open Ice Finder</a> › <a href="/{slug}/">{e(reg)}</a> › {e(noun)}'
+        html_ = bs.page(f"{slug}/{sl}/", title, desc, h1, crumbs, body, ld, today, daily=False)
+        html_ = html_.replace('<a class="brand" href="/">', f'<a class="brand" href="/{slug}/">', 1)
+        html_ = html_.replace('<a href="/">Search all times →</a>', f'<a href="/{slug}/">Search all {e(reg)} times →</a>', 1)
+        html_ = html_.replace('"scheduleTimezone": "America/Vancouver"', f'"scheduleTimezone": "{bs.TZ.key}"')
+        bs.write(f"{slug}/{sl}", html_)
+        out.append(f"{slug}/{sl}/")
+    print("wrote", ", ".join(out))
+    return present
 
 
 if __name__ == "__main__":

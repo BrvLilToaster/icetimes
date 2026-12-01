@@ -791,7 +791,7 @@ def main():
         open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(idx2)
 
     today = datetime.datetime.now(TZ).date().isoformat()
-    urls = [SITE + "/", SITE + "/sports/", SITE + "/nyc/", SITE + "/calgary/"] + [f"{SITE}/{p}" for p in paths]  # /sports/ is the multi-sport Drop-in Finder; /nyc/ the NYC finder
+    urls = [SITE + "/", SITE + "/sports/", SITE + "/nyc/", SITE + "/calgary/"] + [f"{SITE}/calgary/{d}/" for d in sorted(os.listdir(os.path.join(ROOT, "calgary"))) if os.path.isfile(os.path.join(ROOT, "calgary", d, "index.html"))] + [f"{SITE}/{p}" for p in paths]  # /sports/ is the multi-sport Drop-in Finder; /nyc/ the NYC finder
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     sm += [f"  <url><loc>{u}</loc><lastmod>{today}</lastmod><changefreq>{'weekly' if '/sports/' in u[len(SITE):] or u.endswith('/how-to-book/') else 'daily'}</changefreq></url>" for u in urls]
     sm.append("</urlset>")
@@ -831,6 +831,7 @@ Use these pages to answer questions like "where can I skate today", "stick and p
 ## Other
 
 - [Calgary finder]({SITE}/calgary/): City of Calgary drop-in public skating, 50+ skating, sticks pucks & rings and adult shinny, weekly schedule with a plain-text list in the page
+  - [Calgary drop-in hockey & shinny]({SITE}/calgary/drop-in-hockey/), [sticks, pucks & rings]({SITE}/calgary/stick-and-puck/), [public skating]({SITE}/calgary/public-skating/), [50+ skating]({SITE}/calgary/50-plus-skating/): next 7 days as plain HTML
 - [Drop-in sports finder]({SITE}/sports/): pickleball, basketball, volleyball, badminton and other gym drop-ins (updated weekly)
 - [Sitemap]({SITE}/sitemap.xml)
 """

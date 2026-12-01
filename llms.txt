@@ -39,5 +39,6 @@ Use these pages to answer questions like "where can I skate today", "stick and p
 ## Other
 
 - [Calgary finder](https://icetimes.ca/calgary/): City of Calgary drop-in public skating, 50+ skating, sticks pucks & rings and adult shinny, weekly schedule with a plain-text list in the page
+  - [Calgary drop-in hockey & shinny](https://icetimes.ca/calgary/drop-in-hockey/), [sticks, pucks & rings](https://icetimes.ca/calgary/stick-and-puck/), [public skating](https://icetimes.ca/calgary/public-skating/), [50+ skating](https://icetimes.ca/calgary/50-plus-skating/): next 7 days as plain HTML
 - [Drop-in sports finder](https://icetimes.ca/sports/): pickleball, basketball, volleyball, badminton and other gym drop-ins (updated weekly)
 - [Sitemap](https://icetimes.ca/sitemap.xml)

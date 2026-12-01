@@ -954,5 +954,9 @@
    51.04,
    -113.4
   ]
- ]
+ ],
+ "timezone": "America/Edmonton",
+ "valid_to": {
+  "Calgary": "2027-03-31"
+ }
 }
