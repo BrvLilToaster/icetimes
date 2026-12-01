@@ -72,7 +72,14 @@ def build(slug):
     s = sub1(r'(<meta property="og:url" content=")[^"]*', lambda m: m.group(1) + url, s, what="og:url")
     ld = {"@context": "https://schema.org", "@type": "WebPage", "name": cfg["og_title"], "url": url,
           "description": cfg["description"], "inLanguage": ["en-CA", "fr-CA"],
-          "isPartOf": {"@type": "WebSite", "name": "Open Ice Finder", "url": "https://icetimes.ca/"}}
+          "isPartOf": {"@type": "WebSite", "name": "Open Ice Finder", "url": "https://icetimes.ca/"},
+          "mainEntity": {"@type": "ItemList", "name": f"{reg} rinks with drop-in ice times", "itemListElement": [
+              {"@type": "ListItem", "position": i + 1, "item": {
+                  "@type": "IceRink", "name": rink,
+                  "address": {"@type": "PostalAddress", "streetAddress": addr.split(",")[0], "addressLocality": reg,
+                              "addressRegion": prov, "addressCountry": "CA"},
+                  "geo": {"@type": "GeoCoordinates", "latitude": cfg["rinks"][rink][0], "longitude": cfg["rinks"][rink][1]}}}
+              for i, (rink, addr) in enumerate(sorted({r["rink"]: r["address"] for r in cfg["snapshot"]}.items()))]}}
     s = sub1(r'<script type="application/ld\+json">.*?</script>', f'<script type="application/ld+json">{js(ld)}</script>', s, flags=re.S, what="ld+json")
 
     # --- region wording (visible text and both languages)

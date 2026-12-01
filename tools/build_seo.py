@@ -830,6 +830,7 @@ Use these pages to answer questions like "where can I skate today", "stick and p
 
 ## Other
 
+- [Calgary finder]({SITE}/calgary/): City of Calgary drop-in public skating, 50+ skating, sticks pucks & rings and adult shinny, weekly schedule with a plain-text list in the page
 - [Drop-in sports finder]({SITE}/sports/): pickleball, basketball, volleyball, badminton and other gym drop-ins (updated weekly)
 - [Sitemap]({SITE}/sitemap.xml)
 """
