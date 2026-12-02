@@ -453,7 +453,7 @@ ALIASES = {
     "West End Rink": ["West End Ice Rink"], "Hillcrest Rink": ["Hillcrest Ice Rink"], "Sunset Rink": ["Sunset Ice Rink"],
     "Killarney Rink": ["Killarney Ice Rink"], "Britannia Rink": ["Britannia Ice Rink"],
     "Kerrisdale Cyclone Taylor Arena": ["Kerrisdale Arena"], "Poirier Sport & Leisure Complex": ["Poirier Arena", "Poirier"],
-    "Canlan Sports Scotia Barn": ["Scotia Barn", "Scotiabarn"], "Canlan Sports Langley Twin Rinks": ["Twin Rinks", "Langley Twin Rinks"],
+    "Canlan Sports Scotia Barn": ["Burnaby 8 Rinks", "8 Rinks", "Scotiabarn"], "Canlan Sports Langley Twin Rinks": ["Twin Rinks", "Langley Twin Rinks"],
     "Richmond Olympic Oval": ["Richmond Oval", "the Oval"], "Sungod Recreation Centre": ["Sungod Arena"],
     "South Delta Recreation Centre": ["SDRC"], "Port Moody Recreation Complex": ["Port Moody Rec Centre", "Port Moody Arena"],
     "Port Coquitlam Community Centre": ["PoCo Community Centre"], "Kensington Complex": ["Kensington Rink", "Kensington Arena"],
@@ -577,7 +577,7 @@ def build_places_and_sports(snap, ice, when):
         body = (f'<p class="lead"><b>{n_ice + n_gym} drop-in sessions</b> in the next 7 days at {e(name)}: {e(kind_txt)}.</p>'
                 f'<p class="addr">📍 <a href="{e(maps)}" rel="noopener">{e(v["address"])}</a> · {e(v["city"])}'
                 + (' · <span class="tag">Private rink · book online</span>' if v["priv"] else "") + '</p>'
-                + (f'<p class="muted">Also called {e(" or ".join(aka))}.</p>' if aka else "") + f'<p class="muted">{book}</p>'
+                + (f'<p class="muted">{"Formerly" if name == "Canlan Sports Scotia Barn" else "Also"} called {e(", ".join(aka[:-1]) + " or " + aka[-1] if len(aka) > 1 else aka[0])}.</p>' if aka else "") + f'<p class="muted">{book}</p>'
                 + "".join(btns))
         if has_ice:
             body += f'<h2>Ice times for the next 7 days</h2><p class="muted">{e(when)}.</p>{schedule_tables(v["ice"], False, False)}'
