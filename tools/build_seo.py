@@ -445,7 +445,22 @@ SPK = ["skate", "sp", "hockey", "basketball", "volleyball", "soccer", "floorhock
 SDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
 MIN_SPORT_CITY = 3
 SHORT_ICE = {"Public Skate": "Skating", "Adult Public Skate": "Skating", "Family Skate": "Skating", "Youth Skate": "Skating",
-             "Stick & Puck": "Stick & Puck", "Drop-in Hockey": "Hockey", "Figure Skating": "Figure Skating"}   # a sport-by-city page needs at least this many weekly sessions
+             "Stick & Puck": "Stick & Puck", "Drop-in Hockey": "Hockey", "Figure Skating": "Figure Skating"}
+TITLE_ICE = {"Skating": "Public Skate"}   # rink titles use the words people search ("public skate schedule")
+# Names people actually type for a rink (from Search Console queries); shown on the rink page and in its structured data.
+ALIASES = {
+    "Kitsilano Rink": ["Kits Rink", "Kitsilano Ice Rink"], "Trout Lake Rink": ["Trout Lake Ice Rink"],
+    "West End Rink": ["West End Ice Rink"], "Hillcrest Rink": ["Hillcrest Ice Rink"], "Sunset Rink": ["Sunset Ice Rink"],
+    "Killarney Rink": ["Killarney Ice Rink"], "Britannia Rink": ["Britannia Ice Rink"],
+    "Kerrisdale Cyclone Taylor Arena": ["Kerrisdale Arena"], "Poirier Sport & Leisure Complex": ["Poirier Arena", "Poirier"],
+    "Canlan Sports Scotia Barn": ["Scotia Barn", "Scotiabarn"], "Canlan Sports Langley Twin Rinks": ["Twin Rinks", "Langley Twin Rinks"],
+    "Richmond Olympic Oval": ["Richmond Oval", "the Oval"], "Sungod Recreation Centre": ["Sungod Arena"],
+    "South Delta Recreation Centre": ["SDRC"], "Port Moody Recreation Complex": ["Port Moody Rec Centre", "Port Moody Arena"],
+    "Port Coquitlam Community Centre": ["PoCo Community Centre"], "Kensington Complex": ["Kensington Rink", "Kensington Arena"],
+    "Bill Copeland Sports Centre": ["Bill Copeland Arena"], "Harry Jerome Rec Centre": ["Harry Jerome Arena"],
+    "Karen Magnussen Rec Centre": ["Karen Magnussen Arena"], "North Surrey Sport & Ice Complex": ["North Surrey Arena"],
+    "Planet Ice Maple Ridge": ["Planet Ice"], "Minoru Arenas": ["Minoru Arena"],
+}   # a sport-by-city page needs at least this many weekly sessions
 
 
 def load_sports():
@@ -541,12 +556,15 @@ def build_places_and_sports(snap, ice, when):
         kinds += [SPORT_INFO[k][2] for k, _ in Counter(r["sport"] for r in v["gym"]).most_common(4)]
         kind_txt = ", ".join(kinds[:-1]) + (" and " + kinds[-1] if len(kinds) > 1 else (kinds[0] if kinds else ""))
         ps = slug(name)
-        short = [SHORT_ICE[t] for t, _ in v["rinktypes"].most_common()]
+        short = [TITLE_ICE.get(SHORT_ICE[t], SHORT_ICE[t]) for t, _ in v["rinktypes"].most_common()]
         short = list(dict.fromkeys(short + [SPORT_INFO[k][1] for k, _ in Counter(r["sport"] for r in v["gym"]).most_common()]))
-        title = f"{name} Drop-in Times: {', '.join(short[:3])} | Open Ice Finder"
+        sched = "Schedule" if has_ice else "Drop-in Schedule"
+        title = f"{name} {sched}: {', '.join(short[:3])} Times | Open Ice Finder"
         if len(title) > 95:
-            title = f"{name} Drop-in Times: {', '.join(short[:2])} | Open Ice Finder"
-        desc = (f"Drop-in times at {name}, {v['city']} for the next 7 days: {n_ice + n_gym} sessions including {kind_txt}. "
+            title = f"{name} {sched}: {', '.join(short[:2])} Times | Open Ice Finder"
+        aka = ALIASES.get(name, [])
+        nick = next((a for a in aka if a.lower() not in name.lower()), "")
+        desc = (f"{name}{f' ({nick})' if nick else ''}, {v['city']}: drop-in schedule for the next 7 days, {n_ice + n_gym} sessions including {kind_txt}. "
                 f"Times, prices, how to book and directions, updated {'daily' if has_ice else 'weekly'}.")
         maps = "https://www.google.com/maps/search/?api=1&query=" + re.sub(r"\s+", "+", f"{name}, {v['address']}, BC")
         book = f'<a href="/how-to-book/#{htb_anchor(v["city"], v["priv"])}">How booking works here →</a>'
@@ -558,7 +576,8 @@ def build_places_and_sports(snap, ice, when):
             btns.append(f'<a class="cta{" alt" if n_ice else ""}" href="/sports/?city={e(v["city"])}&amp;week=1#{top}">Drop-in sports in {e(v["city"])} →</a>')
         body = (f'<p class="lead"><b>{n_ice + n_gym} drop-in sessions</b> in the next 7 days at {e(name)}: {e(kind_txt)}.</p>'
                 f'<p class="addr">📍 <a href="{e(maps)}" rel="noopener">{e(v["address"])}</a> · {e(v["city"])}'
-                + (' · <span class="tag">Private rink · book online</span>' if v["priv"] else "") + f'</p><p class="muted">{book}</p>'
+                + (' · <span class="tag">Private rink · book online</span>' if v["priv"] else "") + '</p>'
+                + (f'<p class="muted">Also called {e(" or ".join(aka))}.</p>' if aka else "") + f'<p class="muted">{book}</p>'
                 + "".join(btns))
         if has_ice:
             body += f'<h2>Ice times for the next 7 days</h2><p class="muted">{e(when)}.</p>{schedule_tables(v["ice"], False, False)}'
@@ -568,14 +587,14 @@ def build_places_and_sports(snap, ice, when):
         if others:
             body += f'<h2>Other places in {e(v["city"])}</h2><ul class="links">' + "".join(f'<li><a href="/places/{slug(o)}/">{e(o)}</a></li>' for o in others) + "</ul>"
         pid = f"{SITE}/places/{ps}/#place"
-        place = {"@type": "IceRink" if has_ice and not n_gym else "SportsActivityLocation", "@id": pid, "name": name, "url": f"{SITE}/places/{ps}/",
+        place = {"@type": "IceRink" if has_ice and not n_gym else "SportsActivityLocation", "@id": pid, "name": name, **({"alternateName": aka} if aka else {}), "url": f"{SITE}/places/{ps}/",
                  "address": {"@type": "PostalAddress", "streetAddress": v["address"].rsplit(",", 1)[0], "addressLocality": v["city"],
                              "addressRegion": "BC", "addressCountry": "CA"}}
         ld = {"@context": "https://schema.org", "@graph": [ld_crumbs(("Open Ice Finder", "/"), (v["city"], f"/{slug(v['city'])}/") if os.path.isdir(os.path.join(ROOT, slug(v["city"]))) else ("Places", "/places/"), (name, f"/places/{ps}/")), place]
               + events_ld(v["ice"], pid, UPD["ice"], v["city"], "ice") + events_ld(v["gym"], pid, UPD["gym"], v["city"], "gym")}
         mod = max([d for d, n in ((UPD["ice"], has_ice), (UPD["gym"], n_gym)) if d and n], default=None)
         cr = f'<a href="/">Open Ice Finder</a> › <a href="/places/">Places</a> › {e(name)}'
-        write(f"places/{ps}", page(f"places/{ps}/", title, desc, f"{name}: drop-in times", cr, body, ld, mod, daily=has_ice))
+        write(f"places/{ps}", page(f"places/{ps}/", title, desc, f"{name} schedule: drop-in times", cr, body, ld, mod, daily=has_ice))
         paths.append(f"places/{ps}/")
 
     # places index
@@ -620,7 +639,7 @@ def build_places_and_sports(snap, ice, when):
         path = f"sports/{sl}/"
         nc = len(bycity)
         title = f"Drop-in {name} in Vancouver & the Lower Mainland – This Week | Open Ice Finder"
-        desc = (f"Every drop-in {noun} time this week across Metro Vancouver: {len(rs)} sessions at {nv} community centres in {nc} cities. "
+        desc = (f"All drop-in {noun} sessions this week across Metro Vancouver: {len(rs)} sessions at {nv} community centres in {nc} cities. "
                 f"Times, prices and how to book, updated weekly.")
         clist = "".join(f'<li><a href="/sports/{sl}/{slug(c)}/">{e(c)}</a> <span class="muted">({n})</span></li>' for c, n in city_pages)
         body = (f'<p class="lead"><b>{len(rs)} drop-in {e(noun)} sessions</b> this week at {nv} places in {nc} cities. {e(gym_when)}, from official schedules.</p>'
@@ -683,9 +702,10 @@ def main():
         nr = len({r["rink"] for r in base})
         tc = Counter(r["type"] for r in base)
         kinds = ", ".join(TYPES[t][2] for t, _ in tc.most_common(4))
-        title = f"Public Skating & Drop-in Hockey in {city} – This Week's Times | Open Ice Finder"
-        desc = (f"Drop-in ice times in {city}, BC for the next 7 days: {len(rs)} sessions at {nr} rink{'s' if nr != 1 else ''}, "
-                f"including {kinds}. Times, prices and booking rules, updated daily.")
+        title = f"{city} Skating Schedule: Public Skating, Stick & Puck & Drop-in Hockey This Week | Open Ice Finder"
+        nt = sum(r["date"] == datetime.datetime.now(TZ).date().isoformat() for r in rs)
+        desc = (f"{city}, BC skating schedule: {nt} drop-in session{'s' if nt != 1 else ''} today and {len(rs)} in the next 7 days "
+                f"at {nr} rink{'s' if nr != 1 else ''}, including {kinds}. Times, prices and booking rules, checked three times a day.")
         h1 = f"Drop-in skating & hockey in {city}"
         body = (f'<p class="lead">Public skating, stick &amp; puck, drop-in hockey and other drop-in ice times for the next 7 days at '
                 f'{nr} rink{"s" if nr != 1 else ""} in {e(city)}: <b>{len(rs)} sessions</b>. {when}, checked against official booking pages.</p>'
@@ -710,9 +730,12 @@ def main():
         if not base:
             continue
         nc = len({r["city"] for r in base}); nr = len({r["rink"] for r in base})
-        title = f"{noun} Times in Vancouver & the Lower Mainland – This Week | Open Ice Finder"
-        desc = (f"Every drop-in {plural.rstrip('s') if plural.endswith('sessions') else plural} time in the next 7 days across Metro Vancouver: "
-                f"{len(rs)} sessions at {nr} rinks in {nc} cities. Times, prices and booking rules, updated daily.")
+        title = f"{noun} Schedule in Vancouver & the Lower Mainland – This Week's Times | Open Ice Finder"
+        td = datetime.datetime.now(TZ).date()
+        nt = sum(r["date"] == td.isoformat() for r in rs)
+        desc = (f"{noun[0] + noun[1:].lower()} today ({td.strftime('%a, %b')} {td.day}): {nt} session{'s' if nt != 1 else ''} across Metro Vancouver. "
+                f"All {plural} in the next 7 days: {len(rs)} at {nr} rinks in {nc} cities, with times, prices and booking rules. "
+                f"Checked three times a day.")
         h1 = f"{noun} in Vancouver & the Lower Mainland"
         bycity = {c: sum(r["city"] == c for r in rs) for c in {r["city"] for r in base}}
         citylist = " ".join(f'<li><a href="/{slug(c)}/">{e(c)}</a> <span class="muted">({n})</span></li>' for c, n in sorted(bycity.items()))
