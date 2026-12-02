@@ -173,9 +173,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .fb p { margin: 0; }
 .fb-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
 .fb-act .today-btn { font-size: 16px; padding: 11px 18px; text-decoration: none; display: inline-block; }
+.fb-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; justify-content: flex-end; font-size: 13px; }
+.fb-menu[hidden] { display: none; }
+.fb-menu a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600; background: var(--surface); }
+.fb-menu a:hover { border-color: var(--accent); color: var(--accent); }
 .fb-mail { font-size: 13px; width: 100%; text-align: right; }
 .fb-mail button { background: none; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; margin-left: 6px; font: 500 12px var(--font-body); color: var(--ink); cursor: pointer; }
-@media (max-width: 720px) { .fb { grid-template-columns: 1fr; } .fb-act { justify-content: flex-start; } .fb-mail { text-align: left; } }
+@media (max-width: 720px) { .fb { grid-template-columns: 1fr; } .fb-act { justify-content: flex-start; } .fb-mail { text-align: left; } .fb-menu { justify-content: flex-start; } }
 .fcols { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 24px; border-top: 1px solid var(--line); padding-top: 22px; }
 @media (max-width: 820px) { .fcols { grid-template-columns: 1fr; gap: 18px; } }
 .fcols h3 { font: 600 12px var(--font-body); text-transform: uppercase; letter-spacing: .8px; color: var(--ink); margin: 0 0 8px; }
@@ -751,7 +755,7 @@ const L = {
   mobToggle: "Location, day &amp; more", showN: "Show", moreFilters: "More filters", where: "Where", when: "When", time: "Time", done: "Done",
   fbTitle: "Spot a wrong time or have an idea?",
   fbText: "Let me know about missing rinks, changed schedules or anything that would make this more useful. I read every message.",
-  fbBtn: "Send feedback", fbOr: "or email", copy: "Copy", copied: "Copied",
+  fbHow: "Send it with:", fbApp: "Mail app", fbBtn: "Send feedback", fbOr: "or email", copy: "Copy", copied: "Copied",
   fbSubject: "Open Ice Finder feedback", fbBody: "Hi! My feedback:\n\n",
   reportLink: "Report a problem with this session",
   shareSite: "Share", shareBtn: "Share", shareSessH: "Share this session", shareSiteH: "Share Open Ice Finder", shClose: "Close",
@@ -818,7 +822,7 @@ const L = {
   mobToggle: "Lieu, jour et plus", showN: "Voir", moreFilters: "Plus de filtres", where: "Où", when: "Quand", time: "Heure", done: "Terminé",
   fbTitle: "Une heure erronée ou une idée?",
   fbText: "Signalez-moi les patinoires manquantes, les horaires modifiés ou tout ce qui rendrait cet outil plus utile. Je lis tous les messages.",
-  fbBtn: "Envoyer un commentaire", fbOr: "ou écrivez à", copy: "Copier", copied: "Copié",
+  fbHow: "Envoyer avec :", fbApp: "Application courriel", fbBtn: "Envoyer un commentaire", fbOr: "ou écrivez à", copy: "Copier", copied: "Copié",
   fbSubject: "Commentaire sur Open Ice Finder", fbBody: "Bonjour! Mon commentaire :\n\n",
   reportLink: "Signaler un problème avec cette séance",
   shareSite: "Partager", shareBtn: "Partager", shareSessH: "Partager cette séance", shareSiteH: "Partager Open Ice Finder", shClose: "Fermer",
@@ -1284,7 +1288,12 @@ function buildFooter() {
   <section class="fb" aria-labelledby="fbH">
     <div><h2 id="fbH">${esc(t("fbTitle"))}</h2><p>${esc(t("fbText"))}</p></div>
     <div class="fb-act">
-      <a class="today-btn" data-track="feedback_email" href="${mailto(t("fbSubject"), t("fbBody"))}">${esc(t("fbBtn"))}</a>
+      <button class="today-btn" type="button" id="fbOpen" aria-expanded="false" aria-controls="fbMenu">${esc(t("fbBtn"))}</button>
+      <div class="fb-menu" id="fbMenu" hidden><span>${esc(t("fbHow"))}</span>
+        <a data-track="feedback_email" data-via="app" href="${mailto(t("fbSubject"), t("fbBody"))}">${esc(t("fbApp"))}</a>
+        <a data-track="feedback_email" data-via="gmail" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to=${FEEDBACK_EMAIL}&su=${encodeURIComponent(t("fbSubject"))}&body=${encodeURIComponent(t("fbBody"))}">Gmail</a>
+        <a data-track="feedback_email" data-via="outlook" target="_blank" rel="noopener" href="https://outlook.live.com/mail/0/deeplink/compose?to=${FEEDBACK_EMAIL}&subject=${encodeURIComponent(t("fbSubject"))}&body=${encodeURIComponent(t("fbBody"))}">Outlook</a>
+      </div>
       <span class="fb-mail">${esc(t("fbOr"))} <b>${FEEDBACK_EMAIL}</b><button type="button" id="copyMail">${esc(t("copy"))}</button></span>
     </div>
   </section>
@@ -1296,6 +1305,7 @@ function buildFooter() {
     <div><h3>${esc(t("infoH"))}</h3><p><a href="/how-to-book/" data-track="how_to_book">${esc(t("htbAll"))}</a></p>${det("discH", "discP")}${det("privH", "privP")}${det("termsH", "termsP")}</div>
   </div>
   <div class="fbase"><span>${esc(t("copyright", new Date().getFullYear()))}</span><span>${esc(t("notAffiliated"))}</span></div>`;
+  $("fbOpen").onclick = () => { const m = $("fbMenu"), open = m.hidden; m.hidden = !open; $("fbOpen").setAttribute("aria-expanded", String(open)); };
   $("copyMail").onclick = async e => { try { await navigator.clipboard.writeText(FEEDBACK_EMAIL); e.target.textContent = t("copied"); setTimeout(() => e.target.textContent = t("copy"), 1600); } catch {} };
 }
 
