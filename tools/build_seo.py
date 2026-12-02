@@ -453,7 +453,7 @@ ALIASES = {
     "West End Rink": ["West End Ice Rink"], "Hillcrest Rink": ["Hillcrest Ice Rink"], "Sunset Rink": ["Sunset Ice Rink"],
     "Killarney Rink": ["Killarney Ice Rink"], "Britannia Rink": ["Britannia Ice Rink"],
     "Kerrisdale Cyclone Taylor Arena": ["Kerrisdale Arena"], "Poirier Sport & Leisure Complex": ["Poirier Arena", "Poirier"],
-    "Canlan Sports Scotia Barn": ["Burnaby 8 Rinks", "8 Rinks", "Scotiabarn"], "Canlan Sports Langley Twin Rinks": ["Twin Rinks", "Langley Twin Rinks"],
+    "Canlan Sports Scotia Barn": ["Burnaby 8 Rinks", "8 Rinks"], "Canlan Sports Langley Twin Rinks": ["Twin Rinks", "Langley Twin Rinks"],
     "Richmond Olympic Oval": ["Richmond Oval", "the Oval"], "Sungod Recreation Centre": ["Sungod Arena"],
     "South Delta Recreation Centre": ["SDRC"], "Port Moody Recreation Complex": ["Port Moody Rec Centre", "Port Moody Arena"],
     "Port Coquitlam Community Centre": ["PoCo Community Centre"], "Kensington Complex": ["Kensington Rink", "Kensington Arena"],
