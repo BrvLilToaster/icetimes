@@ -173,6 +173,13 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .fb p { margin: 0; }
 .fb-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
 .fb-act .today-btn { font-size: 16px; padding: 11px 18px; text-decoration: none; display: inline-block; }
+.fb-cats { display: grid; gap: 8px; }
+.fb-cats button { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 600 15px var(--font-body); text-align: left; cursor: pointer; }
+.fb-cats button::after { content: "›"; color: var(--muted); font-size: 20px; }
+.fb-cats button:hover { border-color: var(--accent); }
+.fb-lbl { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+.fb-back { background: none; border: 0; padding: 0; margin: 12px 0 0; color: var(--accent); font: 600 13px var(--font-body); cursor: pointer; }
+button.report { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; font-family: inherit; }
 .fb-menu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; justify-content: flex-end; font-size: 13px; }
 .fb-menu[hidden] { display: none; }
 .fb-menu a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink); text-decoration: none; font-weight: 600; background: var(--surface); }
@@ -379,6 +386,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="sh-grid" id="shGrid"></div>
   <p class="sh-note" id="shNote"></p>
 </div></dialog>
+<dialog class="share" id="fbDlg" aria-labelledby="fbDH"><div class="sh-in"><div class="sh-top"><h2 id="fbDH"></h2><button type="button" class="sh-x" id="fbX" aria-label="Close">×</button></div><div id="fbBody"></div></div></dialog>
 <div class="disclaimer" role="note" data-i18n-html="disclaimer"><b>Check the rink's website before you go.</b> <span class="dlong">Times come from city and rink schedules and can change at short notice.</span><span class="dshort">Times can change at short notice.</span></div>
 <main id="main">
   <aside class="panel collapsed" id="panel" aria-label="Search filters" data-i18n-aria="filtersAria">
@@ -686,7 +694,7 @@ function detailsHTML(r, date) {
         <button type="button" class="btn" data-favr="${r.id}" data-track="save_rink" aria-pressed="${FAV.r.has(r.rink)}">${esc(t(FAV.r.has(r.rink) ? "favROn" : "favR"))}</button>
         <button type="button" class="btn" data-share="${r.id}|${isoOf(date)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>${esc(t("shareBtn"))}</button>
       </div>
-      <a class="report" data-track="report_problem" href="${reportMail(r, date)}">${t("reportLink")}</a>
+      <button type="button" class="report" data-track="report_problem" data-report="${r.id}|${isoOf(date)}">${t("reportLink")}</button>
       ${same.length > 1 ? `<div class="also"><h4>${esc(t("allAtRink", dateFmt(date, { weekday: "long" })))}</h4><ul>${same.map(x => `<li class="${x.id === r.id ? "cur" : ""}"><span>${fmt(x.start)}–${fmt(x.end)}</span><span>${esc(x.session)}</span></li>`).join("")}</ul></div>` : ""}
     </div>
     ${GMAPS_KEY ? gmapEmbed(r) : `<figure class="map" style="margin:0">${mapSVG(r)}<figcaption>${esc(t("mapCap", mapCentre(r)[0]))} <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t("osm")}</a></figcaption></figure>`}
@@ -755,7 +763,7 @@ const L = {
   mobToggle: "Location, day &amp; more", showN: "Show", moreFilters: "More filters", where: "Where", when: "When", time: "Time", done: "Done",
   fbTitle: "Spot a wrong time or have an idea?",
   fbText: "Let me know about missing rinks, changed schedules or anything that would make this more useful. I read every message.",
-  fbHow: "Send it with:", fbApp: "Mail app", fbBtn: "Send feedback", fbOr: "or email", copy: "Copy", copied: "Copied",
+  fbHow: "Send it with:", fbApp: "Mail app", fbPick: "What's it about?", fbBack: "‹ Back", fbCopyAddr: "Copy address", fbAddrCopied: "Address copied", fbNote: "Opens a new email to feedback@icetimes.ca with this filled in. Add your message and press send.", catWrong: "Wrong time or cancelled session", catMissing: "Missing session or rink", catIdea: "Suggestion or idea", catOther: "Something else", bWrong: "Which session (rink, day and time):\n\nWhat's wrong (cancelled, new time, wrong price…):\n\n", bMissing: "Rink or session to add (name, city, day, time, and a link if you have one):\n\n", bIdea: "My idea:\n\n", bOther: "My message:\n\n", fbBtn: "Send feedback", fbOr: "or email", copy: "Copy", copied: "Copied",
   fbSubject: "Open Ice Finder feedback", fbBody: "Hi! My feedback:\n\n",
   reportLink: "Report a problem with this session",
   shareSite: "Share", shareBtn: "Share", shareSessH: "Share this session", shareSiteH: "Share Open Ice Finder", shClose: "Close",
@@ -767,7 +775,7 @@ const L = {
   repSubject: (s, r) => `Problem with a session: ${s} at ${r}`,
   repBody: (s, r, c, d, tm) => `Session: ${s}\nRink: ${r}, ${c}\nWhen: ${d}, ${tm}\n\nWhat's wrong (e.g. cancelled, new time, wrong price):\n\n`,
   aboutH: "About", aboutP: "I built this site because I was tired of jumping between a dozen city and rec-centre websites just to find drop-in ice time to work on my skating and hockey. Now it's all in one place. It's an independent project and isn't affiliated with any city or rink.",
-  srcH: "Where the times come from", srcP: "Schedules are collected every week from these official city and recreation websites, plus privately run rinks that publish drop-in times:",
+  srcH: "Where the times come from", srcP: "Times come from these official city and recreation websites, plus privately run rinks that publish drop-in times. Most booking pages are checked three times a day; the rest are refreshed every week:",
   infoH: "The fine print",
   discH: "Disclaimer",
   discP: "Open Ice Finder is independent and is not affiliated with, endorsed by or operated by any city, park board, recreation centre or arena. Schedules are copied from public sources and may be incomplete, out of date or wrong. Sessions can be cancelled or changed without notice. Always confirm with the rink before you go. All information is provided as is, without any guarantee, and we're not responsible for any loss or inconvenience from relying on it.",
@@ -822,7 +830,7 @@ const L = {
   mobToggle: "Lieu, jour et plus", showN: "Voir", moreFilters: "Plus de filtres", where: "Où", when: "Quand", time: "Heure", done: "Terminé",
   fbTitle: "Une heure erronée ou une idée?",
   fbText: "Signalez-moi les patinoires manquantes, les horaires modifiés ou tout ce qui rendrait cet outil plus utile. Je lis tous les messages.",
-  fbHow: "Envoyer avec :", fbApp: "Application courriel", fbBtn: "Envoyer un commentaire", fbOr: "ou écrivez à", copy: "Copier", copied: "Copié",
+  fbHow: "Envoyer avec :", fbApp: "Application courriel", fbPick: "De quoi s'agit-il ?", fbBack: "‹ Retour", fbCopyAddr: "Copier l'adresse", fbAddrCopied: "Adresse copiée", fbNote: "Ouvre un nouveau courriel à feedback@icetimes.ca déjà rempli. Ajoutez votre message et envoyez.", catWrong: "Mauvaise heure ou séance annulée", catMissing: "Séance ou patinoire manquante", catIdea: "Suggestion ou idée", catOther: "Autre chose", bWrong: "Quelle séance (patinoire, jour et heure) :\n\nLe problème (annulée, nouvelle heure, mauvais prix…) :\n\n", bMissing: "Patinoire ou séance à ajouter (nom, ville, jour, heure et un lien si vous en avez un) :\n\n", bIdea: "Mon idée :\n\n", bOther: "Mon message :\n\n", fbBtn: "Envoyer un commentaire", fbOr: "ou écrivez à", copy: "Copier", copied: "Copié",
   fbSubject: "Commentaire sur Open Ice Finder", fbBody: "Bonjour! Mon commentaire :\n\n",
   reportLink: "Signaler un problème avec cette séance",
   shareSite: "Partager", shareBtn: "Partager", shareSessH: "Partager cette séance", shareSiteH: "Partager Open Ice Finder", shClose: "Fermer",
@@ -834,7 +842,7 @@ const L = {
   repSubject: (s, r) => `Problème avec une séance : ${s} à ${r}`,
   repBody: (s, r, c, d, tm) => `Séance : ${s}\nPatinoire : ${r}, ${c}\nQuand : ${d}, ${tm}\n\nLe problème (p. ex. annulée, nouvelle heure, mauvais prix) :\n\n`,
   aboutH: "À propos", aboutP: "J'ai créé ce site parce que j'en avais assez de passer d'un site municipal ou récréatif à l'autre pour trouver des heures de glace libre où travailler mon patinage et mon hockey. Maintenant, tout est au même endroit. C'est un projet indépendant, sans lien avec une ville ou une patinoire.",
-  srcH: "D'où viennent les heures", srcP: "Les horaires sont recueillis chaque semaine sur ces sites officiels des villes et des services récréatifs, ainsi que sur ceux de patinoires privées qui publient leurs séances libres :",
+  srcH: "D'où viennent les heures", srcP: "Les heures viennent de ces sites officiels des villes et des services récréatifs, ainsi que de patinoires privées qui publient leurs séances libres. La plupart des pages de réservation sont vérifiées trois fois par jour; les autres sont mises à jour chaque semaine :",
   infoH: "Renseignements",
   discH: "Avis de non-responsabilité",
   discP: "Open Ice Finder est indépendant et n'est ni affilié à une ville, à une commission des parcs, à un centre récréatif ou à un aréna, ni approuvé ou exploité par ceux-ci. Les horaires proviennent de sources publiques et peuvent être incomplets, périmés ou erronés. Les séances peuvent être annulées ou modifiées sans préavis. Vérifiez toujours auprès de la patinoire avant d'y aller. Les renseignements sont fournis tels quels, sans aucune garantie, et nous ne sommes pas responsables des pertes ou inconvénients découlant de leur utilisation.",
@@ -1288,12 +1296,7 @@ function buildFooter() {
   <section class="fb" aria-labelledby="fbH">
     <div><h2 id="fbH">${esc(t("fbTitle"))}</h2><p>${esc(t("fbText"))}</p></div>
     <div class="fb-act">
-      <button class="today-btn" type="button" id="fbOpen" aria-expanded="false" aria-controls="fbMenu">${esc(t("fbBtn"))}</button>
-      <div class="fb-menu" id="fbMenu" hidden><span>${esc(t("fbHow"))}</span>
-        <a data-track="feedback_email" data-via="app" href="${mailto(t("fbSubject"), t("fbBody"))}">${esc(t("fbApp"))}</a>
-        <a data-track="feedback_email" data-via="gmail" target="_blank" rel="noopener" href="https://mail.google.com/mail/?view=cm&fs=1&to=${FEEDBACK_EMAIL}&su=${encodeURIComponent(t("fbSubject"))}&body=${encodeURIComponent(t("fbBody"))}">Gmail</a>
-        <a data-track="feedback_email" data-via="outlook" target="_blank" rel="noopener" href="https://outlook.live.com/mail/0/deeplink/compose?to=${FEEDBACK_EMAIL}&subject=${encodeURIComponent(t("fbSubject"))}&body=${encodeURIComponent(t("fbBody"))}">Outlook</a>
-      </div>
+      <button class="today-btn" type="button" id="fbOpen" aria-haspopup="dialog">${esc(t("fbBtn"))}</button>
       <span class="fb-mail">${esc(t("fbOr"))} <b>${FEEDBACK_EMAIL}</b><button type="button" id="copyMail">${esc(t("copy"))}</button></span>
     </div>
   </section>
@@ -1305,7 +1308,7 @@ function buildFooter() {
     <div><h3>${esc(t("infoH"))}</h3><p><a href="/how-to-book/" data-track="how_to_book">${esc(t("htbAll"))}</a></p>${det("discH", "discP")}${det("privH", "privP")}${det("termsH", "termsP")}</div>
   </div>
   <div class="fbase"><span>${esc(t("copyright", new Date().getFullYear()))}</span><span>${esc(t("notAffiliated"))}</span></div>`;
-  $("fbOpen").onclick = () => { const m = $("fbMenu"), open = m.hidden; m.hidden = !open; $("fbOpen").setAttribute("aria-expanded", String(open)); };
+  $("fbOpen").onclick = e => { e.stopPropagation(); track("feedback_open"); fbPick(); };
   $("copyMail").onclick = async e => { try { await navigator.clipboard.writeText(FEEDBACK_EMAIL); e.target.textContent = t("copied"); setTimeout(() => e.target.textContent = t("copy"), 1600); } catch {} };
 }
 
@@ -1388,6 +1391,49 @@ document.addEventListener("click", e => { if (!e.target.closest("#favBtn")) retu
 $("list").addEventListener("click", e => {
   const b = e.target.closest("[data-share]"); if (!b) return;
   const [id, iso] = b.dataset.share.split("|"); startShare(sessionShare(DATA[+id], iso));
+});
+/* ---------- feedback popup: pick a topic, then send with Mail app / Gmail / Outlook ---------- */
+const FB_CATS = [["wrong", "catWrong", "bWrong"], ["missing", "catMissing", "bMissing"], ["idea", "catIdea", "bIdea"], ["other", "catOther", "bOther"]];
+function fbOpenDlg() { const d = $("fbDlg"); if (d.showModal) { if (!d.open) d.showModal(); } else d.setAttribute("open", ""); }
+function fbClose() { const d = $("fbDlg"); if (d.close) d.close(); else d.removeAttribute("open"); }
+function fbPick() {
+  $("fbDH").textContent = t("fbBtn"); $("fbX").setAttribute("aria-label", t("shClose"));
+  $("fbBody").innerHTML = `<p class="fb-lbl">${esc(t("fbPick"))}</p><div class="fb-cats">${FB_CATS.map(([k, l]) => `<button type="button" data-cat="${k}">${esc(t(l))}</button>`).join("")}</div>`
+    + `<p class="sh-note">${esc(t("fbOr"))} <b>${FEEDBACK_EMAIL}</b></p>`;
+  fbOpenDlg();
+}
+function fbSend(subj, body, heading, preview, back) {
+  const s = encodeURIComponent(subj), b = encodeURIComponent(body);
+  const links = [["app", t("fbApp"), mailto(subj, body), ""],
+    ["gmail", "Gmail", `https://mail.google.com/mail/?view=cm&fs=1&to=${FEEDBACK_EMAIL}&su=${s}&body=${b}`, ` target="_blank" rel="noopener"`],
+    ["outlook", "Outlook", `https://outlook.live.com/mail/0/deeplink/compose?to=${FEEDBACK_EMAIL}&subject=${s}&body=${b}`, ` target="_blank" rel="noopener"`]];
+  $("fbDH").textContent = heading;
+  $("fbBody").innerHTML = (preview ? `<div class="sh-prev">${preview}</div>` : `<div style="height:10px"></div>`)
+    + `<p class="fb-lbl">${esc(t("fbHow"))}</p><div class="sh-grid">${links.map(([k, n, h, x]) => `<a href="${esc(h)}"${x} data-track="feedback_email" data-via="${k}">${esc(n)}</a>`).join("")}`
+    + `<button type="button" data-copyaddr>${esc(t("fbCopyAddr"))}</button></div>`
+    + `<p class="sh-note">${esc(t("fbNote"))}</p>` + (back ? `<button type="button" class="fb-back" data-fbback>${esc(t("fbBack"))}</button>` : "");
+  fbOpenDlg();
+}
+function fbReport(r, date) {
+  const when = dateFmt(date, { weekday: "long", month: "long", day: "numeric" }), tm = fmt(r.start) + "–" + fmt(r.end);
+  fbSend(t("repSubject", r.session, r.rink), t("repBody", r.session, r.rink, r.city, when, tm), t("reportLink"),
+    `<b>${esc(r.session)}</b> · ${esc(r.rink)}<small>${esc(when)}, ${esc(tm)}</small>`, false);
+}
+$("fbX").onclick = fbClose;
+$("fbDlg").addEventListener("click", async e => {
+  e.stopPropagation();
+  if (e.target === $("fbDlg")) return fbClose();
+  const c = e.target.closest("[data-cat]");
+  if (c) { const [, l, b] = FB_CATS.find(x => x[0] === c.dataset.cat); track("feedback_topic", { ice_label: c.dataset.cat });
+    return fbSend(`${t("fbSubject")}: ${t(l)}`, t(b), t(l), "", true); }
+  if (e.target.closest("[data-fbback]")) return fbPick();
+  const cp = e.target.closest("[data-copyaddr]");
+  if (cp) { try { await navigator.clipboard.writeText(FEEDBACK_EMAIL); cp.textContent = t("fbAddrCopied"); cp.classList.add("sh-done"); track("feedback_copy"); } catch { prompt(t("fbCopyAddr"), FEEDBACK_EMAIL); } return; }
+  if (e.target.closest("a[data-via]")) setTimeout(fbClose, 150);
+});
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("[data-report]"); if (!b) return;
+  const [id, iso] = b.dataset.report.split("|"); fbReport(DATA[+id], new Date(iso + "T12:00"));
 });
 /* Open a shared session link: #s/YYYY-MM-DD/type-start-rink */
 function openShared(h) {
