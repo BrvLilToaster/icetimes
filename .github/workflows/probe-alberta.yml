@@ -1,10 +1,10 @@
 # Manual test only: saves the Edmonton-area schedule pages as GitHub sees them (artifact "alberta-pages").
-# Read-only; publishes nothing.
+# Read-only on the source sites. Results go to the probe-alberta branch (never main, so the site is untouched).
 name: Probe Alberta sources
 on:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -20,8 +20,12 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Save the source pages
         run: python3 tools/probe_alberta.py
-      - uses: actions/upload-artifact@v4
+      - name: Keep the pages on the probe-alberta branch
         if: always()
-        with:
-          name: alberta-pages
-          path: debug/alberta/
+        run: |
+          cd debug/alberta
+          git init -q -b probe-alberta
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Probe $(date -u +%FT%TZ)"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" probe-alberta
