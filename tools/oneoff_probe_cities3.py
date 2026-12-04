@@ -22,7 +22,10 @@ with sync_playwright() as p:
                 btn = page.locator("button:has-text('Load More'), a:has-text('Load More')")
                 if not btn.count():
                     break
-                btn.first.scroll_into_view_if_needed(); btn.first.click(); page.wait_for_timeout(3500)
+                try:
+                    btn.first.click(timeout=8000); page.wait_for_timeout(3500)
+                except Exception:
+                    break
             open(f"{OUT}/{k}.txt", "w").write(page.locator("body").inner_text())
         except Exception as e:
             open(f"{OUT}/{k}.err", "w").write(repr(e))
