@@ -36,11 +36,13 @@ jobs:
         env:
           COLLECT_DEBUG: ${{ inputs.dry_run && 'debug' || '' }}
         run: python3 tools/collect.py
-      - name: Read the Edmonton-area schedules (City of Edmonton, Leduc, Spruce Grove)
+      - name: Read the Edmonton-area schedules (Edmonton, Leduc, Spruce Grove, Beaumont, Fort Saskatchewan)
         continue-on-error: true
         env:
           COLLECT_DEBUG: ${{ inputs.dry_run && 'debug' || '' }}
-        run: python3 tools/collect_edmonton.py
+        run: |
+          pip install -q pdfplumber==0.11.4
+          python3 tools/collect_edmonton.py
       - name: Copy the ice schedule into the drop-in sports finder
         run: python3 tools/sync_sports_ice.py
       - name: Rebuild the city, type and rink pages with the new times

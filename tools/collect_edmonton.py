@@ -8,12 +8,16 @@ Sources:
     City of Edmonton - the City's printable drop-in schedules, which are public Google Docs linked from
                        edmonton.ca/drop-in-programs-activities (skate, shinny, Downtown Community Arena month)
     Spruce Grove     - the Public Ice Programs page
+    Fort Saskatchewan - the Dow Centennial Centre arena page of the City's drop-in schedule PDF, read by word
+                       position (weekday columns x activity rows); the season PDF is picked by its 'Effective' dates
   Dated sessions (next 7 days, the LIVE block, like the Lower Mainland collector)
     Leduc            - the Live Leduc arena activity list, one page per day. Where it has checked a rink and
                        type, the page shows those real sessions instead of the weekly pattern; if it fails, the
                        weekly pattern from Leduc's PDF (already in edmonton.json) shows instead.
+    Beaumont         - the Click-it drop-in programs (public skate, adult shinny, stick & puck), one page per day.
+  A dated source that fails keeps the sessions its last good run found.
 
-Run:  python3 tools/collect_edmonton.py      (needs: pip install playwright; playwright install chromium)
+Run:  python3 tools/collect_edmonton.py      (needs: pip install playwright pdfplumber; playwright install chromium)
       COLLECT_DEBUG=debug python3 tools/collect_edmonton.py   also saves what each source looked like.
 """
 import datetime as dt, html as htmllib, json, os, re, sys, zoneinfo
@@ -408,6 +412,244 @@ def collect_leduc(ctx, cfg, today):
     return rows, cover
 
 
+# ---------- Beaumont (dated sessions from Click-it, one page per program and day) ----------
+
+BM_BASE = "https://www.clickit.beaumont.ab.ca"
+BM_PROGRAMS = {  # Click-it program code -> (type, session, ages, label)
+    "CMDIPS": ("Public Skate", "Public Skate", "All ages", "bmDrop"),
+    "CMKNRRCDIPS": ("Public Skate", "Public Skate", "All ages", "bmDrop"),
+    "CMKAS": ("Drop-in Hockey", "Adult Shinny", "18+", "bmDrop"),
+    "CMDISP": ("Stick & Puck", "Stick & Puck", "All ages", "bmDrop"),
+    "CMKNRRCDISP": ("Stick & Puck", "Stick & Puck", "All ages", "bmDrop"),
+    "CMKNRRCDIFSP": ("Stick & Puck", "Female Stick & Puck", "Women & girls", "bmDrop"),
+}
+BM_RINKS = {"Ken Nichol Regional Recreation Centre": ("Ken Nichol Regional Recreation Centre", "5303 50 St, Beaumont"),
+            "Beaumont Sport and Recreation Centre": ("Beaumont Sport & Recreation Centre", "5001 Rue Eaglemont, Beaumont")}
+
+
+def parse_beaumont_day(page_html, day, prog):
+    ty, se, ages, bk = prog
+    rows = []
+    for tr in re.findall(r"<tr.*?</tr>", page_html, re.S):
+        cs = [" ".join(x for x in paras(c) if x) for c in cells(tr)]
+        if len(cs) < 5:
+            continue
+        sp, venue = span(cs[0]), cs[4].strip()
+        if not sp or venue not in BM_RINKS:
+            continue
+        rink, addr = BM_RINKS[venue]
+        free = "public skate" in cs[1].lower() and "KNRRC" in cs[1]
+        rows.append({"date": day.isoformat(), "day": DAYS[day.weekday()], "start": sp[0], "end": sp[1], "type": ty,
+                     "session": se + (f" ({cs[3].replace('KNRRC ', '')})" if "Arena" in cs[3] and "KNRRC" in cs[3] else ""),
+                     "rink": rink, "city": "Beaumont", "ages": ages,
+                     "cost": "Free (community-sponsored)" if free else "BSRC/KNRRC daily admission or membership",
+                     "booking": "Drop-in; check in at Guest Services", "bk": "bmFree" if free else bk, "notes": "",
+                     "address": addr, "priv": False, "link": ""})
+    return rows
+
+
+def collect_beaumont(ctx, cfg, today):
+    page = ctx.new_page()
+    rows = []
+    for code, prog in BM_PROGRAMS.items():
+        page.goto(f"{BM_BASE}/BEAUMONT/public/booking/classes/{code}", wait_until="domcontentloaded", timeout=45000)
+        page.wait_for_timeout(1500)
+        src = page.content()
+        m = re.search(r'/BEAUMONT/public/booking/classes/([0-9a-f-]{36})\?StartDate=', src)
+        if not m:
+            raise RuntimeError(f"{code}: program page did not load")
+        dump(f"beaumont_{code}_{today}.html", src)
+        rows += parse_beaumont_day(src, today, prog)
+        for i in range(1, 7):
+            d = today + dt.timedelta(days=i)
+            page.goto(f"{BM_BASE}/BEAUMONT/public/booking/classes/{m.group(1)}?StartDate={d}&EndDate={d}"
+                      "&Participant=00000000-0000-0000-0000-000000000000", wait_until="domcontentloaded", timeout=45000)
+            page.wait_for_timeout(900)
+            src = page.content()
+            if "StartDate=" not in src:
+                raise RuntimeError(f"{code} {d}: the list did not load")
+            dump(f"beaumont_{code}_{d}.html", src)
+            rows += parse_beaumont_day(src, d, prog)
+    page.close()
+    cover = [{"rink": rk, "types": ["Public Skate", "Drop-in Hockey", "Stick & Puck"], "from": today.isoformat(),
+              "to": (today + dt.timedelta(days=6)).isoformat()} for rk, _ in BM_RINKS.values()]
+    return rows, cover
+
+
+# ---------- Fort Saskatchewan (weekly pattern from the Dow Centennial Centre arena schedule PDF) ----------
+
+FS_PAGE = "https://www.fortsask.ca/recreation-parks/program-registrations-drop-in-classes/"
+FS_RINK, FS_ADDR = "Dow Centennial Centre (Sherritt-CEP Arena)", "8700 84 St, Fort Saskatchewan"
+FS_ADM = "DCC daily admission or membership"
+FS_KINDS = {  # activity label in the PDF -> (type, session, ages, label)
+    "FREE Public Skating": ("Public Skate", "FREE Public Skate", "All ages", "fsFree"),
+    "Public Skate": ("Public Skate", "Public Skate", "All ages", "fsDrop"),
+    "Preschool Puck & Play": ("Family Skate", "Preschool Puck & Play", "Ages 7 & under with an adult", "fsDrop"),
+    "Child Shinny": ("Drop-in Hockey", "Child Shinny", "Ages 8–12", "fsDrop"),
+    "Youth Shinny": ("Drop-in Hockey", "Youth Shinny", "Ages 13–17", "fsDrop"),
+    "Adult Shinny": ("Drop-in Hockey", "Adult Shinny", "18+", "fsDrop"),
+    "Family Skills & Drills": ("Stick & Puck", "Family Skills & Drills", "Families, kids 14 & under", "fsDrop"),
+    "Stick & Puck": ("Stick & Puck", "Stick & Puck", "Ages 8+", "fsDrop"),
+    "Spontaneous Use (no shinny)": ("Stick & Puck", "Spontaneous Use (sticks & pucks optional)", "All ages", "fsDrop"),
+    "Figure Skating": ("Figure Skating", "Figure Skating", "All ages", "fsDrop"),
+}
+FS_DAYS = {"SUNDAY": "Sun", "MONDAY": "Mon", "TUESDAY": "Tue", "WEDNESDAY": "Wed", "THURSDAY": "Thu", "FRIDAY": "Fri", "SATURDAY": "Sat"}
+DATE_RE = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})\b")
+
+
+def fs_season(text, today):
+    """'Effective September 1 - December 31' -> (start, end) dates around today (the PDF gives no year)."""
+    m = re.search(r"Effective (\w+ \d{1,2}) - (\w+ \d{1,2})", text)
+    if not m:
+        return None
+    best = None
+    for y in (today.year - 1, today.year, today.year + 1):
+        a = dt.datetime.strptime(f"{m.group(1)} {y}", "%B %d %Y").date()
+        b = dt.datetime.strptime(f"{m.group(2)} {y + (1 if dt.datetime.strptime(m.group(2) + ' 2000', '%B %d %Y').month < a.month else 0)}", "%B %d %Y").date()
+        if b >= today and a <= today + dt.timedelta(days=60) and (best is None or a < best[0]):
+            best = (a, b)
+    return best
+
+
+def fs_dates(text, season):
+    """'Oct 28, Nov 25, Dec 23' / 'Omit Sep 5,12,26, Dec 21 & 28' -> dates (a day number keeps the last month named)."""
+    out, m = [], None
+    for tok in re.findall(r"[A-Z][a-z]{2}|\d{1,2}", text):
+        if tok in MON:
+            m = MON.index(tok) + 1
+        elif m:
+            y = season[0].year if m >= season[0].month else season[1].year
+            try:
+                out.append(dt.date(y, m, int(tok)))
+            except ValueError:
+                pass
+    return out
+
+
+def parse_fortsask_page(page, season, today):
+    """One 'Drop-in Arena Schedule' page, read by word position: weekday columns x activity rows."""
+    words = page.extract_words(extra_attrs=["size"])
+    heads = [w for w in words if w["text"] in FS_DAYS]
+    if len(heads) < 7:
+        return []
+    heads.sort(key=lambda w: w["x0"])
+    centers = [(w["x0"] + w["x1"]) / 2 for w in heads]
+    left = centers[0] - (centers[1] - centers[0]) / 2     # Sunday's text can start left of its heading
+    head_bottom = max(w["bottom"] for w in heads)
+    bounds = [left] + [(centers[i] + centers[i + 1]) / 2 for i in range(6)] + [9999]
+    body = [w for w in words if w["top"] > head_bottom + 1 and not w["text"].startswith("Schedule")]
+    foot = min([w["top"] for w in words if w["text"] == "Schedule" and w["top"] > head_bottom] or [9999])
+    body = [w for w in body if w["top"] < foot - 1]
+    # activity labels in the left column, joined line by line
+    lab_words = sorted([w for w in body if (w["x0"] + w["x1"]) / 2 < left], key=lambda w: (round(w["top"]), w["x0"]))
+    labels = []
+    for w in lab_words:
+        if labels and w["top"] - labels[-1]["bottom"] < 4:
+            labels[-1]["text"] += " " + w["text"]; labels[-1]["bottom"] = max(labels[-1]["bottom"], w["bottom"])
+            labels[-1]["tops"].append(w["top"])
+        else:
+            labels.append({"text": w["text"], "top": w["top"], "bottom": w["bottom"], "tops": [w["top"]]})
+    for l in labels:
+        l["text"] = re.sub(r"\s+", " ", l["text"].replace("( ", "(")).strip()
+        l["mid"] = sum(l["tops"]) / len(l["tops"])
+    if not labels:
+        return []
+    cuts = [(labels[i]["mid"] + labels[i + 1]["mid"]) / 2 for i in range(len(labels) - 1)] + [9999]
+    stat = []
+    m = re.search(r"STAT Holiday Schedule in effect ([^.]+)\.", " ".join(w["text"] for w in words))
+    if m:
+        stat = [d for d in fs_dates(m.group(1).replace("&", ","), season) if d >= today]
+    rows = []
+    for li, lab in enumerate(labels):
+        kind = FS_KINDS.get(lab["text"])
+        lo = cuts[li - 1] if li else head_bottom
+        hi = cuts[li]
+        if not kind:
+            continue
+        for ci in range(7):
+            day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][ci]
+            cw = [w for w in body if lo <= (w["top"] + w["bottom"]) / 2 < hi and bounds[ci] <= (w["x0"] + w["x1"]) / 2 < bounds[ci + 1]]
+            lines = []
+            for w in sorted(cw, key=lambda w: (round(w["top"]), w["x0"])):
+                if lines and abs(w["top"] - lines[-1]["top"]) < 2.5:
+                    lines[-1]["text"] += " " + w["text"]
+                else:
+                    lines.append({"text": w["text"], "top": w["top"], "small": w["size"] < 6})
+            sessions, pending, omit_open = [], [], False
+            for ln in lines:
+                t = ln["text"]
+                if ln["small"]:
+                    if t.lower().startswith("omit") or omit_open:
+                        omit_open = True
+                        if sessions:
+                            sessions[-1]["omit"] += " " + t
+                    continue
+                omit_open = False
+                sp = span(t)
+                if sp:
+                    dm = re.match(r"\s*([A-Z][a-z]{2}\s+\d{1,2})\s*:", t)
+                    if dm:
+                        sessions.append({"sp": sp, "dates": fs_dates(dm.group(1), season), "omit": "", "where": ""})
+                    else:
+                        sessions.append({"sp": sp, "dates": pending, "omit": "", "where": ""})
+                    pending = []
+                elif t.startswith("@"):
+                    if sessions:
+                        sessions[-1]["where"] = t[1:].strip()
+                else:
+                    pending += fs_dates(t, season) if DATE_RE.search(t) else []
+            ty, se, ages, bk = kind
+            for ss in sessions:     # a one-off date at the same time as the weekly session replaces it that day
+                if ss["dates"]:
+                    for w in sessions:
+                        if not w["dates"] and w["sp"] == ss["sp"]:
+                            w["omit"] += " " + " ".join(f"{MON[d.month - 1]} {d.day}" for d in ss["dates"])
+            for ss in sessions:
+                base = {"start": ss["sp"][0], "end": ss["sp"][1], "type": ty, "session": se, "rink": FS_RINK, "city": "Fort Saskatchewan",
+                        "ages": ages, "cost": "Free" if bk == "fsFree" else FS_ADM, "booking": "Drop-in; pay admission at the DCC",
+                        "bk": bk, "priv": False, "link": "", "address": FS_ADDR}
+                if ss["where"]:
+                    base["rink"], base["address"] = f"{ss['where']}, Fort Saskatchewan", f"{ss['where']}, Fort Saskatchewan"
+                if ss["dates"]:
+                    for d in ss["dates"]:
+                        if d >= today:
+                            rows.append(dict(base, day=DAYS[d.weekday()], date=d.isoformat(), notes=""))
+                else:
+                    off = [d for d in fs_dates(ss["omit"].replace("&", ","), season) if d >= today]
+                    off += [d for d in stat if DAYS[d.weekday()] == day]
+                    rows.append(dict(base, day=day, notes=cancel_note([d for d in off if season[0] <= d <= season[1]])))
+    return rows
+
+
+def collect_fortsask(ctx, cfg, today):
+    import io, pdfplumber
+    page = ctx.new_page()
+    page.goto(FS_PAGE, wait_until="domcontentloaded", timeout=45000)
+    links = sorted(set(re.findall(r'href="([^"]+drop-in-schedules[^"]*\.pdf)"', page.content())))
+    page.close()
+    if not links:
+        raise RuntimeError("no drop-in schedule PDFs linked")
+    best = None
+    for url in links:
+        r = ctx.request.get(url.replace("&amp;", "&"), timeout=60000)
+        if r.status != 200:
+            continue
+        pdf = pdfplumber.open(io.BytesIO(r.body()))
+        pages = [pg for pg in pdf.pages if "Drop-in Arena Schedule" in (pg.extract_text() or "")]
+        if not pages:
+            continue
+        season = fs_season(pages[0].extract_text() or "", today)
+        if season and (best is None or season[0] < best[0][0]):
+            best = (season, pages, url)
+    if not best:
+        raise RuntimeError("no current arena schedule in the PDFs")
+    season, pages, url = best
+    rows = []
+    for pg in pages:
+        rows += parse_fortsask_page(pg, season, today)
+    return rows, {"valid_to": season[1].isoformat()}
+
+
 # ---------- run ----------
 
 def main():
@@ -420,7 +662,8 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context(user_agent=UA, viewport={"width": 1280, "height": 1000}, timezone_id="America/Edmonton")
-        for city, fn, minimum in [("Edmonton", collect_edmonton_city, 60), ("Spruce Grove", collect_sprucegrove, 4)]:
+        for city, fn, minimum in [("Edmonton", collect_edmonton_city, 60), ("Spruce Grove", collect_sprucegrove, 4),
+                                  ("Fort Saskatchewan", collect_fortsask, 8)]:
             try:
                 rows, meta = fn(ctx, cfg, today)
                 if len(rows) < minimum:
@@ -433,18 +676,23 @@ def main():
             except Exception as e:
                 failed.append(city)
                 print(f"{city}: FAILED ({e}); kept the times already on the page", file=sys.stderr)
-        try:
-            rows, c = collect_leduc(ctx, cfg, today)
-            live_rows += rows; cover += c
-            print(f"Leduc: {len(rows)} dated sessions, {len(c)} rinks covered")
-        except Exception as e:
-            failed.append("Leduc")
-            print(f"Leduc: FAILED ({e}); the weekly pattern shows instead", file=sys.stderr)
+        for city, fn in [("Leduc", collect_leduc), ("Beaumont", collect_beaumont)]:
+            try:
+                rows, c = fn(ctx, cfg, today)
+                live_rows += rows; cover += c
+                print(f"{city}: {len(rows)} dated sessions, {len(c)} rinks covered")
+            except Exception as e:
+                failed.append(city)
+                # keep what the last good run found for the days still to come
+                keep = [r for r in old_live.get("rows", []) if r["city"] == city and r["date"] >= today.isoformat()]
+                live_rows += keep
+                cover += [c for c in old_live.get("cover", []) if any(r["rink"] == c["rink"] for r in keep) and c["to"] >= today.isoformat()]
+                print(f"{city}: FAILED ({e}); kept {len(keep)} sessions from the last good run", file=sys.stderr)
         b.close()
     if DEBUG:
         for r in sorted(live_rows, key=lambda r: (r["date"], r["start"])):
             print(f"   {r['date']} {r['start']//60}:{r['start']%60:02d}-{r['end']//60}:{r['end']%60:02d} {r['rink'][:24]:24} {r['type']:18} {r['session']}")
-    if len(failed) == 3:
+    if len(failed) == 5:
         print("Nothing collected; leaving the Edmonton page unchanged.", file=sys.stderr)
         sys.exit(1)
     live_rows.sort(key=lambda r: (r["date"], r["start"], r["rink"]))

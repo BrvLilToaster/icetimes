@@ -6,12 +6,14 @@
  "schedule_note": "City of Edmonton fall drop-in schedule (Aug 31 – Dec 31, 2026)",
  "title": "Drop-in Shinny, Free Public Skating & Older Adult Skate Times – Edmonton | Open Ice Finder",
  "title_fr": "Hockey libre et patin libre gratuit – Edmonton | Open Ice Finder",
- "description": "Every City of Edmonton drop-in skate, adult and older adult skate, parent & tot and adult shinny time, plus Leduc and Spruce Grove, in one search.",
+ "description": "Every City of Edmonton drop-in skate, adult and older adult skate, parent & tot and adult shinny time, plus Leduc, Spruce Grove, Beaumont and Fort Saskatchewan, in one search.",
  "og_title": "Open Ice Finder – drop-in ice times across Edmonton",
  "city_links": {
   "Edmonton": "https://www.edmonton.ca/activities_parks_recreation/arenas",
   "Leduc": "https://live.leduc.ca/Leduc/public/category/browse/PUBLICSKATE",
-  "Spruce Grove": "https://www.sprucegrove.org/community/sports-recreation/public-ice-programs/"
+  "Spruce Grove": "https://www.sprucegrove.org/community/sports-recreation/public-ice-programs/",
+  "Beaumont": "https://www.clickit.beaumont.ab.ca/BEAUMONT/public/category/browse/DROPINPROGRAM",
+  "Fort Saskatchewan": "https://www.fortsask.ca/recreation-parks/program-registrations-drop-in-classes/"
  },
  "hockey_link": "https://edmonton.ca/shinnyschedule",
  "book_hockey": "https://movelearnplay.edmonton.ca/COE/public/category/browse/ARENASHINNY",
@@ -2153,6 +2155,416 @@
    "priv": false,
    "link": "",
    "date": "2027-02-12"
+  },
+  {
+   "start": 540,
+   "end": 600,
+   "type": "Public Skate",
+   "session": "FREE Public Skate",
+   "rink": "Sportsplex Arena, Fort Saskatchewan",
+   "city": "Fort Saskatchewan",
+   "ages": "All ages",
+   "cost": "Free",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsFree",
+   "priv": false,
+   "link": "",
+   "address": "Sportsplex Arena, Fort Saskatchewan",
+   "day": "Sun",
+   "date": "2026-12-27",
+   "notes": ""
+  },
+  {
+   "start": 540,
+   "end": 600,
+   "type": "Public Skate",
+   "session": "FREE Public Skate",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "All ages",
+   "cost": "Free",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsFree",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Sun",
+   "notes": "Cancelled Dec 13 & 27"
+  },
+  {
+   "start": 795,
+   "end": 855,
+   "type": "Public Skate",
+   "session": "FREE Public Skate",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "All ages",
+   "cost": "Free",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsFree",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Mon",
+   "notes": "Cancelled Dec 21 & 28"
+  },
+  {
+   "start": 600,
+   "end": 705,
+   "type": "Family Skate",
+   "session": "Preschool Puck & Play",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "Ages 7 & under with an adult",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Mon",
+   "notes": ""
+  },
+  {
+   "start": 600,
+   "end": 705,
+   "type": "Family Skate",
+   "session": "Preschool Puck & Play",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "Ages 7 & under with an adult",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Wed",
+   "notes": ""
+  },
+  {
+   "start": 645,
+   "end": 705,
+   "type": "Family Skate",
+   "session": "Preschool Puck & Play",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "Ages 7 & under with an adult",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Fri",
+   "notes": "Cancelled Dec 4 & 25"
+  },
+  {
+   "start": 900,
+   "end": 945,
+   "type": "Drop-in Hockey",
+   "session": "Child Shinny",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "Ages 8–12",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Tue",
+   "notes": "Cancelled Dec 22"
+  },
+  {
+   "start": 885,
+   "end": 945,
+   "type": "Drop-in Hockey",
+   "session": "Youth Shinny",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "Ages 13–17",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Thu",
+   "notes": "Cancelled Dec 24 & 31"
+  },
+  {
+   "start": 720,
+   "end": 780,
+   "type": "Drop-in Hockey",
+   "session": "Adult Shinny",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "18+",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Mon",
+   "notes": ""
+  },
+  {
+   "start": 720,
+   "end": 780,
+   "type": "Drop-in Hockey",
+   "session": "Adult Shinny",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "18+",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Tue",
+   "notes": ""
+  },
+  {
+   "start": 720,
+   "end": 780,
+   "type": "Drop-in Hockey",
+   "session": "Adult Shinny",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "18+",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Wed",
+   "notes": ""
+  },
+  {
+   "start": 720,
+   "end": 780,
+   "type": "Drop-in Hockey",
+   "session": "Adult Shinny",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "18+",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Thu",
+   "notes": ""
+  },
+  {
+   "start": 720,
+   "end": 795,
+   "type": "Drop-in Hockey",
+   "session": "Adult Shinny",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "18+",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Fri",
+   "notes": "Cancelled Dec 4 & 25"
+  },
+  {
+   "start": 795,
+   "end": 840,
+   "type": "Stick & Puck",
+   "session": "Family Skills & Drills",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "Families, kids 14 & under",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Sat",
+   "notes": "Cancelled Dec 5 & 26"
+  },
+  {
+   "start": 435,
+   "end": 480,
+   "type": "Stick & Puck",
+   "session": "Stick & Puck",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "Ages 8+",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Mon",
+   "notes": ""
+  },
+  {
+   "start": 870,
+   "end": 945,
+   "type": "Stick & Puck",
+   "session": "Stick & Puck",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "Ages 8+",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Mon",
+   "notes": "Cancelled Dec 21 & 28"
+  },
+  {
+   "start": 885,
+   "end": 945,
+   "type": "Stick & Puck",
+   "session": "Stick & Puck",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "Ages 8+",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Wed",
+   "date": "2026-12-23",
+   "notes": ""
+  },
+  {
+   "start": 855,
+   "end": 900,
+   "type": "Stick & Puck",
+   "session": "Stick & Puck",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "Ages 8+",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Sat",
+   "notes": "Cancelled Dec 5 & 26"
+  },
+  {
+   "start": 360,
+   "end": 420,
+   "type": "Stick & Puck",
+   "session": "Spontaneous Use (sticks & pucks optional)",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "All ages",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Mon",
+   "notes": "Cancelled Dec 21 & 28"
+  },
+  {
+   "start": 600,
+   "end": 705,
+   "type": "Stick & Puck",
+   "session": "Spontaneous Use (sticks & pucks optional)",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "All ages",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Tue",
+   "notes": "Cancelled Dec 22 & 29"
+  },
+  {
+   "start": 795,
+   "end": 870,
+   "type": "Stick & Puck",
+   "session": "Spontaneous Use (sticks & pucks optional)",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "All ages",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Wed",
+   "notes": "Cancelled Dec 16 & 23 & 30"
+  },
+  {
+   "start": 600,
+   "end": 705,
+   "type": "Stick & Puck",
+   "session": "Spontaneous Use (sticks & pucks optional)",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "All ages",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Thu",
+   "notes": "Cancelled Dec 24 & 31"
+  },
+  {
+   "start": 450,
+   "end": 525,
+   "type": "Stick & Puck",
+   "session": "Spontaneous Use (sticks & pucks optional)",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "All ages",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Fri",
+   "notes": "Cancelled Dec 25"
+  },
+  {
+   "start": 900,
+   "end": 945,
+   "type": "Stick & Puck",
+   "session": "Spontaneous Use (sticks & pucks optional)",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
+   "city": "Fort Saskatchewan",
+   "ages": "All ages",
+   "cost": "DCC daily admission or membership",
+   "booking": "Drop-in; pay admission at the DCC",
+   "bk": "fsDrop",
+   "priv": false,
+   "link": "",
+   "address": "8700 84 St, Fort Saskatchewan",
+   "day": "Fri",
+   "notes": "Cancelled Dec 4 & 25"
   }
  ],
  "rinks": {
@@ -2279,6 +2691,22 @@
   "Grant Fuhr Arena (Agrena)": [
    53.5398,
    -113.9102
+  ],
+  "Ken Nichol Regional Recreation Centre": [
+   53.3592,
+   -113.4152
+  ],
+  "Beaumont Sport & Recreation Centre": [
+   53.3505,
+   -113.4098
+  ],
+  "Dow Centennial Centre (Sherritt-CEP Arena)": [
+   53.6955,
+   -113.2186
+  ],
+  "Sportsplex Arena, Fort Saskatchewan": [
+   53.7085,
+   -113.2045
   ]
  },
  "places": [
@@ -2387,7 +2815,8 @@
  "valid_to": {
   "Edmonton": "2026-12-31",
   "Leduc": "2027-01-02",
-  "Spruce Grove": "2027-03-31"
+  "Spruce Grove": "2027-03-31",
+  "Fort Saskatchewan": "2026-12-31"
  },
  "free_cost": "Free",
  "labels": {
@@ -2409,7 +2838,9 @@
  },
  "book_links": {
   "Leduc": "https://live.leduc.ca/Leduc/public/category/browse/PUBLICSKATE",
-  "Spruce Grove": "https://www.sprucegrove.org/community/sports-recreation/public-ice-programs/"
+  "Spruce Grove": "https://www.sprucegrove.org/community/sports-recreation/public-ice-programs/",
+  "Beaumont": "https://www.clickit.beaumont.ab.ca/BEAUMONT/public/category/browse/DROPINPROGRAM",
+  "Fort Saskatchewan": "https://www.fortsask.ca/recreation-parks/program-registrations-drop-in-classes/"
  },
  "extra_labels": {
   "ldBook": [
@@ -2435,6 +2866,22 @@
   "sgSenior": [
    "Pre-registration recommended",
    "Inscription recommandée"
+  ],
+  "bmDrop": [
+   "Drop-in with admission",
+   "Accès libre avec l'entrée"
+  ],
+  "bmFree": [
+   "Free · just show up",
+   "Gratuit · présentez-vous"
+  ],
+  "fsDrop": [
+   "Drop-in with DCC admission",
+   "Accès libre avec l'entrée au DCC"
+  ],
+  "fsFree": [
+   "Free · just show up",
+   "Gratuit · présentez-vous"
   ]
  },
  "area_name": "Edmonton area",
@@ -2500,9 +2947,83 @@
     ],
     "from": "2026-12-04",
     "to": "2026-12-10"
+   },
+   {
+    "rink": "Ken Nichol Regional Recreation Centre",
+    "types": [
+     "Public Skate",
+     "Drop-in Hockey",
+     "Stick & Puck"
+    ],
+    "from": "2026-12-04",
+    "to": "2026-12-04"
+   },
+   {
+    "rink": "Beaumont Sport & Recreation Centre",
+    "types": [
+     "Public Skate",
+     "Drop-in Hockey",
+     "Stick & Puck"
+    ],
+    "from": "2026-12-04",
+    "to": "2026-12-04"
    }
   ],
   "rows": [
+   {
+    "date": "2026-12-04",
+    "day": "Fri",
+    "start": 660,
+    "end": 780,
+    "type": "Public Skate",
+    "session": "Public Skate",
+    "rink": "Beaumont Sport & Recreation Centre",
+    "city": "Beaumont",
+    "ages": "All ages",
+    "cost": "BSRC/KNRRC daily admission or membership",
+    "booking": "Drop-in; check in at Guest Services",
+    "bk": "bmDrop",
+    "notes": "",
+    "address": "5001 Rue Eaglemont, Beaumont",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2026-12-04",
+    "day": "Fri",
+    "start": 720,
+    "end": 780,
+    "type": "Drop-in Hockey",
+    "session": "Adult Shinny (Arena 2)",
+    "rink": "Ken Nichol Regional Recreation Centre",
+    "city": "Beaumont",
+    "ages": "18+",
+    "cost": "BSRC/KNRRC daily admission or membership",
+    "booking": "Drop-in; check in at Guest Services",
+    "bk": "bmDrop",
+    "notes": "",
+    "address": "5303 50 St, Beaumont",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2026-12-04",
+    "day": "Fri",
+    "start": 1020,
+    "end": 1080,
+    "type": "Stick & Puck",
+    "session": "Stick & Puck (Arena 2)",
+    "rink": "Ken Nichol Regional Recreation Centre",
+    "city": "Beaumont",
+    "ages": "All ages",
+    "cost": "BSRC/KNRRC daily admission or membership",
+    "booking": "Drop-in; check in at Guest Services",
+    "bk": "bmDrop",
+    "notes": "",
+    "address": "5303 50 St, Beaumont",
+    "priv": false,
+    "link": ""
+   },
    {
     "date": "2026-12-04",
     "day": "Fri",
@@ -2855,6 +3376,14 @@
   "Spruce Grove": {
    "hockey": "Adult shinny at Heavy Metal Place: $10, goalies free. Register online; spots open a month at a time.",
    "skate": "Public skates are free with no registration. Stick & puck needs online registration ($5–$10); the 60+ seniors skate recommends pre-registering."
+  },
+  "Beaumont": {
+   "hockey": "Adult shinny at the Ken Nichol Regional Recreation Centre: drop in, check in at Guest Services and pay admission or scan a BSRC membership. Full equipment recommended.",
+   "skate": "Public skates at the KNRRC are free (community-sponsored); BSRC public skates and stick & puck need daily admission or a membership. Check in at Guest Services for a wristband."
+  },
+  "Fort Saskatchewan": {
+   "hockey": "Child, youth and adult shinny at the Dow Centennial Centre: drop in with daily admission or a membership pass. Full equipment required.",
+   "skate": "The FREE public skates are free; other sessions (preschool puck & play, stick & puck, spontaneous use) need DCC daily admission or a membership pass."
   }
  }
 }
