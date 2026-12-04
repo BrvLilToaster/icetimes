@@ -1,11 +1,12 @@
-"""Twice-daily collector: reads public booking lists in a headless browser and writes the real,
+"""Collector (three times a day): reads public booking lists in a headless browser and writes the real,
 dated sessions into index.html (the LIVE block), so one-off changes and cancellations show.
 
 Read-only: it only loads public pages. It never signs in, registers, adds to a cart or joins a waitlist.
 Canlan is read through its normal public page (never its JSON API directly).
 
 Sources (next 7 days each):
-  PerfectMind - Surrey (hockey list), Richmond Ice Centre, Minoru, Delta (hockey & stick & puck), Port Moody
+  PerfectMind - Surrey (hockey list), Richmond Ice Centre, Minoru, Delta (hockey & stick & puck), Port Moody,
+                Abbotsford (ARC & Matsqui, all drop-in ice), Mission Leisure Centre (all drop-in ice)
   Mindbody    - Richmond Olympic Oval drop-in ice
   DaySmart    - Canlan Scotia Barn, Langley Twin Rinks and North Shore
 
