@@ -484,6 +484,81 @@ def write_live(src, rows, cover, checked):
     INDEX.write_text(out, encoding="utf-8")
 
 
+# ---------------------------------------------------------------- West Vancouver (ActiveNet activity search, public list view)
+WV_SEARCH = ("https://anc.ca.apm.activecommunities.com/westvanrec/activity/search?onlineSiteId=0&activity_select_param=2"
+             "&activity_keyword={kw}&viewMode=list")
+WV_KEYWORDS = ["public skate", "stick and puck", "hockey", "adult skate", "family skate", "figure skating"]
+WV_RINK = "West Vancouver Ice Arena"
+WV_DATE = re.compile(r"^(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})$")
+WV_TIME = re.compile(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w* (\d{1,2}:\d{2} [AP]M) - (\d{1,2}:\d{2} [AP]M)$")
+
+
+def collect_westvan(page, snap, today):
+    """West Van lists each drop-in as its own dated activity. Only single-date sessions at the Ice Arena count;
+    lessons and programs (which run over a date range) are skipped."""
+    end_day = today + dt.timedelta(days=6)
+    found, last_seen = {}, None
+    for kw in WV_KEYWORDS:
+        page.goto(WV_SEARCH.format(kw=kw.replace(" ", "%20")), wait_until="domcontentloaded", timeout=60000)
+        try:
+            page.wait_for_selector("text=/matching result|No results found/", timeout=45000)
+        except Exception:
+            continue
+        page.wait_for_timeout(2500)
+        for _ in range(12):                    # the list grows as it scrolls; stop once it passes the week
+            lines = [l.strip() for l in page.locator("body").inner_text().splitlines() if l.strip()]
+            ds = [dt.datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3)}", "%B %d %Y").date() for l in lines if (m := WV_DATE.match(l))]
+            if not ds or max(ds) > end_day:
+                break
+            n0 = len(lines)
+            page.mouse.wheel(0, 20000)
+            more = page.locator("button:has-text('Load more'), button:has-text('Show more')")
+            if more.count():
+                try:
+                    more.first.click(timeout=5000)
+                except Exception:
+                    pass
+            page.wait_for_timeout(2000)
+            if len([l for l in page.locator("body").inner_text().splitlines() if l.strip()]) <= n0:
+                break
+        lines = [l.strip() for l in page.locator("body").inner_text().splitlines() if l.strip()]
+        dump(page, "westvan_" + kw.split()[0])
+        for i, l in enumerate(lines):
+            m = WV_DATE.match(l)
+            if not (m and i + 1 < len(lines)):
+                continue
+            t = WV_TIME.match(lines[i + 1])
+            if not t:
+                continue
+            d = dt.datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3)}", "%B %d %Y").date()
+            last_seen = max(last_seen or d, d)
+            if lines[i - 1] != "Ice Arena" or not (today <= d <= end_day):
+                continue
+            k = i - 2
+            while k > 0 and not re.match(r"^#\d+$", lines[k]):
+                k -= 1
+            if k <= 0:
+                continue
+            num, name = lines[k], lines[k - 1]
+            ages = next((x for x in lines[k + 1:i - 1] if x != "/" and not x.startswith("Openings")), "")
+            status = lines[k - 2] if k >= 2 else ""
+            if num in found or re.search(r"cancel", status, re.I) or not kind_of(name):
+                continue
+            typ = match_type(snap, WV_RINK, name) or kind_of(name)
+            r = make_row(snap, d, mins(t.group(2)), mins(t.group(3)), typ, name, WV_RINK)
+            if not r.get("ages") and ages and ages.lower() != "all ages":
+                r["ages"] = re.sub(r"Age at least (\d+) yrs? but less than (\d+) yrs?", lambda a: f"{a.group(1)}-{int(a.group(2)) - 1}", ages).replace(" yrs +", "+")
+            if status.lower() == "full":
+                r["full"] = True
+            found[num] = r
+    if last_seen is None:
+        raise RuntimeError("no dated sessions found")
+    rows = list(found.values())
+    if not rows:
+        raise RuntimeError("no Ice Arena drop-ins parsed; not trusting it")
+    return rows, [{"rink": WV_RINK, "types": ICE_TYPES, "from": today.isoformat(), "to": end_day.isoformat()}]
+
+
 def main():
     from playwright.sync_api import sync_playwright
     now = dt.datetime.now(TZ)
@@ -494,7 +569,7 @@ def main():
         b = p.chromium.launch()
         page = b.new_page(user_agent=UA, viewport={"width": 1280, "height": 1000}, timezone_id="America/Vancouver")
         sources = [(src["name"], lambda pg, sn, td, src=src: collect_pm(pg, sn, td, src)) for src in PM_SOURCES]
-        sources += [("Oval", collect_oval), ("Canlan", collect_canlan), ("Vancouver", collect_vancouver)]
+        sources += [("Oval", collect_oval), ("Canlan", collect_canlan), ("Vancouver", collect_vancouver), ("West Vancouver", collect_westvan)]
         for name, fn in sources:
             try:
                 r, c = fn(page, snap, today)
