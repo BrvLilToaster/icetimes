@@ -7,6 +7,7 @@ Canlan is read through its normal public page (never its JSON API directly).
 Sources (next 7 days each):
   PerfectMind - Surrey (hockey list), Richmond Ice Centre, Minoru, Delta (hockey & stick & puck), Port Moody,
                 Abbotsford (ARC & Matsqui, all drop-in ice), Mission Leisure Centre and White Rock Centennial Arena (all drop-in ice)
+  ActiveNet   - Vancouver rinks (drop-in calendars), West Vancouver Ice Arena (activity search; each drop-in is a dated activity)
   Mindbody    - Richmond Olympic Oval drop-in ice
   DaySmart    - Canlan Scotia Barn, Langley Twin Rinks and North Shore
 
@@ -505,12 +506,8 @@ def collect_westvan(page, snap, today):
         except Exception:
             continue
         page.wait_for_timeout(2500)
-        for _ in range(12):                    # the list grows as it scrolls; stop once it passes the week
-            lines = [l.strip() for l in page.locator("body").inner_text().splitlines() if l.strip()]
-            ds = [dt.datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3)}", "%B %d %Y").date() for l in lines if (m := WV_DATE.match(l))]
-            if not ds or max(ds) > end_day:
-                break
-            n0 = len(lines)
+        for _ in range(15):                    # the list grows as it scrolls; keep going until it stops growing
+            n0 = len(page.locator("body").inner_text())
             page.mouse.wheel(0, 20000)
             more = page.locator("button:has-text('Load more'), button:has-text('Show more')")
             if more.count():
@@ -519,7 +516,7 @@ def collect_westvan(page, snap, today):
                 except Exception:
                     pass
             page.wait_for_timeout(2000)
-            if len([l for l in page.locator("body").inner_text().splitlines() if l.strip()]) <= n0:
+            if len(page.locator("body").inner_text()) <= n0:
                 break
         lines = [l.strip() for l in page.locator("body").inner_text().splitlines() if l.strip()]
         dump(page, "westvan_" + kw.split()[0])
@@ -534,20 +531,21 @@ def collect_westvan(page, snap, today):
             last_seen = max(last_seen or d, d)
             if lines[i - 1] != "Ice Arena" or not (today <= d <= end_day):
                 continue
-            k = i - 2
-            while k > 0 and not re.match(r"^#\d+$", lines[k]):
-                k -= 1
-            if k <= 0:
+            head = lines[i - 2]                # "#225645/All ages/Openings Unlimited"
+            if not re.match(r"^#\d+/", head):
                 continue
-            num, name = lines[k], lines[k - 1]
-            ages = next((x for x in lines[k + 1:i - 1] if x != "/" and not x.startswith("Openings")), "")
-            status = lines[k - 2] if k >= 2 else ""
-            if num in found or re.search(r"cancel", status, re.I) or not kind_of(name):
+            num, name = head.split("/")[0], lines[i - 3]
+            status = lines[i - 4] if i >= 4 else ""
+            am = re.search(r"(\d+)-(\d+)y\b|(\d+)y\+", name)
+            ages = (f"{am.group(1)}-{am.group(2)}" if am.group(1) else f"{am.group(3)}+") if am else \
+                   ("18+" if "Age at least 18" in head else "")
+            num = (num, d)
+            if num in found or re.search(r"cancel", status, re.I) or not kind_of(name) or "dance" in name.lower():
                 continue
             typ = match_type(snap, WV_RINK, name) or kind_of(name)
             r = make_row(snap, d, mins(t.group(2)), mins(t.group(3)), typ, name, WV_RINK)
-            if not r.get("ages") and ages and ages.lower() != "all ages":
-                r["ages"] = re.sub(r"Age at least (\d+) yrs? but less than (\d+) yrs?", lambda a: f"{a.group(1)}-{int(a.group(2)) - 1}", ages).replace(" yrs +", "+")
+            if ages:
+                r["ages"] = ages
             if status.lower() == "full":
                 r["full"] = True
             found[num] = r

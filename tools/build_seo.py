@@ -396,6 +396,9 @@ HOW_TO_BOOK = [
     ("white-rock", "White Rock", "some", "Skates are drop-in. Hockey, stick & puck and figure skating: pre-register online or call 604-541-2199 to save a spot, or drop in if there's room.",
      ["Hockey and stick & puck have about 20 spots; the list shows how many are left.", "Goalies: call 604-541-2199 to register."],
      [("White Rock drop-in skating list", "https://cityofwhiterock.perfectmind.com/23697/Clients/BookMe4BookingPages/Classes?calendarId=7675472b-98d5-4a9e-ab16-3e271e85ecae&widgetId=15f6af07-39c5-473e-b053-96653f77a406&embed=False")], "604-541-2199"),
+    ("west-vancouver", "West Vancouver", "some", "Each drop-in is listed on activewestvanrec. Registering online is recommended, especially for hockey and stick & puck, which have limited spots; you can pay at the arena if there's space.",
+     ["Goalies register separately for drop-in hockey.", "Stick & puck runs in age groups (5-8, 9-11, 12+, 18+)."],
+     [("activewestvanrec drop-in search", "https://anc.ca.apm.activecommunities.com/westvanrec/activity/search?onlineSiteId=0&activity_keyword=public%20skate&viewMode=list")], "604-925-7270"),
     ("canlan", "Canlan rinks (private)", "yes", "Scotia Barn, Langley Twin Rinks and North Shore: book and pay online.",
      ["You need a Canlan account. Spots are limited and popular times fill up."],
      [("Scotia Barn (Burnaby)", "https://www.canlansports.com/drop-ins/?facility=1"), ("Langley Twin Rinks", "https://www.canlansports.com/drop-ins/?facility=2"), ("North Shore", "https://www.canlansports.com/drop-ins/?facility=8")], ""),
@@ -476,6 +479,7 @@ ALIASES = {
     "Karen Magnussen Rec Centre": ["Karen Magnussen Arena"], "North Surrey Sport & Ice Complex": ["North Surrey Arena"],
     "Planet Ice Maple Ridge": ["Planet Ice"], "Minoru Arenas": ["Minoru Arena"],
     "Centennial Arena": ["White Rock Centennial Arena", "Centennial Park Leisure Centre"],
+    "West Vancouver Ice Arena": ["West Van Ice Arena", "West Vancouver Arena"],
 }   # a sport-by-city page needs at least this many weekly sessions
 
 
