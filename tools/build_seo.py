@@ -664,7 +664,7 @@ GLANCE_GROUPS = [("Stick & puck", ["Stick & Puck"]), ("Drop-in hockey & shinny",
 def glance_block(rows, upd):
     """Plain-text copy of the week's ice times on the main page, for readers that don't run JavaScript (search engines, AI assistants)."""
     when = f'Updated <time datetime="{upd.isoformat()}">{upd.strftime("%b")} {upd.day}, {upd.year}</time>.' if upd else "Updated daily."
-    out = [f'<!--GLANCE--><section class="browse glance" aria-labelledby="glanceH"><details><summary><h2 id="glanceH">The next 7 days of ice times as a plain list</h2></summary>'
+    out = [f'<!--GLANCE--><section class="browse glance" data-nosnippet aria-labelledby="glanceH"><details><summary><h2 id="glanceH">The next 7 days of ice times as a plain list</h2></summary>'
            f'<p>{when} Drop-in times across Metro Vancouver for the next 7 days, checked against official city and rink booking pages three times a day. '
            f'Check the rink\'s website before you go. Booking rules: <a href="/how-to-book/">how to book</a>.</p>']
     for title, types in GLANCE_GROUPS:
