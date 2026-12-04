@@ -1,4 +1,5 @@
-# Reads Surrey's and Canlan's public booking lists twice a day and updates the dated sessions on icetimes.ca.
+# Reads Surrey's and Canlan's public booking lists (and the Edmonton-area schedules, tools/collect_edmonton.py)
+# three times a day and updates the sessions on icetimes.ca.
 # Read-only: it never signs in, books or adds to a cart. See tools/collect.py.
 name: Collect live ice times
 on:
@@ -35,6 +36,11 @@ jobs:
         env:
           COLLECT_DEBUG: ${{ inputs.dry_run && 'debug' || '' }}
         run: python3 tools/collect.py
+      - name: Read the Edmonton-area schedules (City of Edmonton, Leduc, Spruce Grove)
+        continue-on-error: true
+        env:
+          COLLECT_DEBUG: ${{ inputs.dry_run && 'debug' || '' }}
+        run: python3 tools/collect_edmonton.py
       - name: Copy the ice schedule into the drop-in sports finder
         run: python3 tools/sync_sports_ice.py
       - name: Rebuild the city, type and rink pages with the new times

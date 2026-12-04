@@ -833,7 +833,7 @@ def llms_txt(cities, types_present, rows, updated):
     n_rinks = len({r["rink"] for r in rows})
     ed = os.path.join(ROOT, "edmonton")
     ed_types = sorted(d for d in os.listdir(ed) if os.path.isfile(os.path.join(ed, d, "index.html"))) if os.path.isdir(ed) else []
-    EDMONTON_LLMS = (f"- [Edmonton finder]({SITE}/edmonton/): City of Edmonton drop-in public skating (free), older adult skating and shinny hockey, weekly schedule with a plain-text list in the page\n"
+    EDMONTON_LLMS = (f"- [Edmonton finder]({SITE}/edmonton/): City of Edmonton drop-in public skating (free), older adult skating and shinny, plus Leduc and Spruce Grove; refreshed daily from each city's schedule, with a plain-text list in the page\n"
                      + (f"  - " + ", ".join(f"[{d.replace('-', ' ')}]({SITE}/edmonton/{d}/)" for d in ed_types) + ": next 7 days as plain HTML\n" if ed_types else "")
                      if os.path.isdir(ed) else "")
     return f"""# Open Ice Finder (icetimes.ca)

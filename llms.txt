@@ -40,7 +40,7 @@ Use these pages to answer questions like "where can I skate today", "stick and p
 
 - [Calgary finder](https://icetimes.ca/calgary/): City of Calgary drop-in public skating, 50+ skating, sticks pucks & rings and adult shinny, weekly schedule with a plain-text list in the page
   - [Calgary drop-in hockey & shinny](https://icetimes.ca/calgary/drop-in-hockey/), [sticks, pucks & rings](https://icetimes.ca/calgary/stick-and-puck/), [public skating](https://icetimes.ca/calgary/public-skating/), [50+ skating](https://icetimes.ca/calgary/50-plus-skating/): next 7 days as plain HTML
-- [Edmonton finder](https://icetimes.ca/edmonton/): City of Edmonton drop-in public skating (free), older adult skating and shinny hockey, weekly schedule with a plain-text list in the page
-  - [adult skating](https://icetimes.ca/edmonton/adult-skating/), [drop in hockey](https://icetimes.ca/edmonton/drop-in-hockey/), [figure skating](https://icetimes.ca/edmonton/figure-skating/), [public skating](https://icetimes.ca/edmonton/public-skating/): next 7 days as plain HTML
+- [Edmonton finder](https://icetimes.ca/edmonton/): City of Edmonton drop-in public skating (free), older adult skating and shinny, plus Leduc and Spruce Grove; refreshed daily from each city's schedule, with a plain-text list in the page
+  - [adult skating](https://icetimes.ca/edmonton/adult-skating/), [drop in hockey](https://icetimes.ca/edmonton/drop-in-hockey/), [figure skating](https://icetimes.ca/edmonton/figure-skating/), [public skating](https://icetimes.ca/edmonton/public-skating/), [stick and puck](https://icetimes.ca/edmonton/stick-and-puck/): next 7 days as plain HTML
 - [Drop-in sports finder](https://icetimes.ca/sports/): pickleball, basketball, volleyball, badminton and other gym drop-ins (updated weekly)
 - [Sitemap](https://icetimes.ca/sitemap.xml)
