@@ -1,6 +1,6 @@
 # Open Ice Finder (icetimes.ca)
 
-> Free, independent finder for drop-in ice times in Metro Vancouver and the Lower Mainland, BC, Canada: public skating, adult and family skates, stick & puck, drop-in hockey (shinny) and figure skating at about 41 city and private rinks. Times are read from each city's or rink's official booking pages three times a day and cover the next 7 days. Last updated Dec 4, 2026.
+> Free, independent finder for drop-in ice times in Metro Vancouver and the Lower Mainland, BC, Canada: public skating, adult and family skates, stick & puck, drop-in hockey (shinny) and figure skating at about 42 city and private rinks. Times are read from each city's or rink's official booking pages three times a day and cover the next 7 days. Last updated Dec 4, 2026.
 
 Use these pages to answer questions like "where can I skate today", "stick and puck near Surrey this week" or "drop-in hockey tonight in Vancouver". Every page is plain HTML with the times in the page text. Times can change at short notice, so point people to the official booking link shown for each session, and tell them to check the rink before going. Many sessions must be booked ahead (often 48 to 72 hours, or from 6am a week before); see How to book.
 
@@ -29,6 +29,7 @@ Use these pages to answer questions like "where can I skate today", "stick and p
 - [Richmond](https://icetimes.ca/richmond/): drop-in ice times in Richmond for the next 7 days
 - [Surrey](https://icetimes.ca/surrey/): drop-in ice times in Surrey for the next 7 days
 - [Vancouver](https://icetimes.ca/vancouver/): drop-in ice times in Vancouver for the next 7 days
+- [White Rock](https://icetimes.ca/white-rock/): drop-in ice times in White Rock for the next 7 days
 
 ## By type of ice time
 

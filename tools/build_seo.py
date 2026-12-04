@@ -393,6 +393,9 @@ HOW_TO_BOOK = [
     ("chilliwack", "Chilliwack", "no", "Drop-in only, no booking. Pay at the arena (cash or debit). The city posts a new schedule each month.",
      ["Adult drop-in hockey: full equipment, no body checking."],
      [("Chilliwack skate schedules", "https://www.chilliwack.com/102")], "604-793-2904"),
+    ("white-rock", "White Rock", "some", "Skates are drop-in. Hockey, stick & puck and figure skating: pre-register online or call 604-541-2199 to save a spot, or drop in if there's room.",
+     ["Hockey and stick & puck have about 20 spots; the list shows how many are left.", "Goalies: call 604-541-2199 to register."],
+     [("White Rock drop-in skating list", "https://cityofwhiterock.perfectmind.com/23697/Clients/BookMe4BookingPages/Classes?calendarId=7675472b-98d5-4a9e-ab16-3e271e85ecae&widgetId=15f6af07-39c5-473e-b053-96653f77a406&embed=False")], "604-541-2199"),
     ("canlan", "Canlan rinks (private)", "yes", "Scotia Barn, Langley Twin Rinks and North Shore: book and pay online.",
      ["You need a Canlan account. Spots are limited and popular times fill up."],
      [("Scotia Barn (Burnaby)", "https://www.canlansports.com/drop-ins/?facility=1"), ("Langley Twin Rinks", "https://www.canlansports.com/drop-ins/?facility=2"), ("North Shore", "https://www.canlansports.com/drop-ins/?facility=8")], ""),
@@ -472,6 +475,7 @@ ALIASES = {
     "Bill Copeland Sports Centre": ["Bill Copeland Arena"], "Harry Jerome Rec Centre": ["Harry Jerome Arena"],
     "Karen Magnussen Rec Centre": ["Karen Magnussen Arena"], "North Surrey Sport & Ice Complex": ["North Surrey Arena"],
     "Planet Ice Maple Ridge": ["Planet Ice"], "Minoru Arenas": ["Minoru Arena"],
+    "Centennial Arena": ["White Rock Centennial Arena", "Centennial Park Leisure Centre"],
 }   # a sport-by-city page needs at least this many weekly sessions
 
 

@@ -6,7 +6,7 @@ Canlan is read through its normal public page (never its JSON API directly).
 
 Sources (next 7 days each):
   PerfectMind - Surrey (hockey list), Richmond Ice Centre, Minoru, Delta (hockey & stick & puck), Port Moody,
-                Abbotsford (ARC & Matsqui, all drop-in ice), Mission Leisure Centre (all drop-in ice)
+                Abbotsford (ARC & Matsqui, all drop-in ice), Mission Leisure Centre and White Rock Centennial Arena (all drop-in ice)
   Mindbody    - Richmond Olympic Oval drop-in ice
   DaySmart    - Canlan Scotia Barn, Langley Twin Rinks and North Shore
 
@@ -122,6 +122,8 @@ PM_SOURCES = [
      "rinks": [("Matsqui Recreation Centre", "Matsqui Recreation Centre")], "types": ICE_TYPES},
     {"name": "Mission", "url": PM.format(host="cityofmission.perfectmind.com", path="23706/Clients", cal="e60f49ff-02da-4eb1-8551-55b956cc8ed4", wid="e9bc752b-b25b-4016-9870-82f8248bce3a"),
      "rinks": [("Mission Leisure Centre", "Mission Leisure Centre")], "types": ICE_TYPES},
+    {"name": "White Rock", "url": PM.format(host="cityofwhiterock.perfectmind.com", path="23697/Clients", cal="7675472b-98d5-4a9e-ab16-3e271e85ecae", wid="15f6af07-39c5-473e-b053-96653f77a406"),
+     "rinks": [("Centennial Park", "Centennial Arena")], "types": ICE_TYPES},
 ]
 
 
