@@ -115,6 +115,12 @@ PM_SOURCES = [
      "types": ["Stick & Puck", "Drop-in Hockey"]},
     {"name": "Port Moody", "url": PM.format(host="cityofportmoody.perfectmind.com", path="Contacts", cal="da287199-756a-422e-8fbc-b2e5063b77f8", wid="15f6af07-39c5-473e-b053-96653f77a406"),
      "rinks": [("", "Port Moody Recreation Complex")], "types": ["Stick & Puck", "Drop-in Hockey"]},
+    {"name": "Abbotsford ARC", "url": PM.format(host="abbotsford.perfectmind.com", path="23852/Clients", cal="87abcb53-e439-4d2a-9082-f2b11d4ac7c4", wid="08e5b393-d274-4eb3-833b-b82514e6fa95"),
+     "rinks": [("Abbotsford Recreation Centre", "Abbotsford Recreation Centre")], "types": ICE_TYPES},
+    {"name": "Abbotsford MRC", "url": PM.format(host="abbotsford.perfectmind.com", path="23852/Clients", cal="994b53c6-3d75-4da9-a077-43f76a42e2a1", wid="08e5b393-d274-4eb3-833b-b82514e6fa95"),
+     "rinks": [("Matsqui Recreation Centre", "Matsqui Recreation Centre")], "types": ICE_TYPES},
+    {"name": "Mission", "url": PM.format(host="cityofmission.perfectmind.com", path="23706/Clients", cal="e60f49ff-02da-4eb1-8551-55b956cc8ed4", wid="e9bc752b-b25b-4016-9870-82f8248bce3a"),
+     "rinks": [("Mission Leisure Centre", "Mission Leisure Centre")], "types": ICE_TYPES},
 ]
 
 
