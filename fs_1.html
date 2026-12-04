@@ -1,0 +1,770 @@
+<!DOCTYPE html><html><head>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+        <title>Home - Production</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="description" content="">
+        <meta name="apple-mobile-web-app-title" content="Production">
+        <meta name="application-name" content="Production">
+
+        <!-- Tab icon -->
+        <link rel="shortcut icon" href="/themes/Content/images/favicon.ico" type="image/x-icon">
+        <link rel="icon" href="/themes/Content/images/favicon.ico" type="image/x-icon">
+
+        <!-- Style Sheets-->
+        <link rel="stylesheet" href="/Content/css/jquery-ui-1.10.2.min.css">
+        <link rel="stylesheet" href="/themes/Content/bootstrap/css/bootstrap.min.css">
+        <link href="/themes/Content/css/Site.css" rel="stylesheet">
+        <link rel="stylesheet" href="/themes/Content/fontawesome/css/all.min.css">    
+
+<style>
+    .bg1 { background-color: rgba(0,45,86,1) !important; }
+    .f1 { color: rgba(255,255,255,1) !important; }
+    a.bg1:hover, input.bg1:hover, button.bg1:hover { background-color: rgba(4,57,108,1) !important; }
+    a.f1:hover, input.f1:hover, button.f1:hover { color: rgba(255,255,255,1) !important; }
+    .bg2 { background-color: rgba(4,57,108,1) !important; }
+    .f2 { color: rgba(255,255,255,1) !important; }
+    a.bg2:hover, input.bg2:hover { background-color: rgba(0,45,86,1) !important; }
+    a.f2:hover, input.f2:hover { color: rgba(255,255,255,1) !important; }
+</style>  
+
+        <!--Site Scripts-->
+        <script type="text/javascript" src="/Scripts/jquery-3.6.0.min.js"></script>
+        <script type="text/javascript" src="/Scripts/MicrosoftAjax.js"></script>
+        <script type="text/javascript" src="/Scripts/MicrosoftMvcAjax.js"></script>
+        <script type="text/javascript" src="/Scripts/MicrosoftMvcValidation.js"></script>
+        <script type="text/javascript" src="/Scripts/inzUtils.js"></script>
+        <script type="text/javascript" src="/Scripts/daterangevalidator.js"></script>
+        <script type="text/javascript" src="/Scripts/mustmatchvalidator.js"></script>
+        <script type="text/javascript" src="/Scripts/CascadingDropDownList.js"></script>
+        <script type="text/javascript" src="/Scripts/remotevalidator.js"></script>
+        <script type="text/javascript" src="/Scripts/creditcardvalidator.js"></script>
+        <script type="text/javascript" src="/Scripts/jquery-ui-1.10.2.min.js"></script>
+        
+
+        <!-- Check for unsupported Browsers -->
+        <script type="text/javascript" src="/themes/Content/css/Unsupported.js"></script>
+
+        <script></script>
+        <script></script>
+        
+
+    
+        
+    </head>
+    
+    <body>
+<div id="Unsupported" style="display:none">
+    <div class="container">
+        <div class="row justify-content-md-center">
+            <div class="col-6">
+                <div class="card my-4" style="font-family:sans-serif;">
+                    <div class="card-header text-dark bg-warning">
+                        <h4><i class="fal fa-exclamation-triangle"></i> Browser Unsupported</h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">This browser is unsupported, please try again with a different browser</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+        <div id="MainBody">
+            <div class="d-flex flex-column min-vh-100">  
+
+    
+
+
+    
+
+                
+
+
+
+
+
+
+<nav class="navbar navbar-expand-lg bg-white p-0">
+    <div class="container-fluid p-0">
+        <button class="navbar-toggler bg1 f1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo03" aria-controls="navbarTogglerDemo03" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="fal fa-bars"></i>
+        </button>
+        <a class="navbar-brand d-md-block d-lg-none d-xl-none" href="/CFS/public">
+            <div class="img-float mx-2 h-100">
+                <span class="helper"></span>
+ <img src="/CFS/COFS_Logo_RGB.jpg" class="img-fluid logo" alt="logo">             </div>
+        </a>
+        <div class="collapse navbar-collapse" id="navbarTogglerDemo03">
+            <ul class="navbar-nav me-auto mb-0">
+                        <li class="nav-item dropdown drop-left d-none d-lg-block">
+                            <a class="nav-link dropdown-toggle bg1 f1 p-3" href="/CFS/public/Category" id="navbarScrollingDropdown1" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fal fa-star"></i>
+                                <h5>Categories</h5>
+                            </a>
+                            <ul class="dropdown-menu bg2 f2" aria-labelledby="navbarScrollingDropdown1">
+                                    <li><a class="dropdown-item bg2 f2" href="/CFS/public/category/browse/WAQUA"><i class="fal fa-star"></i>Aquatics</a></li>
+                                    <li><a class="dropdown-item bg2 f2" href="/CFS/public/category/browse/WRECFITWELL"><i class="fal fa-star"></i>Fitness and Wellness</a></li>
+                                    <li><a class="dropdown-item bg2 f2" href="/CFS/public/category/browse/Prechilprog"><i class="fal fa-star"></i>Preschool, Child and Youth </a></li>
+                                    <li><a class="dropdown-item bg2 f2" href="/CFS/public/category/browse/CS22"><i class="fal fa-star"></i>Summer Camps and No School Days</a></li>
+                                    <li><a class="dropdown-item bg2 f2" href="/CFS/public/category/browse/WCUL"><i class="fal fa-star"></i>Arts and Culture</a></li>
+                                    <li><a class="dropdown-item bg2 f2" href="/CFS/public/category/browse/WCOMMPRG"><i class="fal fa-star"></i>Community</a></li>
+                                    <li><a class="dropdown-item bg2 f2" href="/CFS/public/category/browse/WEMERGMGMT"><i class="fal fa-star"></i>Emergency Management</a></li>
+                                    <li><a class="dropdown-item bg2 f2" href="/CFS/public/category/browse/FACAVAIL"><i class="fal fa-star"></i>Facility Availability</a></li>
+                                    <li><a class="dropdown-item bg2 f2" href="/CFS/public/category/browse/SEARCHALL"><i class="fal fa-star"></i>Search</a></li>
+                            </ul>
+                        </li>
+                <a class="navbar-brand d-none d-lg-block" href="/CFS/public">
+                    <div class="img-float h-100 mx-2">
+                        <span class="helper"></span>
+ <img src="/CFS/COFS_Logo_RGB.jpg" class="img-fluid logo" alt="logo">                     </div>
+                </a>
+
+                <ul class="list-group bg1 f1 d-md-block d-lg-none d-xl-none">
+                    <li class="list-group-item">
+                        <a class="bg1 f1" href="/CFS/public">
+                            <i class="fal fa-home-lg"></i>Home
+                        </a>
+                    </li>
+
+                        <li class="list-group-item">
+                            <a class="bg1 f1" href="/CFS/public/Basket">
+                                <i class="fal fa-shopping-cart"></i>Cart
+                                <span class="basket-badge badge bg-light text-dark">0</span>
+                            </a>
+                        </li>
+                    
+                        <li class="list-group-item">
+                            <a class="bg1 f1" href="#!" data-bs-toggle="modal" data-bs-target="#HelpModal">
+                                <i class="fal fa-info-circle"></i>Help
+                            </a>
+                        </li>
+
+                        <li class="list-group-item">
+                            <a class="bg1 f1" href="#!" data-bs-toggle="modal" data-bs-target="#CourseSearch">
+                                <i class="fal fa-search"></i>Courses
+                            </a>
+                        </li>
+
+                        <li class="list-group-item">
+                            <a class="bg1 f1" data-bs-toggle="collapse" href="#collapseCat" role="button" aria-expanded="false" aria-controls="collapseCat" id="CollapseCatBtn">
+                                <i class="fal fa-star"></i>Categories<i class="fal fa-chevron-down float-end"></i>
+                            </a>
+                        </li>
+                            <div class="collapse" id="collapseCat">
+                                    <li class="list-group-item">
+                                        <a class="bg2 f2" href="/CFS/public/category/browse/WAQUA">
+                                            <i class="fal fa-star"></i>Aquatics
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <a class="bg2 f2" href="/CFS/public/category/browse/WRECFITWELL">
+                                            <i class="fal fa-star"></i>Fitness and Wellness
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <a class="bg2 f2" href="/CFS/public/category/browse/Prechilprog">
+                                            <i class="fal fa-star"></i>Preschool, Child and Youth 
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <a class="bg2 f2" href="/CFS/public/category/browse/CS22">
+                                            <i class="fal fa-star"></i>Summer Camps and No School Days
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <a class="bg2 f2" href="/CFS/public/category/browse/WCUL">
+                                            <i class="fal fa-star"></i>Arts and Culture
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <a class="bg2 f2" href="/CFS/public/category/browse/WCOMMPRG">
+                                            <i class="fal fa-star"></i>Community
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <a class="bg2 f2" href="/CFS/public/category/browse/WEMERGMGMT">
+                                            <i class="fal fa-star"></i>Emergency Management
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <a class="bg2 f2" href="/CFS/public/category/browse/FACAVAIL">
+                                            <i class="fal fa-star"></i>Facility Availability
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item">
+                                        <a class="bg2 f2" href="/CFS/public/category/browse/SEARCHALL">
+                                            <i class="fal fa-star"></i>Search
+                                        </a>
+                                    </li>
+                            </div>
+                    <hr>
+                            <li class="list-group-item">
+                                <a class="bg1 f1" href="/CFS/public/Logon/Logon">
+                                    <i class="fal fa-sign-in"></i>Login
+                                </a>
+                            </li>
+                            <li class="list-group-item">
+                                <a class="bg1 f1" href="/CFS/public/Users/RegisterNewUser">
+                                    <i class="fal fa-user-plus"></i>Create Account
+                                </a>
+                            </li>
+                    <hr>
+                </ul>
+            </ul>
+            
+            <ul class="navbar-nav nav-right">
+                    <li class="nav-item d-none d-lg-block">
+                        <a class="nav-link bg1 f1 p-3" href="#!" data-bs-toggle="modal" data-bs-target="#CourseSearch">
+                            <i class="fal fa-search"></i>
+                            <h5>Courses</h5>
+                        </a>
+                    </li>
+                                    <li class="nav-item d-none d-lg-block">
+                        <a class="nav-link bg1 f1 p-3" href="#!" data-bs-toggle="modal" data-bs-target="#HelpModal">
+                            <i class="fal fa-info-circle"></i>
+                            <h5>Help</h5>
+                        </a>
+                    </li>
+                                    <li class="nav-item d-none d-lg-block">
+                        <a class="nav-link bg1 f1 p-3" aria-current="page" href="/CFS/public/Basket">
+                            <i class="fal fa-shopping-cart"><span class="basket-badge badge bg-light text-dark">0</span></i>
+                            <h5>Cart</h5>
+                        </a>
+                    </li>
+                                        <li class="nav-item d-none d-lg-block">
+                            <a class="nav-link bg1 f1 p-3" aria-current="page" href="/CFS/public/Logon/Logon">
+                                <i class="fal fa-sign-in"></i>
+                                <h5>Login</h5>
+                            </a>
+                        </li>
+                        <li class="nav-item d-none d-lg-block">
+                            <a class="nav-link bg1 f1 p-3" aria-current="page" href="/CFS/public/Users/RegisterNewUser">
+                                <i class="fal fa-user-plus"></i>
+                                <h5>Create Account</h5>
+                            </a>
+                        </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Help Modal -->
+<div class="modal fade" id="HelpModal" tabindex="-1" aria-labelledby="HelpModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ContactModalLabel">Help</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div><div class="modal fade" id="CourseSearch" tabindex="-1" aria-labelledby="CourseSearchLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Course Search</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+<form action="/CFS/public/category/courses" method="post"><input name="__RequestVerificationToken" type="hidden" value="FUgmqNO9yA0jSdb2BVdgIIrx5wM0G3j-3Svr8MLYHk3HPWGwDPet0A82YZcs2sfS4qQ-ks6Xvg8iEJUKsAKYSH6JZWDo-86U9Ma2hCi3PeE1">                    <div class="input-group mb-3">
+                        <input class="form-control" name="SearchText" type="text" placeholder="Courses by keyword or ID..." aria-label="Search" aria-describedby="button-addon2">
+                        <input type="hidden" name="DoSearch" value="true">
+                        <button class="btn bg1 f1" type="submit" id="button-addon2"><i class="fal fa-search"></i></button>
+                    </div>
+</form>            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div><div class="modal fade" id="CourseSearch" tabindex="-1" aria-labelledby="CourseSearchLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Course Search</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+<form action="/CFS/public/category/courses" method="post"><input name="__RequestVerificationToken" type="hidden" value="N_MyJenuVDSOEL6DFKKY9mpIjcF8L7RbZm-GevrtzwZQ6eULrFqhuzn6y9oo3KmZQceEmaEiDCdjNcrZCeYCXteql6jpBtuRARbLhBy4mWk1">                    <div class="input-group mb-3">
+                        <input class="form-control" name="SearchText" type="text" placeholder="Courses by keyword or ID..." aria-label="Search" aria-describedby="button-addon2">
+                        <input type="hidden" name="DoSearch" value="true">
+                        <button class="btn bg1 f1" type="submit" id="button-addon2"><i class="fal fa-search"></i></button>
+                    </div>
+</form>            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+<div class="container container-mobile my-4">
+    <div class="row justify-content-md-center">
+        
+
+
+        <div class="col-md-6 d-flex align-items-stretch">
+            <div class="card bg1 f1 mb-4">
+                <div class="card-body">
+                        <h2 class="card-title"></h2><h2 style="padding:0 20px; font-family:'Open Sans', Arial, sans-serif; font-size:1.5rem; font-weight:400; margin:0 0 1rem 0;">
+    Leisure Guide and Drop-in Schedules
+</h2>
+                        <hr>
+                    
+                        <div class="card-content">
+                            <div style="padding:0 20px; font-family:'Open Sans', Arial, sans-serif;">
+<p style="font-family: 'Open Sans', Arial, sans-serif; font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;">The Winter Leisure Guide and Drop-in Schedules are now available. Registration opens:</p>
+<ul style="font-family: 'Open Sans', Arial, sans-serif; font-size: 0.9rem; line-height: 1.6; margin-top: 0; margin-bottom: 1.25rem; padding-left: 1.5rem;">
+<li style="margin-bottom: 0.75rem;">Recreation &amp; Culture programs - December 8 @ 8:00 am</li>
+<li style="margin-bottom: 0.75rem;">Harbour Pool programs - December 9 @ 8:00 am</li>
+</ul>
+<p style="margin-bottom: 2rem;"><a class="btn btn-primary" style="font-family: 'Open Sans', Arial, sans-serif; font-weight: bold; font-size: 0.85rem; padding: 8px 14px; background-color: #00aeef; border-color: #00AEEF; color: #fff; margin: 0 10px 10px 0; display: inline-block;" href="https://www.fortsask.ca/media/raun1dyd/winter-leisure-guide.pdf" target="_blank"> Winter Leisure Guide </a> <a class="btn btn-primary" style="font-family: 'Open Sans', Arial, sans-serif; font-weight: bold; font-size: 0.85rem; padding: 8px 14px; background-color: #00aeef; border-color: #00AEEF; color: #fff; margin: 0 10px 10px 0; display: inline-block;" href="https://www.fortsask.ca/media/wyzcj3dl/winter-drop-in-schedules.pdf" target="_blank"> Winter Drop-in Schedule </a></p>
+<p style="font-family: 'Open Sans', Arial, sans-serif; font-size: 0.9rem; line-height: 1.6; margin-bottom: 1rem;">The Fall Leisure Guide and Drop-in Schedules are still in effect until December 31, 2026.</p>
+<p style="margin-bottom: 2rem;"><a class="btn btn-primary" style="font-family: 'Open Sans', Arial, sans-serif; font-weight: bold; font-size: 0.85rem; padding: 8px 14px; background-color: #00aeef; border-color: #00AEEF; color: #fff; margin: 0 10px 10px 0; display: inline-block;" href="https://www.fortsask.ca/media/4fwf0bfz/fall-leisure-guide.pdf" target="_blank"> Fall Leisure Guide </a> <a class="btn btn-primary" style="font-family: 'Open Sans', Arial, sans-serif; font-weight: bold; font-size: 0.85rem; padding: 8px 14px; background-color: #00aeef; border-color: #00AEEF; color: #fff; margin: 0 10px 10px 0; display: inline-block;" href="https://www.fortsask.ca/media/h0fh5zve/fall-drop-in-schedules.pdf" target="_blank"> Fall Drop-in Schedule </a></p>
+</div>
+                        </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 d-flex align-items-stretch">
+            <div class="card mb-4 bg-light">
+                <div class="card-body">
+                        <h2 class="card-title">
+
+
+                            </h2><h2 style="padding:0 20px; font-family:'Open Sans', Arial, sans-serif; font-size:1.5rem; font-weight:400; margin:0 0 1rem 0;">
+    Account Information
+</h2>
+                        
+                        <hr>
+                    
+                        <div class="card-content">
+                            <div style="padding:0 20px; font-family:'Open Sans', Arial, sans-serif;">
+
+    <h3 style="font-family:'Open Sans', Arial, sans-serif; font-size:1.15rem; font-weight:700; margin-bottom:0.5rem;">
+        Please Note:
+    </h3>
+
+    <ul style="font-family:'Open Sans', Arial, sans-serif; font-size:0.9rem; line-height:1.6; margin-top:0; margin-bottom:1.25rem; padding-left:1.5rem;">
+        <li style="margin-bottom:0.75rem;">
+            When creating a <strong>NEW</strong> GoLeisure account for your family or group, add an account owner (parent or adult) first before adding other adults and children. This helps ensure proper invoicing.
+        </li>
+        <li>
+            When registering online, enter the postal code that matches the billing address of your payment card. This is required to complete your transaction.
+        </li>
+    </ul>
+
+    <p style="font-family:'Open Sans', Arial, sans-serif; font-size:0.9rem; line-height:1.6; margin-bottom:1rem;">
+        To make changes to your current account, please call or visit one of our facilities for assistance.
+    </p>
+
+    <p style="font-family:'Open Sans', Arial, sans-serif; font-size:0.9rem; line-height:1.8; margin-bottom:0;">
+        <strong>Dow Centennial Centre:</strong>
+        <a href="tel:7809926400" style="color:#00AEEF;">780-992-6400</a><br>
+
+        <strong>Harbour Pool:</strong>
+        <a href="tel:7809926162" style="color:#00AEEF;">780-992-6162</a><br>
+
+        <strong>City Hall:</strong>
+        <a href="tel:7809926280" style="color:#00AEEF;">780-992-6280</a>
+    </p>
+
+</div>
+                        </div>
+                </div>
+            </div>
+        </div>
+    <div class="w-100">
+    </div>
+        <div class="col-md-6 d-flex align-items-stretch">
+            <div class="card mb-4 bg-light">
+                <div class="card-body">
+                        <h2 class="card-title">
+                            
+                            
+                            </h2><h2 style="padding:0 20px; font-family:'Open Sans', Arial, sans-serif; font-size:1.5rem; font-weight:400; margin:0 0 1rem 0;">
+    Admissions and Memberships
+</h2>
+                        
+                        <hr>
+                    
+                        <div class="card-content">
+                            <div style="padding:0 20px; font-family:'Open Sans', Arial, sans-serif;">
+
+    <p style="font-family:'Open Sans', Arial, sans-serif; font-size:0.9rem; line-height:1.6; margin-bottom:1rem;">
+        The Dow Centennial Centre (DCC) and Harbour Pool offer membership and admission options for everyone! <br>
+
+<br>Whether you're visiting for the day or making recreation part of your regular routine, the Dow Centennial Centre (DCC) and Harbour Pool offer a variety of admission and membership options to fit your lifestyle. <br>
+    </p>
+
+    <p style="font-family:'Open Sans', Arial, sans-serif; font-size:0.9rem; line-height:1.6; margin-bottom:1.25rem;">
+        Choose from drop-in admissions, monthly or annual memberships, family passes, and discounted rates for youth, seniors, and students.
+    </p>
+
+    <p style="margin-bottom:0;">
+        <a class="btn btn-primary" href="https://www.fortsask.ca/recreation-parks/admissions-memberships/" target="_blank" style="font-family:'Open Sans', Arial, sans-serif; font-weight:700; font-size:0.85rem; padding:8px 14px; background-color:#00AEEF; border-color:#00AEEF; color:#fff;">
+            DCC and Harbour Pool Admission and Membership Rates
+        </a>
+    </p>
+
+</div>
+                        </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 d-flex align-items-stretch">
+            <div class="card mb-4 bg-info">
+                <div class="card-body">
+                        <h2 class="card-title">
+                            
+ <i class="fal fa-info-circle me-2"></i> 
+                            <div style="display:flex; align-items:center; padding:0 20px; margin-bottom:1rem;">
+    <h2 style="font-family:'Open Sans', Arial, sans-serif; font-size:1.5rem; font-weight:400; margin:0;">
+        Announcements
+    </h2>
+</div>
+                        </h2>
+                        <hr>
+                    
+                        <div class="card-content">
+                            <div style="padding:20px; background-color:#FFFFFF; color:#333333; font-family:'Open Sans', Arial, sans-serif;">
+
+    <p style="font-size:0.9rem; line-height:1.6; margin-bottom:1rem;">
+        New password requirements for the GoLeisure online registration system are in effect.
+    </p>
+
+    <p style="font-size:0.9rem; line-height:1.6; margin-bottom:1rem;">
+        Update your password by clicking <strong>Login</strong>, and selecting <strong>Forgot/Create Password</strong>.
+    </p>
+
+    <h3 style="font-size:1.15rem; font-weight:700; margin:0 0 0.5rem 0;">
+        Your new password must:
+    </h3>
+
+    <ul style="font-size:0.9rem; line-height:1.6; margin:0 0 1.5rem 1.5rem; padding:0;">
+        <li>Be at least 12 characters long</li>
+        <li>Include an uppercase letter (A-Z)</li>
+        <li>Include a lowercase letter (a-z)</li>
+        <li>Include a number (0-9)</li>
+        <li>Include a special character (such as @, #, $, %)</li>
+    </ul>
+
+    <p style="font-size:0.9rem; line-height:1.6; margin:0 0 2rem 0;">
+        Passwords that do not meet these requirements must be updated before you can successfully log in.
+    </p>
+
+   
+</div>
+                        </div>
+                </div>
+            </div>
+        </div>
+ 
+    
+<div class="w-100">
+</div>
+
+<!-- this template is passed a variety of models so we can only use the base one here -->
+<div class="col-lg-3 col-sm-6 d-flex align-items-stretch description-short">
+    <div class="card mb-4">
+            <a href="/CFS/public/category/browse/WAQUA" title="Aquatics">
+                <div class="card-img-wrapper" style="background: #fff url('/CFS/AquaticsPrograms.jpg') no-repeat center; background-size: cover;"></div>
+            </a>
+        <div class="card-body">
+            <a href="/CFS/public/category/browse/WAQUA" title="Aquatics"><h4 class="card-title">Aquatics</h4></a>
+                <hr>
+                <div class="card-content">Dive into fun and fitness with swimming lessons, water fitness, and aquatic recreation programs for all ages and skill levels.</div>
+        </div>
+            <div class="card-footer blank">
+                <a class="btn btn-sm btn-secondary float-end" href="/CFS/public/category/browse/WAQUA" title="Aquatics">More<i class="fal fa-chevron-right ms-2"></i></a>
+            </div>
+        
+
+    </div>
+</div>
+
+
+
+<!-- this template is passed a variety of models so we can only use the base one here -->
+<div class="col-lg-3 col-sm-6 d-flex align-items-stretch description-short">
+    <div class="card mb-4">
+            <a href="/CFS/public/category/browse/WRECFITWELL" title="Fitness and Wellness">
+                <div class="card-img-wrapper" style="background: #fff url('/CFS/FitnessandWellness.jpg') no-repeat center; background-size: cover;"></div>
+            </a>
+        <div class="card-body">
+            <a href="/CFS/public/category/browse/WRECFITWELL" title="Fitness and Wellness"><h4 class="card-title">Fitness and Wellness</h4></a>
+                <hr>
+                <div class="card-content">Stay active and balanced with fitness classes, wellness programs, and activities designed to support your physical and mental well-being.</div>
+        </div>
+            <div class="card-footer blank">
+                <a class="btn btn-sm btn-secondary float-end" href="/CFS/public/category/browse/WRECFITWELL" title="Fitness and Wellness">More<i class="fal fa-chevron-right ms-2"></i></a>
+            </div>
+        
+
+    </div>
+</div>
+
+
+
+<!-- this template is passed a variety of models so we can only use the base one here -->
+<div class="col-lg-3 col-sm-6 d-flex align-items-stretch description-short">
+    <div class="card mb-4">
+            <a href="/CFS/public/category/browse/Prechilprog" title="Preschool, Child and Youth ">
+                <div class="card-img-wrapper" style="background: #fff url('/CFS/PreschoolChildYouth.jpg') no-repeat center; background-size: cover;"></div>
+            </a>
+        <div class="card-body">
+            <a href="/CFS/public/category/browse/Prechilprog" title="Preschool, Child and Youth "><h4 class="card-title">Preschool, Child and Youth </h4></a>
+                <hr>
+                <div class="card-content">Support growth, learning, and creativity with programs designed for children and youth to build skills, confidence, and friendships in a fun, engaging environment.</div>
+        </div>
+            <div class="card-footer blank">
+                <a class="btn btn-sm btn-secondary float-end" href="/CFS/public/category/browse/Prechilprog" title="Preschool, Child and Youth ">More<i class="fal fa-chevron-right ms-2"></i></a>
+            </div>
+        
+
+    </div>
+</div>
+
+
+
+<!-- this template is passed a variety of models so we can only use the base one here -->
+<div class="col-lg-3 col-sm-6 d-flex align-items-stretch description-short">
+    <div class="card mb-4">
+            <a href="/CFS/public/category/browse/CS22" title="Summer Camps and No School Days">
+                <div class="card-img-wrapper" style="background: #fff url('/CFS/NoSchoolCamps.jpg') no-repeat center; background-size: cover;"></div>
+            </a>
+        <div class="card-body">
+            <a href="/CFS/public/category/browse/CS22" title="Summer Camps and No School Days"><h4 class="card-title">Summer Camps and No School Days</h4></a>
+                <hr>
+                <div class="card-content">Keep kids active and engaged with themed camps and fun day programs filled with games, activities, and new friendships during school breaks. </div>
+        </div>
+            <div class="card-footer blank">
+                <a class="btn btn-sm btn-secondary float-end" href="/CFS/public/category/browse/CS22" title="Summer Camps and No School Days">More<i class="fal fa-chevron-right ms-2"></i></a>
+            </div>
+        
+
+    </div>
+</div>
+
+
+
+<!-- this template is passed a variety of models so we can only use the base one here -->
+<div class="col-lg-3 col-sm-6 d-flex align-items-stretch description-short">
+    <div class="card mb-4">
+            <a href="/CFS/public/category/browse/WCUL" title="Arts and Culture">
+                <div class="card-img-wrapper" style="background: #fff url('/CFS/ArtsCulture.jpg') no-repeat center; background-size: cover;"></div>
+            </a>
+        <div class="card-body">
+            <a href="/CFS/public/category/browse/WCUL" title="Arts and Culture"><h4 class="card-title">Arts and Culture</h4></a>
+                <hr>
+                <div class="card-content">Discover hands-on arts like pottery and connect with history through cultural programs and events at the Fort Heritage Precinct.</div>
+        </div>
+            <div class="card-footer blank">
+                <a class="btn btn-sm btn-secondary float-end" href="/CFS/public/category/browse/WCUL" title="Arts and Culture">More<i class="fal fa-chevron-right ms-2"></i></a>
+            </div>
+        
+
+    </div>
+</div>
+
+
+
+<!-- this template is passed a variety of models so we can only use the base one here -->
+<div class="col-lg-3 col-sm-6 d-flex align-items-stretch description-short">
+    <div class="card mb-4">
+            <a href="/CFS/public/category/browse/WCOMMPRG" title="Community">
+                <div class="card-img-wrapper" style="background: #fff url('/CFS/Community.jpg') no-repeat center; background-size: cover;"></div>
+            </a>
+        <div class="card-body">
+            <a href="/CFS/public/category/browse/WCOMMPRG" title="Community"><h4 class="card-title">Community</h4></a>
+                <hr>
+                <div class="card-content">Learn something new and access helpful resources through workshops designed to support individuals and families at every stage of life. </div>
+        </div>
+            <div class="card-footer blank">
+                <a class="btn btn-sm btn-secondary float-end" href="/CFS/public/category/browse/WCOMMPRG" title="Community">More<i class="fal fa-chevron-right ms-2"></i></a>
+            </div>
+        
+
+    </div>
+</div>
+
+
+
+<!-- this template is passed a variety of models so we can only use the base one here -->
+<div class="col-lg-3 col-sm-6 d-flex align-items-stretch description-short">
+    <div class="card mb-4">
+            <a href="/CFS/public/category/browse/WEMERGMGMT" title="Emergency Management">
+                <div class="card-img-wrapper" style="background: #fff url('/CFS/EmergencyManagement(2).jpg') no-repeat center; background-size: cover;"></div>
+            </a>
+        <div class="card-body">
+            <a href="/CFS/public/category/browse/WEMERGMGMT" title="Emergency Management"><h4 class="card-title">Emergency Management</h4></a>
+                <hr>
+                <div class="card-content">Build preparedness through training like AHIMT courses, gaining insight into emergency response roles, responsibilities, and real-world incident management. </div>
+        </div>
+            <div class="card-footer blank">
+                <a class="btn btn-sm btn-secondary float-end" href="/CFS/public/category/browse/WEMERGMGMT" title="Emergency Management">More<i class="fal fa-chevron-right ms-2"></i></a>
+            </div>
+        
+
+    </div>
+</div>
+
+
+
+<!-- this template is passed a variety of models so we can only use the base one here -->
+<div class="col-lg-3 col-sm-6 d-flex align-items-stretch description-short">
+    <div class="card mb-4">
+            <a href="/CFS/public/category/browse/FACAVAIL" title="Facility Availability">
+                <div class="card-img-wrapper" style="background: #fff url('/CFS/Facility%20Availability.jpg') no-repeat center; background-size: cover;"></div>
+            </a>
+        <div class="card-body">
+            <a href="/CFS/public/category/browse/FACAVAIL" title="Facility Availability"><h4 class="card-title">Facility Availability</h4></a>
+                <hr>
+                <div class="card-content">Need a unique option for a family BBQ or birthday party? Check availability for some popular locations here, then request your spot by emailing Bookings@fortsask.ca </div>
+        </div>
+            <div class="card-footer blank">
+                <a class="btn btn-sm btn-secondary float-end" href="/CFS/public/category/browse/FACAVAIL" title="Facility Availability">More<i class="fal fa-chevron-right ms-2"></i></a>
+            </div>
+        
+
+    </div>
+</div>
+
+
+
+<!-- this template is passed a variety of models so we can only use the base one here -->
+<div class="col-lg-3 col-sm-6 d-flex align-items-stretch description-short">
+    <div class="card mb-4">
+        <div class="card-body">
+            <a href="/CFS/public/category/browse/SEARCHALL" title="Search"><h4 class="card-title">Search</h4></a>
+        </div>
+        
+
+    </div>
+</div>
+
+
+
+ 
+    </div>
+</div>
+
+
+
+<footer class="mt-auto" id="Footer">
+    <div class="footer-top bg1 f1">
+        <div class="footer-container container container-mobile">
+            <div class="footer">
+                <div class="subfooter">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="text-center">
+                                <ul class="list-inline social">
+                                                                                                                                                                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom bg2 f2">
+        <div class="footer-container container container-mobile">
+            <div class="footer">
+                <div class="subfooter">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="text-center">
+                                <ul class="list-inline">
+                                                                                                                <li class="list-inline-item contact"><a href="#!" class="f2" data-bs-toggle="modal" data-bs-target="#ContactModal" title="View Contact Us">Contact Us</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <p class="text-center">
+                                Copyright 2018 © intelligenz solutions™
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Terms Modal -->
+<div class="modal fade" id="TermsModal" tabindex="-1" aria-labelledby="TermsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="TermsModalLabel">Terms</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Privacy Modal -->
+<div class="modal fade" id="PrivacyModal" tabindex="-1" aria-labelledby="PrivacyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="PrivacyModalLabel">Privacy</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Modal -->
+<div class="modal fade" id="ContactModal" tabindex="-1" aria-labelledby="ContactModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ContactModalLabel">Contact Us</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                    <h5><i class="fal fa-envelope me-4"></i>Email Us</h5>
+                    <p class="mb-4">recinfo@fortsask.ca</p>
+                
+                    <h5><i class="fal fa-phone me-4"></i>Call Us</h5>
+                    <p class="mb-4">Dow Centennial Centre (780)-992-6400
+Harbour Pool (780)-992-6162</p>
+                            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+                <script></script>
+                <script type="text/javascript" src="/themes/Content/bootstrap/js/bootstrap.bundle.min.js"></script>
+                <script type="text/javascript" src="/themes/Content/css/SiteScripts.js"></script>
+            </div>
+        </div>
+    
+
+</body></html>
