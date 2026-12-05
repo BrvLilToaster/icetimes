@@ -1,5 +1,5 @@
 # Reads public booking lists three times a day: ice (Surrey, Canlan and more, tools/collect.py), gym & court drop-ins for the sports finder
-# (Vancouver, Delta: tools/collect_gym.py) and the Edmonton-area schedules (tools/collect_edmonton.py).
+# (Vancouver, Delta, Port Moody: tools/collect_gym.py) and the Edmonton-area schedules (tools/collect_edmonton.py).
 # It updates the sessions on icetimes.ca.
 # Read-only: it never signs in, books or adds to a cart. See tools/collect.py.
 name: Collect live ice times
@@ -44,7 +44,7 @@ jobs:
         run: |
           pip install -q pdfplumber==0.11.4
           python3 tools/collect_edmonton.py
-      - name: Read gym & court drop-ins for the sports finder (Vancouver, Delta)
+      - name: Read gym & court drop-ins for the sports finder (Vancouver, Delta, Port Moody)
         continue-on-error: true
         env:
           COLLECT_DEBUG: ${{ inputs.dry_run && 'debug' || '' }}

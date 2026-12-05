@@ -5,7 +5,7 @@ Read-only: it only loads public pages. It never signs in, registers, adds to a c
 Sources (today + the next 13 days):
   Vancouver  - Park Board drop-in calendars (ActiveNet). The calendar page itself loads its events as JSON;
                we ask for the same JSON from inside that page, one request per sport calendar, all centres at once.
-  Delta      - Sports Drop-In list (PerfectMind), the normal public list with "Load More".
+  Delta, Port Moody - drop-in sports lists (PerfectMind), the normal public lists with "Load More".
 
 Each source that loads correctly "covers" its city's gym & court sports for the dates it read; the sports page
 then shows those real dated sessions (so one-off changes, cancellations and holiday hours show) instead of the
@@ -165,18 +165,25 @@ def van_rows(res, first, last):
     return rows
 
 
-# ---------------------------------------------------------------- Delta (PerfectMind "Sports Drop-In" list)
-DELTA_URL = ("https://cityofdelta.perfectmind.com/24140/Clients/BookMe4BookingPages/Classes?"
-             "calendarId=f9e93cc9-c2d9-4889-a755-d8a70d2faa42&widgetId=0da93182-93fb-4314-87bd-a8ba4ee9a4c9&embed=False")
-DELTA_VENUES = [("North Delta Recreation Centre", "North Delta Recreation Centre"), ("Sungod", "Sungod Recreation Centre"),
+# ---------------------------------------------------------------- PerfectMind drop-in sports lists (Delta, Port Moody)
+PM = "https://{host}/{path}/BookMe4BookingPages/Classes?calendarId={cal}&widgetId={wid}&embed=False"
+PM_GYM = [
+    {"city": "Delta", "dump": "delta_gym.txt",
+     "url": PM.format(host="cityofdelta.perfectmind.com", path="24140/Clients", cal="f9e93cc9-c2d9-4889-a755-d8a70d2faa42", wid="0da93182-93fb-4314-87bd-a8ba4ee9a4c9"),
+     "venues": [("North Delta Recreation Centre", "North Delta Recreation Centre"), ("Sungod", "Sungod Recreation Centre"),
                 ("South Delta Recreation Centre", "South Delta Recreation Centre"), ("Ladner Community Centre", "Ladner Community Centre"),
-                ("Ladner Leisure Centre", "Ladner Leisure Centre")]
+                ("Ladner Leisure Centre", "Ladner Leisure Centre")]},
+    {"city": "Port Moody", "dump": "portmoody_gym.txt",      # "Drop-in Adult and Senior Sports"
+     "url": PM.format(host="cityofportmoody.perfectmind.com", path="Contacts", cal="f0d6be4f-5434-4db5-961a-7f864c4b3265", wid="15f6af07-39c5-473e-b053-96653f77a406"),
+     "venues": [("Port Moody Recreation Complex", "Port Moody Recreation Complex")]},
+]
+DELTA_URL = PM_GYM[0]["url"]
 DATE_LINE = re.compile(r"^(?:Events for )?\w{3}, (\w+) (\d+)\w*, (\d{4})$")
 TIME_LINE = re.compile(r"^(\d{1,2}:\d{2} [ap]m) - (\d{1,2}:\d{2} [ap]m)$", re.I)
 
 
-def fetch_delta(page, last):
-    page.goto(DELTA_URL, wait_until="domcontentloaded", timeout=60000)
+def fetch_pm(page, src, last):
+    page.goto(src["url"], wait_until="domcontentloaded", timeout=60000)
     page.wait_for_selector("text=/\\d{2}:\\d{2} [ap]m - /", timeout=60000)
     count = lambda: page.locator("text=/\\d{2}:\\d{2} [ap]m - /").count()
 
@@ -205,11 +212,15 @@ def fetch_delta(page, last):
             break
     txt = page.locator("body").inner_text()
     if DEBUG:
-        (DEBUG / "delta_gym.txt").write_text(txt)
+        (DEBUG / src["dump"]).write_text(txt)
     return txt, exhausted
 
 
 def delta_rows(txt, first, last, exhausted=False):
+    return pm_rows(txt, PM_GYM[0], first, last, exhausted)
+
+
+def pm_rows(txt, src, first, last, exhausted=False):
     lines = [l.strip() for l in txt.splitlines() if l.strip()]
     rows, cur, seen_last = [], None, None
     for i, l in enumerate(lines):
@@ -220,9 +231,14 @@ def delta_rows(txt, first, last, exhausted=False):
         m = TIME_LINE.match(l)
         if not (m and cur) or not first <= cur <= last or i == 0 or i + 1 >= len(lines):
             continue
-        raw = lines[i - 1]
+        j = i - 1
+        while j > 0 and (re.match(r"^#\d+$", lines[j]) or lines[j].lower() in ("register", "waitlist", "full", "more info")):
+            j -= 1
+        raw = lines[j]
+        cancelled = bool(re.match(r"^cancell?ed\s*[-:]\s*", raw, re.I))
+        raw = re.sub(r"^cancell?ed\s*[-:]\s*", "", raw, flags=re.I)
         loc = lines[i + 1]
-        venue = next((v for p, v in DELTA_VENUES if loc.lower().startswith(p.lower())), None)
+        venue = next((v for p, v in src["venues"] if loc.lower().startswith(p.lower())), None)
         sport = sport_of(raw)
         if not venue or not sport or not is_dropin(raw, venue):
             if DEBUG:
@@ -230,12 +246,12 @@ def delta_rows(txt, first, last, exhausted=False):
             continue
         name = re.sub(r"\s+\d{1,2}(:\d{2})?\s*[ap]m\s+(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$", "", raw, flags=re.I).strip()
         status = " ".join(lines[i + 2:i + 5])
-        room = loc.split(" - ", 1)[1].strip() if " - " in loc else ""
+        room = loc.rsplit(" - ", 1)[1].strip() if " - " in loc else ""
         rows.append({"date": cur.isoformat(), "start": mins_12(m.group(1)), "end": mins_12(m.group(2)), "sport": sport,
-                     "session": name, "venue": venue, "city": "Delta", "room": room, "link": DELTA_URL,
-                     "full": bool(re.search(r"\bfull\b|waitlist", status, re.I))})
+                     "session": name, "venue": venue, "city": src["city"], "room": room, "link": src["url"],
+                     "full": bool(re.search(r"\bfull\b|waitlist", status, re.I)), "cancelled": cancelled})
     if not seen_last:
-        raise RuntimeError("no dates found on the Delta list")
+        raise RuntimeError(f"no dates found on the {src['city']} list")
     upto = last if (exhausted or seen_last > last) else seen_last - dt.timedelta(days=1)
     return rows, upto
 
@@ -264,10 +280,16 @@ def venue_info(data):
 
 def to_compact(rows, data):
     by_venue, by_city, ages = venue_info(data)
-    out = []
+    S, out = data["s"], []
+    # The weekly rows' own names for the same slot (e.g. "Drop-in Pickleball (int/adv)"), where the list's title is the same game.
+    ours = {(r[0], r[1], S[r[5]], SPK[r[3]]): S[r[4]] for r in data["r"] if SPK[r[3]] not in ICE}
     for r in sorted(rows, key=lambda r: (r["date"], r["start"], r["venue"], r["session"])):
         base = by_venue.get(r["venue"]) or {**by_city.get(r["city"], {}), "address": ""}
-        notes = "Full when last checked" if r.get("full") else ""
+        d = dt.date.fromisoformat(r["date"])
+        own = ours.get(((d.weekday() + 1) % 7, r["start"], r["venue"], r["sport"]))
+        if own and own.lower().startswith(re.sub(r"\s*\(.*$", "", r["session"]).lower()[:8]):
+            r = {**r, "session": own}
+        notes = f"Cancelled {d.strftime('%b')} {d.day}" if r.get("cancelled") else "Full when last checked" if r.get("full") else ""
         out.append([r["date"], r["start"], r["end"], SPK.index(r["sport"]), r["session"], r["venue"], r["city"], r["room"],
                     base.get("cost", ""), base.get("booking", ""), notes, base.get("address", ""),
                     ages.get((r["venue"], r["session"]), ""), 0, r.get("link", "")])
@@ -319,8 +341,9 @@ def main():
         fetchers = []
         if (d / "van_gym.json").exists():
             fetchers.append(("Vancouver", lambda f, l: (van_rows(json.loads((d / "van_gym.json").read_text()), f, l), l)))
-        if (d / "delta_gym.txt").exists():
-            fetchers.append(("Delta", lambda f, l: delta_rows((d / "delta_gym.txt").read_text(), f, l)))
+        for src in PM_GYM:
+            if (d / src["dump"]).exists():
+                fetchers.append((src["city"], lambda f, l, src=src: pm_rows((d / src["dump"]).read_text(), src, f, l)))
         rows, cover, failed = collect(today, fetchers)
         print(json.dumps(cover), f"{len(rows)} rows (dry run, nothing written)")
         return
@@ -332,10 +355,12 @@ def main():
         def van(f, l):
             return van_rows(fetch_vancouver(page), f, l), l
 
-        def delta(f, l):
-            txt, exhausted = fetch_delta(page, l)
-            return delta_rows(txt, f, l, exhausted)
-        rows, cover, failed = collect(today, [("Vancouver", van), ("Delta", delta)])
+        def pm(src):
+            def go(f, l):
+                txt, exhausted = fetch_pm(page, src, l)
+                return pm_rows(txt, src, f, l, exhausted)
+            return src["city"], go
+        rows, cover, failed = collect(today, [("Vancouver", van)] + [pm(src) for src in PM_GYM])
         b.close()
     if DEBUG:
         for r in sorted(rows, key=lambda r: (r["city"], r["date"], r["start"])):
