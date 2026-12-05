@@ -876,7 +876,10 @@ const BOOK_LINKS = {
   "Delta": "https://cityofdelta.perfectmind.com/24140/Clients/BookMe4BookingPages/Classes?calendarId=c9b7ca71-56dc-43e3-aec7-d976239a5660&widgetId=0da93182-93fb-4314-87bd-a8ba4ee9a4c9&embed=False",
   // Abbotsford: one drop-in list per rec centre; Mission: one ice list for both sheets.
   "Abbotsford": r => `https://abbotsford.perfectmind.com/23852/Clients/BookMe4BookingPages/Classes?calendarId=${r.rink === "Matsqui Recreation Centre" ? "994b53c6-3d75-4da9-a077-43f76a42e2a1" : "87abcb53-e439-4d2a-9082-f2b11d4ac7c4"}&widgetId=08e5b393-d274-4eb3-833b-b82514e6fa95&embed=False`,
-  "Mission": "https://cityofmission.perfectmind.com/23706/Clients/BookMe4BookingPages/Classes?calendarId=e60f49ff-02da-4eb1-8551-55b956cc8ed4&widgetId=e9bc752b-b25b-4016-9870-82f8248bce3a&embed=False"
+  "Mission": "https://cityofmission.perfectmind.com/23706/Clients/BookMe4BookingPages/Classes?calendarId=e60f49ff-02da-4eb1-8551-55b956cc8ed4&widgetId=e9bc752b-b25b-4016-9870-82f8248bce3a&embed=False",
+  // West Vancouver: each drop-in is its own dated activity in activewestvanrec's search.
+  "West Vancouver": r => `https://anc.ca.apm.activecommunities.com/westvanrec/activity/search?onlineSiteId=0&viewMode=list&activity_keyword=${encodeURIComponent(r.type === "Stick & Puck" ? "stick and puck" : r.type === "Drop-in Hockey" ? "hockey" : r.type === "Figure Skating" ? "figure skating" : "public skate")}`,
+  "White Rock": "https://cityofwhiterock.perfectmind.com/23697/Clients/BookMe4BookingPages/Classes?calendarId=7675472b-98d5-4a9e-ab16-3e271e85ecae&widgetId=15f6af07-39c5-473e-b053-96653f77a406&embed=False"
 };
 /* Vancouver: arena stick & puck, hockey and figure sessions are booked online (up to 3 days ahead).
    The Book link searches that rink for the session's name + weekday, which lists just that weekly session's dates. */
@@ -919,7 +922,7 @@ const canlanUrl = r => { const f = (r.link || "").match(/facility=(\d+)/); if (!
 const NO_BOOK = ["bkDrop", "bkDoor", "bkWalk", null];
 const bookLink = r => NO_BOOK.includes(bookRule(r)[0]) ? "" : r.priv ? canlanUrl(r) : vanBookable(r) ? vanUrl(r) : r.city === "Vancouver" ? vanCal(r) : (u => typeof u === "function" ? u(r) : u || "")(BOOK_LINKS[r.city]);
 const regionHelp = r => r.city !== "Calgary" && CITY_LINKS[r.city] ? CITY_LINKS[r.city] : r.type === "Drop-in Hockey" ? "https://www.calgary.ca/parks-rec-programs/drop-in-schedules/hockey-and-sledge-shinny.html" : "https://www.calgary.ca/parks-rec-programs/drop-in-schedules/skating.html";
-const HTB_IDS = ["surrey", "richmond", "burnaby", "port-coquitlam", "coquitlam", "port-moody", "delta", "new-westminster", "north-vancouver", "vancouver", "maple-ridge", "pitt-meadows", "abbotsford", "mission", "chilliwack"];
+const HTB_IDS = ["surrey", "richmond", "burnaby", "port-coquitlam", "coquitlam", "port-moody", "delta", "new-westminster", "north-vancouver", "vancouver", "maple-ridge", "pitt-meadows", "abbotsford", "mission", "chilliwack", "white-rock", "west-vancouver"];
 const htbId = r => { const s = r.city.toLowerCase().replace(/[^a-z0-9]+/g, "-"); return r.priv || !HTB_IDS.includes(s) ? "canlan" : s; };
 const cardNote = r => (r.notes || "").replace(/^(reserve|pre-register)\s*;?\s*/i, "").replace(/^cancelled .*/i, "");
 
