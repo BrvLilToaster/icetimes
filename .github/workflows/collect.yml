@@ -1,6 +1,6 @@
 # Reads public booking lists three times a day: ice (Surrey, Canlan and more, tools/collect.py), gym & court drop-ins for the sports finder
 # (Vancouver, Delta: tools/collect_gym.py) and the Edmonton-area schedules (tools/collect_edmonton.py).
-# and updates the sessions on icetimes.ca.
+# It updates the sessions on icetimes.ca.
 # Read-only: it never signs in, books or adds to a cart. See tools/collect.py.
 name: Collect live ice times
 on:
