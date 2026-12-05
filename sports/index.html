@@ -403,6 +403,16 @@ const ROWS = DATA.r.map((a, i) => ({ id: i, day: DAYS[a[0]], start: a[1], end: a
   room: S[a[7]], cost: S[a[8]], booking: S[a[9]], notes: S[a[10]], address: S[a[11]], ages: S[a[12]], priv: !!a[13], link: S[a[14]] }));
 const COORDS = DATA.c;
 const ICE = new Set(["skate", "sp", "hockey"]);
+/* Gym & court sessions read live from the cities' booking calendars (tools/collect_gym.py, three times a day).
+   cover = the city and dates each source read; there, these dated rows replace the weekly pattern. */
+/*LIVE_GYM*/const LIVE_GYM = {"checked":"","cover":{},"s":[],"r":[]};/*/LIVE_GYM*/
+const LIVE_COVER = LIVE_GYM.cover || {};
+const liveCovers = (r, iso) => !r.date && !ICE.has(r.sport) && !!LIVE_COVER[r.city] && iso >= LIVE_COVER[r.city][0] && iso <= LIVE_COVER[r.city][1];
+for (const a of LIVE_GYM.r) { const d = new Date(+a[0].slice(0, 4), +a[0].slice(5, 7) - 1, +a[0].slice(8, 10)), L = i => LIVE_GYM.s[a[i]];
+  ROWS.push({ id: ROWS.length, date: a[0], day: DAYS[d.getDay()], start: a[1], end: a[2], sport: SPK[a[3]], session: L(4), venue: L(5), city: L(6),
+    room: L(7), cost: L(8), booking: L(9), notes: L(10), address: L(11), ages: L(12), priv: !!a[13], link: L(14) }); }
+/* Is this row on at this date? Live rows on their own date; weekly rows on their weekday, unless a live source covers it. */
+const onDate = (r, iso, dow) => r.date ? r.date === iso : r.day === dow && !liveCovers(r, iso);
 /* Who a session is for, read from its name and ages. */
 function audOf(r) {
   const t = (r.session + " " + r.ages).toLowerCase();
@@ -660,7 +670,7 @@ const favKey = r => `${r.day}|${r.start}|${r.venue}|${r.session}`;
 const FAV = (() => { try { const f = JSON.parse(localStorage.getItem("dropFavs") || "null") || {}; return { s: new Set(f.s || []), v: new Set(f.v || []) }; } catch { return { s: new Set(), v: new Set() }; } })();
 const saveFav = () => { try { localStorage.setItem("dropFavs", JSON.stringify({ s: [...FAV.s], v: [...FAV.v] })); } catch {} };
 const isFav = r => FAV.s.has(favKey(r)) || FAV.v.has(r.venue);
-const favCount = () => ROWS.filter(r => FAV.s.has(favKey(r))).length + [...FAV.v].filter(k => ROWS.some(r => r.venue === k)).length;
+const favCount = () => new Set(ROWS.filter(r => FAV.s.has(favKey(r))).map(favKey)).size + [...FAV.v].filter(k => ROWS.some(r => r.venue === k)).length;
 function save() { try { localStorage.setItem("dropFinder", JSON.stringify({ v: 2, mode: state.mode, city: state.city, origin: state.originPicked ? state.origin : "", op: !!state.originPicked, radius: state.radius, who: state.who })); localStorage.setItem("dropRecent", JSON.stringify(recent)); } catch {} }
 function restore() { try { const s = JSON.parse(localStorage.getItem("dropFinder") || "null");
   if (s) { if (s.v === 2 && (s.mode === "near" || s.mode === "city")) state.mode = s.mode; if (s.city) state.city = s.city; if (s.op && matchPlace(s.origin)) { state.origin = s.origin; state.originPicked = true; } if (s.radius >= 2 && s.radius <= 60) state.radius = s.radius; if (t("who")[s.who]) state.who = s.who; }
@@ -696,7 +706,7 @@ function matchesBase(r, { sport = sportsFor(), ignoreWhere = false } = {}) {
 }
 function rowsOn(iso, opts = {}) {
   const date = parseISO(iso), dow = DAYS[date.getDay()], [, a, b] = PERIODS[opts.period ?? state.period], today = iso === isoToday(), nm = nowMin(), o = originPt();
-  return ROWS.filter(r => r.day === dow && (state.favOnly ? isFav(r) : matchesBase(r, opts)) && r.end > a && r.start < b && (!today || r.end > nm))
+  return ROWS.filter(r => onDate(r, iso, dow) && (state.favOnly ? isFav(r) : matchesBase(r, opts)) && r.end > a && r.start < b && (!today || r.end > nm))
     .map(r => ({ ...r, iso, dateObj: date, dist: o && COORDS[r.venue] ? km(o, COORDS[r.venue]) : null, cancelled: cancelledOn(r.notes, date) }))
     .sort((x, y) => x.start - y.start || (x.dist ?? 0) - (y.dist ?? 0) || x.venue.localeCompare(y.venue));
 }
@@ -705,12 +715,13 @@ function datesFor() { if (state.when === "week") return Array.from({ length: 7 }
 /* ---------- home ---------- */
 function buildHome() {
   const today = isoToday(), nm = nowMin();
-  const venues = new Set(ROWS.map(r => r.venue)).size;
-  $("homeSub").textContent = t("homeSub", ROWS.length, venues);
+  const week = Array.from({ length: 7 }, (_, i) => isoPlus(i)), wdow = week.map(d => DAYS[parseISO(d).getDay()]);
+  const inWeek = ROWS.filter(r => week.some((d, i) => onDate(r, d, wdow[i])));
+  $("homeSub").textContent = t("homeSub", inWeek.reduce((n, r) => n + (r.date ? 1 : week.filter((d, i) => onDate(r, d, wdow[i])).length), 0), new Set(inWeek.map(r => r.venue)).size);
   const byS = {}; for (const k of SPK) byS[k] = { today: 0, next: null, week: 0 };
   const dow = DAYS[new Date().getDay()];
-  for (const r of ROWS) { const s = byS[r.sport]; s.week++;
-    if (r.day === dow && r.end > nm && matchesBase(r, { sport: r.sport })) { s.today++; if (r.start >= nm && (s.next == null || r.start < s.next)) s.next = r.start; } }
+  for (const r of inWeek) { const s = byS[r.sport]; s.week += r.date ? 1 : week.filter((d, i) => onDate(r, d, wdow[i])).length;
+    if (onDate(r, today, dow) && r.end > nm && matchesBase(r, { sport: r.sport })) { s.today++; if (r.start >= nm && (s.next == null || r.start < s.next)) s.next = r.start; } }
   const tile = k => { const s = byS[k]; return `<button type="button" class="tile" style="--c:${SCOL[k]}" data-sport="${k}"><span class="ic">${icon(k)}</span><span class="tn">${esc(spLbl(k))}</span><span class="tc">${t("tileToday", s.today, s.next != null ? fmt(s.next) : "", s.week)}</span></button>`; };
   $("groups").innerHTML = GROUPS.map(g => `<section class="grp"><h3>${esc(t("grp")[g])}</h3><div class="tiles">${SPORTS.filter(s => s[1] === g).map(s => tile(s[0])).join("")}</div></section>`).join("");
   const fc = favCount();
@@ -779,7 +790,7 @@ function card(r) {
 }
 function details(r) {
   const fact = (k, v) => v ? `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>` : "";
-  const same = ROWS.filter(x => x.venue === r.venue && x.day === r.day).sort((a, b) => a.start - b.start);
+  const same = ROWS.filter(x => x.venue === r.venue && onDate(x, r.iso, r.day)).sort((a, b) => a.start - b.start);
   const link = r.priv && r.link ? r.link : linkFor(r);
   const dTxt = dateFmt(r.dateObj, { weekday: "long", month: "long", day: "numeric" });
   return `<div class="details" data-stop>
@@ -818,10 +829,10 @@ function render() {
   $("fdone").textContent = t("show", t("sess", open.length));
   // notices
   const notes = [], first = dates[0], last = dates[dates.length - 1];
-  const stale = [...new Set(rows.filter(r => VALID_TO[r.city + "|" + kindOf(r)] && r.iso > VALID_TO[r.city + "|" + kindOf(r)]).map(r => r.city))];
+  const stale = [...new Set(rows.filter(r => !r.date && VALID_TO[r.city + "|" + kindOf(r)] && r.iso > VALID_TO[r.city + "|" + kindOf(r)]).map(r => r.city))];
   if (stale.length) notes.push(t("staleN", stale.join(", ")));
   if (last >= "2026-12-19" && first <= "2027-01-04") notes.push(t("holidayN"));
-  const wk = [...new Set(rows.filter(r => WEEKLY[r.city + "|" + kindOf(r)]).map(r => r.city + "|" + kindOf(r)))];
+  const wk = [...new Set(rows.filter(r => !r.date && WEEKLY[r.city + "|" + kindOf(r)]).map(r => r.city + "|" + kindOf(r)))];
   if (wk.length && dates.some(d => d > "2026-12-06" || d < "2026-11-29")) notes.push(t("weeklyN", wk.map(k => { const [c, kk] = k.split("|"); return t("weeklyItem", c, kk, WEEKLY[k]); }).join("; ")));
   if (sharedGone) { notes.unshift(t("shGone")); sharedGone = false; }
   $("notices").innerHTML = notes.map(x => `<div class="notice">${esc(x)}</div>`).join("");
@@ -1003,7 +1014,7 @@ $("list").addEventListener("click", e => {
 let sharedGone = false;
 function openShared(h) {
   const m = /^s\/(\d{4}-\d{2}-\d{2})\/(.+)$/.exec(h); if (!m) return false;
-  const [, iso, key] = m, r = ROWS.find(x => skey(x) === key); if (!r) return false;
+  const [, iso, key] = m, r = ROWS.find(x => skey(x) === key && onDate(x, iso, DAYS[parseISO(iso).getDay()])) || ROWS.find(x => skey(x) === key); if (!r) return false;
   Object.assign(state, { mode: "city", city: "All", who: "any", women: false, period: 0 });
   const live = iso >= isoToday() && rowsOn(iso).some(x => x.id === r.id);
   if (live) { state.when = iso === isoToday() ? "today" : "date"; state.date = iso; }
@@ -1033,7 +1044,8 @@ function applyLang() {
   document.documentElement.lang = LANG === "fr" ? "fr-CA" : "en-CA"; document.title = t("title");
   document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
   document.querySelectorAll("[data-i18n-html]").forEach(el => el.innerHTML = t(el.dataset.i18nHtml));
-  $("srctext").innerHTML = t("updated", LANG === "fr" ? "29 novembre 2026" : UPDATED);
+  const ud = LIVE_GYM.checked && LIVE_GYM.checked.slice(0, 10) > "2026-11-29" ? parseISO(LIVE_GYM.checked.slice(0, 10)) : new Date(2026, 10, 29);
+  $("srctext").innerHTML = t("updated", dateFmt(ud, LANG === "fr" ? { day: "numeric", month: "long", year: "numeric" } : { month: "short", day: "numeric", year: "numeric" }));
   const o = LANG === "fr" ? ["en", "English", "EN"] : ["fr", "Français", "FR"];
   $("langBtn").lang = o[0]; $("langBtn").innerHTML = `<span class="full">${o[1]}</span><span class="abbr" aria-hidden="true">${o[2]}</span>`; $("langBtn").setAttribute("aria-label", o[1]);
   buildFooter();

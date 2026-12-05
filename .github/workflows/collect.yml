@@ -1,5 +1,6 @@
-# Reads Surrey's and Canlan's public booking lists (and the Edmonton-area schedules, tools/collect_edmonton.py)
-# three times a day and updates the sessions on icetimes.ca.
+# Reads public booking lists three times a day: ice (Surrey, Canlan and more, tools/collect.py), gym & court drop-ins for the sports finder
+# (Vancouver, Delta: tools/collect_gym.py) and the Edmonton-area schedules (tools/collect_edmonton.py).
+# and updates the sessions on icetimes.ca.
 # Read-only: it never signs in, books or adds to a cart. See tools/collect.py.
 name: Collect live ice times
 on:
@@ -43,6 +44,11 @@ jobs:
         run: |
           pip install -q pdfplumber==0.11.4
           python3 tools/collect_edmonton.py
+      - name: Read gym & court drop-ins for the sports finder (Vancouver, Delta)
+        continue-on-error: true
+        env:
+          COLLECT_DEBUG: ${{ inputs.dry_run && 'debug' || '' }}
+        run: python3 tools/collect_gym.py
       - name: Copy the ice schedule into the drop-in sports finder
         run: python3 tools/sync_sports_ice.py
       - name: Rebuild the city, type and rink pages with the new times

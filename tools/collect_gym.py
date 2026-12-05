@@ -1,0 +1,350 @@
+"""Collector for the /sports/ finder's gym & court drop-ins (runs with collect.py, three times a day).
+
+Read-only: it only loads public pages. It never signs in, registers, adds to a cart or joins a waitlist.
+
+Sources (today + the next 13 days):
+  Vancouver  - Park Board drop-in calendars (ActiveNet). The calendar page itself loads its events as JSON;
+               we ask for the same JSON from inside that page, one request per sport calendar, all centres at once.
+  Delta      - Sports Drop-In list (PerfectMind), the normal public list with "Load More".
+
+Each source that loads correctly "covers" its city's gym & court sports for the dates it read; the sports page
+then shows those real dated sessions (so one-off changes, cancellations and holiday hours show) instead of the
+weekly pattern. A source that fails covers nothing, so the page falls back to the weekly pattern for that city.
+
+Writes the /*LIVE_GYM*/ ... /*/LIVE_GYM*/ block in sports/index.html.
+
+Run:  python3 tools/collect_gym.py      (needs: pip install playwright; playwright install chromium)
+Test the parsers offline:  python3 tools/collect_gym.py --from-dumps DIR   (DIR holds van_gym.json and/or delta_gym.txt)
+"""
+import datetime as dt
+import json
+import os
+import re
+import sys
+import zoneinfo
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SPORTS = ROOT / "sports" / "index.html"
+TZ = zoneinfo.ZoneInfo("America/Vancouver")
+DAYS_AHEAD = 14
+DEBUG = Path(os.environ["COLLECT_DEBUG"]) if os.environ.get("COLLECT_DEBUG") else None
+if DEBUG:
+    DEBUG.mkdir(exist_ok=True)
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 icetimes.ca-collector (+https://icetimes.ca)"
+SPK = ["skate", "sp", "hockey", "basketball", "volleyball", "soccer", "floorhockey", "netball",
+       "badminton", "pickleball", "tabletennis", "tennis", "opengym"]
+ICE = {"skate", "sp", "hockey"}
+
+
+# ---------------------------------------------------------------- shared
+def sport_of(name):
+    """Which tile a session belongs on. None = not a drop-in sport we list."""
+    s = name.lower()
+    if "table tennis" in s or "ping pong" in s: return "tabletennis"
+    if "pickleball" in s: return "pickleball"
+    if "badminton" in s: return "badminton"
+    if "tennis" in s: return "tennis"
+    if "volleyball" in s: return "volleyball"
+    if "basketball" in s or "hoops" in s: return "basketball"
+    if "soccer" in s or "futsal" in s: return "soccer"
+    if re.search(r"ball hockey|floor hockey|gym hockey|floorball", s): return "floorhockey"
+    if "netball" in s: return "netball"
+    if "racquet sport" in s: return "badminton"
+    if re.search(r"boccia|dodgeball|wheelchair sports|adapted|youth gym", s): return "opengym"
+    if "open gym" in s: return "opengym"
+    return None
+
+
+# Registered programs, lessons and rentals that share the drop-in calendars. Not drop-ins: never listed.
+NOT_DROPIN = re.compile(r"camp|clinic|lesson|class\b|course|program|development|academy|sportball|boxing|private|rental|"
+                        r"league|tournament|tryout|team practice|skills|fundamentals|intro to|learn to|instruction|training|"
+                        r"series|coached|ntrp|journey|ballers|future bounce|foamball|mini tennis|junior tennis|smash|"
+                        r"court reservation|goalie|indoor tennis|micro|\btots?\b|preschool|parent\s*/\s*child|"
+                        r"\bgr\.\s*\d", re.I)
+KIDS_AGES = re.compile(r"\b\d{1,2}\s*-\s*(\d{1,2})\s*yrs?\b", re.I)     # "(5-8yrs)", "Tennis 7-10 yrs": children's programs
+
+
+# Programs whose calendar titles look like drop-ins (age-group soccer slots, coached sessions). Venue prefix, title.
+PROGRAMS = [("Renfrew", re.compile(r"^indoor soccer$", re.I)), ("Killarney", re.compile(r"^soccer$", re.I)),
+            ("", re.compile(r"unglamorous reps", re.I))]
+
+
+def is_dropin(name, venue=""):
+    if NOT_DROPIN.search(name):
+        return False
+    m = KIDS_AGES.search(name)
+    if m and int(m.group(1)) <= 12:
+        return False
+    return not any(venue.startswith(v) and rx.search(name.strip()) for v, rx in PROGRAMS)
+
+
+def tidy(name):
+    n = re.sub(r"\s+", " ", name).strip(" -|")
+    n = re.sub(r"\s*-?\s*\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s+\d{1,2}(:\d{2})?\s*[ap]m$", "", n, flags=re.I)  # "Basketball - Sun 2pm"
+    n = re.sub(r"\s+\b(MON|TUE|WED|THU|FRI|SAT|SUN)$", "", n)                                                       # "... (40yrs+) SUN"
+    n = re.sub(r"\s+-\s+(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*$", "", n)                                               # "Badminton - Sun"
+    n = re.sub(r"(\w)- (\w)", r"\1 - \2", n)                                                                         # "Basketball- Beginner"
+    return n.strip(" -")
+
+
+def mins_24(hhmm):
+    h, m = hhmm.split(":")[:2]
+    return int(h) * 60 + int(m)
+
+
+def mins_12(t):
+    m = re.match(r"(\d{1,2}):(\d{2})\s*([ap])m", t.strip().lower())
+    return (int(m.group(1)) % 12 + (12 if m.group(3) == "p" else 0)) * 60 + int(m.group(2))
+
+
+# ---------------------------------------------------------------- Vancouver (ActiveNet JSON, as the calendar page loads it)
+VAN = "https://anc.ca.apm.activecommunities.com/vancouver"
+VAN_CALS = {5: "Open Gym", 46: "Ball & Floor Hockey", 10: "Basketball", 49: "Sports: Other", 15: "Racquet", 11: "Soccer", 9: "Volleyball"}
+FETCH_JS = """async ([url, body]) => { const r = await fetch(url, {method: body ? 'POST' : 'GET',
+  headers: {'Content-Type': 'application/json;charset=utf-8'}, body: body ? JSON.stringify(body) : undefined});
+  if (!r.ok) throw new Error('HTTP ' + r.status); return await r.text(); }"""
+
+
+VAN_ALIAS = {"Roundhouse Community Arts and Recreation Centre": "Roundhouse Community Arts & Recreation Centre",
+             "West Point Grey Community Centre - Aberthau": "West Point Grey Community Centre (Aberthau)"}
+
+
+def van_centre(name):
+    n = name.strip().lstrip("*").strip()
+    return VAN_ALIAS.get(n, n)
+
+
+def fetch_vancouver(page):
+    page.goto(f"{VAN}/calendars?onlineSiteId=0&defaultCalendarId=5&displayType=0&view=2", wait_until="networkidle", timeout=90000)
+    res = {}
+    for cid, name in VAN_CALS.items():
+        f = json.loads(page.evaluate(FETCH_JS, [f"{VAN}/rest/onlinecalendar/filters?locale=en-US", {"calendar_id": cid}]))
+        centres = [c["id"] for c in f["body"]["center"]]
+        body = {"calendar_id": cid, "center_ids": centres, "display_all": 0, "search_start_time": "", "search_end_time": "",
+                "facility_ids": [], "activity_category_ids": [], "activity_sub_category_ids": [], "activity_ids": [],
+                "activity_min_age": None, "activity_max_age": None, "event_type_ids": []}
+        ev = json.loads(page.evaluate(FETCH_JS, [f"{VAN}/rest/onlinecalendar/multicenter/events?locale=en-US", body]))
+        for ce in ev["body"]["center_events"]:
+            for e in ce["events"]:
+                e.pop("description", None); e.pop("instructors", None); e.pop("price", None)
+        res[str(cid)] = {"name": name, "centers": f["body"]["center"], "events": ev["body"]["center_events"]}
+        page.wait_for_timeout(1500)
+    if DEBUG:
+        (DEBUG / "van_gym.json").write_text(json.dumps(res))
+    return res
+
+
+def van_rows(res, first, last):
+    rows, seen = [], set()
+    for cal in res.values():
+        for ce in cal["events"]:
+            venue = van_centre(ce["center_name"])
+            for e in ce["events"]:
+                d = dt.date.fromisoformat(e["start_time"][:10])
+                if not first <= d <= last:
+                    continue
+                raw = e["title"]
+                sport = sport_of(raw)
+                if not sport or not is_dropin(raw, venue):
+                    if DEBUG:
+                        print(f"   skipped {d} {venue[:22]:22} {raw}")
+                    continue
+                start, end = mins_24(e["start_time"][11:16]), mins_24(e["end_time"][11:16])
+                if e["end_time"][:10] > e["start_time"][:10]:
+                    end = 1440
+                key = (d, start, venue, sport, raw)
+                if key in seen:          # the same session can sit on two calendars (Racquet + Sports: Other)
+                    continue
+                seen.add(key)
+                fac = (e.get("facilities") or [{}])[0].get("facility_name", "")
+                room = re.sub(r"\s*-\s*" + re.escape(venue.split()[0]) + r".*$", "", fac).strip()
+                rows.append({"date": d.isoformat(), "start": start, "end": end, "sport": sport, "session": tidy(raw),
+                             "venue": venue, "city": "Vancouver", "room": room, "link": e.get("activity_detail_url", "")})
+    return rows
+
+
+# ---------------------------------------------------------------- Delta (PerfectMind "Sports Drop-In" list)
+DELTA_URL = ("https://cityofdelta.perfectmind.com/24140/Clients/BookMe4BookingPages/Classes?"
+             "calendarId=f9e93cc9-c2d9-4889-a755-d8a70d2faa42&widgetId=0da93182-93fb-4314-87bd-a8ba4ee9a4c9&embed=False")
+DELTA_VENUES = [("North Delta Recreation Centre", "North Delta Recreation Centre"), ("Sungod", "Sungod Recreation Centre"),
+                ("South Delta Recreation Centre", "South Delta Recreation Centre"), ("Ladner Community Centre", "Ladner Community Centre"),
+                ("Ladner Leisure Centre", "Ladner Leisure Centre")]
+DATE_LINE = re.compile(r"^(?:Events for )?\w{3}, (\w+) (\d+)\w*, (\d{4})$")
+TIME_LINE = re.compile(r"^(\d{1,2}:\d{2} [ap]m) - (\d{1,2}:\d{2} [ap]m)$", re.I)
+
+
+def fetch_delta(page, last):
+    page.goto(DELTA_URL, wait_until="domcontentloaded", timeout=60000)
+    page.wait_for_selector("text=/\\d{2}:\\d{2} [ap]m - /", timeout=60000)
+    count = lambda: page.locator("text=/\\d{2}:\\d{2} [ap]m - /").count()
+
+    def last_date():
+        ds = [dt.datetime.strptime(f"{m.group(1)[:3]} {m.group(2)} {m.group(3)}", "%b %d %Y").date()
+              for l in page.locator("body").inner_text().splitlines() if (m := DATE_LINE.match(l.strip()))]
+        return max(ds) if ds else None
+    exhausted = False
+    for _ in range(30):
+        ld = last_date()
+        if ld and ld > last:
+            break
+        btn = page.locator("button:has-text('Load More'), a:has-text('Load More')")
+        if not btn.count():
+            exhausted = True
+            break
+        n0 = count()
+        btn.first.scroll_into_view_if_needed()
+        btn.first.click()
+        for _ in range(20):
+            page.wait_for_timeout(500)
+            if count() > n0:
+                break
+        else:
+            exhausted = True
+            break
+    txt = page.locator("body").inner_text()
+    if DEBUG:
+        (DEBUG / "delta_gym.txt").write_text(txt)
+    return txt, exhausted
+
+
+def delta_rows(txt, first, last, exhausted=False):
+    lines = [l.strip() for l in txt.splitlines() if l.strip()]
+    rows, cur, seen_last = [], None, None
+    for i, l in enumerate(lines):
+        m = DATE_LINE.match(l)
+        if m:
+            cur = seen_last = dt.datetime.strptime(f"{m.group(1)[:3]} {m.group(2)} {m.group(3)}", "%b %d %Y").date()
+            continue
+        m = TIME_LINE.match(l)
+        if not (m and cur) or not first <= cur <= last or i == 0 or i + 1 >= len(lines):
+            continue
+        raw = lines[i - 1]
+        loc = lines[i + 1]
+        venue = next((v for p, v in DELTA_VENUES if loc.lower().startswith(p.lower())), None)
+        sport = sport_of(raw)
+        if not venue or not sport or not is_dropin(raw, venue):
+            if DEBUG:
+                print(f"   skipped {cur} {raw} @ {loc}")
+            continue
+        name = re.sub(r"\s+\d{1,2}(:\d{2})?\s*[ap]m\s+(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$", "", raw, flags=re.I).strip()
+        status = " ".join(lines[i + 2:i + 5])
+        room = loc.split(" - ", 1)[1].strip() if " - " in loc else ""
+        rows.append({"date": cur.isoformat(), "start": mins_12(m.group(1)), "end": mins_12(m.group(2)), "sport": sport,
+                     "session": name, "venue": venue, "city": "Delta", "room": room, "link": DELTA_URL,
+                     "full": bool(re.search(r"\bfull\b|waitlist", status, re.I))})
+    if not seen_last:
+        raise RuntimeError("no dates found on the Delta list")
+    upto = last if (exhausted or seen_last > last) else seen_last - dt.timedelta(days=1)
+    return rows, upto
+
+
+# ---------------------------------------------------------------- write
+def load_page():
+    s = SPORTS.read_text(encoding="utf-8")
+    key = "const DATA = "
+    data, _ = json.JSONDecoder().raw_decode(s, s.index(key) + len(key))
+    return s, data
+
+
+def venue_info(data):
+    """Address, cost and booking text for each venue, and city defaults, from the page's weekly rows."""
+    S = data["s"]
+    by_venue, by_city = {}, {}
+    for r in data["r"]:
+        if SPK[r[3]] in ICE:
+            continue
+        info = {"cost": S[r[8]], "booking": S[r[9]], "address": S[r[11]]}
+        by_venue.setdefault(S[r[5]], info)
+        by_city.setdefault(S[r[6]], info)
+    ages = {(S[r[5]], S[r[4]]): S[r[12]] for r in data["r"] if S[r[12]]}
+    return by_venue, by_city, ages
+
+
+def to_compact(rows, data):
+    by_venue, by_city, ages = venue_info(data)
+    out = []
+    for r in sorted(rows, key=lambda r: (r["date"], r["start"], r["venue"], r["session"])):
+        base = by_venue.get(r["venue"]) or {**by_city.get(r["city"], {}), "address": ""}
+        notes = "Full when last checked" if r.get("full") else ""
+        out.append([r["date"], r["start"], r["end"], SPK.index(r["sport"]), r["session"], r["venue"], r["city"], r["room"],
+                    base.get("cost", ""), base.get("booking", ""), notes, base.get("address", ""),
+                    ages.get((r["venue"], r["session"]), ""), 0, r.get("link", "")])
+    return out
+
+
+def write_live(src, rows, cover, checked, data):
+    strings, idx = [], {}
+
+    def si(x):
+        if x not in idx:
+            idx[x] = len(strings); strings.append(x)
+        return idx[x]
+    rr = [[r[0], r[1], r[2], r[3]] + [si(x) for x in r[4:13]] + [r[13], si(r[14])] for r in to_compact(rows, data)]
+    live = {"checked": checked, "cover": cover, "s": strings, "r": rr}
+    block = "/*LIVE_GYM*/const LIVE_GYM = " + json.dumps(live, ensure_ascii=False, separators=(",", ":")) + ";/*/LIVE_GYM*/"
+    if "/*LIVE_GYM*/" not in src:
+        raise RuntimeError("sports/index.html has no /*LIVE_GYM*/ block")
+    out = re.sub(r"/\*LIVE_GYM\*/.*?/\*/LIVE_GYM\*/", lambda m: block, src, flags=re.S)
+    SPORTS.write_text(out, encoding="utf-8")
+    missing = sorted({r["venue"] for r in rows} - set(data["c"]))
+    if missing:
+        print("  venues with no map point yet (shown, but left out of 'near me'):", ", ".join(missing))
+
+
+def collect(today, fetchers):
+    last = today + dt.timedelta(days=DAYS_AHEAD - 1)
+    rows, cover, failed = [], {}, []
+    for city, fn in fetchers:
+        try:
+            r, upto = fn(today, last)
+            if not r:
+                raise RuntimeError("no sessions recognised")
+            rows += r
+            cover[city] = [today.isoformat(), upto.isoformat()]
+            print(f"{city}: {len(r)} gym & court sessions, {today} to {upto}")
+        except Exception as e:
+            failed.append(city)
+            print(f"{city}: FAILED ({e.__class__.__name__}: {str(e)[:160]})", file=sys.stderr)
+    return rows, cover, failed
+
+
+def main():
+    now = dt.datetime.now(TZ)
+    today = now.date()
+    src, data = load_page()
+    if len(sys.argv) > 2 and sys.argv[1] == "--from-dumps":
+        d = Path(sys.argv[2])
+        fetchers = []
+        if (d / "van_gym.json").exists():
+            fetchers.append(("Vancouver", lambda f, l: (van_rows(json.loads((d / "van_gym.json").read_text()), f, l), l)))
+        if (d / "delta_gym.txt").exists():
+            fetchers.append(("Delta", lambda f, l: delta_rows((d / "delta_gym.txt").read_text(), f, l)))
+        rows, cover, failed = collect(today, fetchers)
+        print(json.dumps(cover), f"{len(rows)} rows (dry run, nothing written)")
+        return
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        page = b.new_page(user_agent=UA, viewport={"width": 1280, "height": 1000}, timezone_id="America/Vancouver")
+
+        def van(f, l):
+            return van_rows(fetch_vancouver(page), f, l), l
+
+        def delta(f, l):
+            txt, exhausted = fetch_delta(page, l)
+            return delta_rows(txt, f, l, exhausted)
+        rows, cover, failed = collect(today, [("Vancouver", van), ("Delta", delta)])
+        b.close()
+    if DEBUG:
+        for r in sorted(rows, key=lambda r: (r["city"], r["date"], r["start"])):
+            print(f"   {r['date']} {r['start']//60}:{r['start']%60:02d} {r['city'][:9]:9} {r['venue'][:28]:28} {r['sport']:11} {r['session']}")
+    if not cover:
+        print("No gym source read; leaving the sports page's live block as it was.", file=sys.stderr)
+        return
+    write_live(src, rows, cover, now.strftime("%Y-%m-%dT%H:%M"), data)
+    print(f"Wrote {len(rows)} dated gym & court sessions. Failed sources: {failed or 'none'}")
+
+
+if __name__ == "__main__":
+    main()
