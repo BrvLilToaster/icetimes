@@ -84,7 +84,8 @@ def tidy(name):
     n = re.sub(r"\s*-?\s*\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?\s+\d{1,2}(:\d{2})?\s*[ap]m$", "", n, flags=re.I)  # "Basketball - Sun 2pm"
     n = re.sub(r"\s+\b(MON|TUE|WED|THU|FRI|SAT|SUN)$", "", n)                                                       # "... (40yrs+) SUN"
     n = re.sub(r"\s+-\s+(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*$", "", n)                                               # "Badminton - Sun"
-    n = re.sub(r"(\w)- (\w)", r"\1 - \2", n)                                                                         # "Basketball- Beginner"
+    n = re.sub(r"(\w)- (\w)", r"\1 - \2", n)
+    n = re.sub(r"\s*\((Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\)$", "", n, flags=re.I)                                   # "Badminton (Fri)"                                                                         # "Basketball- Beginner"
     return n.strip(" -")
 
 
