@@ -234,7 +234,7 @@ def pm_rows(txt, src, first, last, exhausted=False):
         j = i - 1
         while j > 0 and (re.match(r"^#\d+$", lines[j]) or lines[j].lower() in ("register", "waitlist", "full", "more info")):
             j -= 1
-        raw = lines[j]
+        raw = re.sub(r"\s*#\d+$", "", lines[j]).strip()       # "Drop-in Pickleball  #62670"
         cancelled = bool(re.match(r"^cancell?ed\s*[-:]\s*", raw, re.I))
         raw = re.sub(r"^cancell?ed\s*[-:]\s*", "", raw, flags=re.I)
         loc = lines[i + 1]
