@@ -2,7 +2,7 @@
  "slug": "edmonton",
  "region": "Edmonton",
  "province": "AB",
- "checked": "Dec 5, 2026",
+ "checked": "Dec 6, 2026",
  "schedule_note": "City of Edmonton fall drop-in schedule (Aug 31 – Dec 31, 2026)",
  "title": "Drop-in Shinny, Free Public Skating & Older Adult Skate Times – Edmonton | Open Ice Finder",
  "title_fr": "Hockey libre et patin libre gratuit – Edmonton | Open Ice Finder",
@@ -1777,7 +1777,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Sat",
-   "notes": "Cancelled Dec 5 & 26"
+   "notes": "Cancelled Dec 26"
   },
   {
    "start": 855,
@@ -1794,7 +1794,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Sat",
-   "notes": "Cancelled Dec 5 & 26"
+   "notes": "Cancelled Dec 26"
   },
   {
    "start": 540,
@@ -2869,7 +2869,7 @@
  },
  "area_name": "Edmonton area",
  "live": {
-  "checked": "2026-12-05T13:34",
+  "checked": "2026-12-06T03:33",
   "cover": [
    {
     "rink": "Alexandra Arena",
@@ -2880,8 +2880,8 @@
      "Public Skate",
      "Stick & Puck"
     ],
-    "from": "2026-12-05",
-    "to": "2026-12-11"
+    "from": "2026-12-06",
+    "to": "2026-12-12"
    },
    {
     "rink": "Aspen Custom Trailers Arena",
@@ -2892,8 +2892,8 @@
      "Public Skate",
      "Stick & Puck"
     ],
-    "from": "2026-12-05",
-    "to": "2026-12-11"
+    "from": "2026-12-06",
+    "to": "2026-12-12"
    },
    {
     "rink": "Chemco Arena",
@@ -2904,8 +2904,8 @@
      "Public Skate",
      "Stick & Puck"
     ],
-    "from": "2026-12-05",
-    "to": "2026-12-11"
+    "from": "2026-12-06",
+    "to": "2026-12-12"
    },
    {
     "rink": "Leduc Recreation Centre",
@@ -2916,8 +2916,8 @@
      "Public Skate",
      "Stick & Puck"
     ],
-    "from": "2026-12-05",
-    "to": "2026-12-11"
+    "from": "2026-12-06",
+    "to": "2026-12-12"
    },
    {
     "rink": "Wilhauk Beef Jerky Arena",
@@ -2928,8 +2928,8 @@
      "Public Skate",
      "Stick & Puck"
     ],
-    "from": "2026-12-05",
-    "to": "2026-12-11"
+    "from": "2026-12-06",
+    "to": "2026-12-12"
    },
    {
     "rink": "Ken Nichol Regional Recreation Centre",
@@ -2938,8 +2938,8 @@
      "Drop-in Hockey",
      "Stick & Puck"
     ],
-    "from": "2026-12-05",
-    "to": "2026-12-11"
+    "from": "2026-12-06",
+    "to": "2026-12-12"
    },
    {
     "rink": "Beaumont Sport & Recreation Centre",
@@ -2948,47 +2948,11 @@
      "Drop-in Hockey",
      "Stick & Puck"
     ],
-    "from": "2026-12-05",
-    "to": "2026-12-11"
+    "from": "2026-12-06",
+    "to": "2026-12-12"
    }
   ],
   "rows": [
-   {
-    "date": "2026-12-05",
-    "day": "Sat",
-    "start": 765,
-    "end": 825,
-    "type": "Stick & Puck",
-    "session": "Stick & Puck",
-    "rink": "Beaumont Sport & Recreation Centre",
-    "city": "Beaumont",
-    "ages": "All ages",
-    "cost": "BSRC/KNRRC daily admission or membership",
-    "booking": "Drop-in; check in at Guest Services",
-    "bk": "bmDrop",
-    "notes": "",
-    "address": "5001 Rue Eaglemont, Beaumont",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-05",
-    "day": "Sat",
-    "start": 930,
-    "end": 990,
-    "type": "Public Skate",
-    "session": "Public Skate",
-    "rink": "Beaumont Sport & Recreation Centre",
-    "city": "Beaumont",
-    "ages": "All ages",
-    "cost": "BSRC/KNRRC daily admission or membership",
-    "booking": "Drop-in; check in at Guest Services",
-    "bk": "bmDrop",
-    "notes": "",
-    "address": "5001 Rue Eaglemont, Beaumont",
-    "priv": false,
-    "link": ""
-   },
    {
     "date": "2026-12-06",
     "day": "Sun",
@@ -3716,6 +3680,114 @@
     "end": 1320,
     "type": "Drop-in Hockey",
     "session": "Adult Shinny",
+    "rink": "Chemco Arena",
+    "city": "Leduc",
+    "ages": "18+",
+    "cost": "$9.75 adult drop-in admission (free with LRC membership)",
+    "booking": "Pre-book 73 hours ahead in the Live Leduc app or by phone",
+    "bk": "ldBook",
+    "notes": "",
+    "address": "4330 Black Gold Dr, Leduc",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2026-12-12",
+    "day": "Sat",
+    "start": 765,
+    "end": 825,
+    "type": "Stick & Puck",
+    "session": "Stick & Puck",
+    "rink": "Beaumont Sport & Recreation Centre",
+    "city": "Beaumont",
+    "ages": "All ages",
+    "cost": "BSRC/KNRRC daily admission or membership",
+    "booking": "Drop-in; check in at Guest Services",
+    "bk": "bmDrop",
+    "notes": "",
+    "address": "5001 Rue Eaglemont, Beaumont",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2026-12-12",
+    "day": "Sat",
+    "start": 810,
+    "end": 930,
+    "type": "Public Skate",
+    "session": "Public Skate",
+    "rink": "Chemco Arena",
+    "city": "Leduc",
+    "ages": "All ages",
+    "cost": "$9.75 adult drop-in admission (free with LRC membership)",
+    "booking": "Drop-in with admission",
+    "bk": "ldDrop",
+    "notes": "",
+    "address": "4330 Black Gold Dr, Leduc",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2026-12-12",
+    "day": "Sat",
+    "start": 885,
+    "end": 945,
+    "type": "Stick & Puck",
+    "session": "All Ages Stick & Puck",
+    "rink": "Wilhauk Beef Jerky Arena",
+    "city": "Leduc",
+    "ages": "All ages",
+    "cost": "$9.75 adult drop-in admission (free with LRC membership)",
+    "booking": "Pre-book 73 hours ahead in the Live Leduc app or by phone",
+    "bk": "ldBook",
+    "notes": "",
+    "address": "4330 Black Gold Dr, Leduc",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2026-12-12",
+    "day": "Sat",
+    "start": 930,
+    "end": 990,
+    "type": "Public Skate",
+    "session": "Public Skate",
+    "rink": "Beaumont Sport & Recreation Centre",
+    "city": "Beaumont",
+    "ages": "All ages",
+    "cost": "BSRC/KNRRC daily admission or membership",
+    "booking": "Drop-in; check in at Guest Services",
+    "bk": "bmDrop",
+    "notes": "",
+    "address": "5001 Rue Eaglemont, Beaumont",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2026-12-12",
+    "day": "Sat",
+    "start": 960,
+    "end": 1020,
+    "type": "Stick & Puck",
+    "session": "Youth Stick & Puck",
+    "rink": "Chemco Arena",
+    "city": "Leduc",
+    "ages": "Youth",
+    "cost": "$9.75 adult drop-in admission (free with LRC membership)",
+    "booking": "Pre-book 73 hours ahead in the Live Leduc app or by phone",
+    "bk": "ldBook",
+    "notes": "",
+    "address": "4330 Black Gold Dr, Leduc",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2026-12-12",
+    "day": "Sat",
+    "start": 1200,
+    "end": 1260,
+    "type": "Stick & Puck",
+    "session": "Adult Stick & Puck",
     "rink": "Chemco Arena",
     "city": "Leduc",
     "ages": "18+",
