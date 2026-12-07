@@ -281,6 +281,16 @@ def collect_oval(page, snap, today):
             if DEBUG:
                 print("===== DUMP oval =====\n" + text[:1500].replace("\n", " ⏎ ") + "\n===== END =====")
         lines = [l.strip() for l in text.splitlines() if l.strip()]
+        # The widget can list several days under day headings ("Monday, Dec 7"); keep only the chosen day's block,
+        # otherwise the same weekly session gets counted once for every day it runs.
+        head = re.compile(r"^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), [A-Z][a-z]{2} \d{1,2}\b")
+        want = f"{d.strftime('%A')}, {d.strftime('%b')} {d.day}"
+        starts = [i for i, l in enumerate(lines) if l.startswith(want) and head.match(l)]
+        if starts:
+            a = starts[0]
+            b = next((i for i in range(a + 1, len(lines)) if head.match(lines[i]) and not lines[i].startswith(want)), len(lines))
+            lines = lines[a:b]
+        day_seen = set()
         for i, l in enumerate(lines):
             m = re.match(r"^(\d{1,2}:\d{2}\s*[AP]M)$", l)
             if not m or i + 2 >= len(lines):
@@ -291,6 +301,9 @@ def collect_oval(page, snap, today):
             if typ not in ("Stick & Puck", "Public Skate") or not dur:
                 continue
             st = mins(m.group(1))
+            if (st, dur.group(1), name) in day_seen:
+                continue
+            day_seen.add((st, dur.group(1), name))
             r = make_row(snap, d, st, st + int(dur.group(1)), typ, name, "Richmond Olympic Oval")
             r["notes"] = re.sub(r"\.?\s*Times vary week to week", "", r["notes"])
             rows.append(r)
