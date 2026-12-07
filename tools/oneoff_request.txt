@@ -1,2 +1,2 @@
-tools/oneoff_westvan.py
-# rerun 1796416015
+tools/oneoff_weekly.py
+# Monday 2026-12-07
