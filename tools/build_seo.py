@@ -842,7 +842,7 @@ def main():
                     f'<button type="button" class="chip" data-fsg="adult" aria-pressed="false">Adults</button>'
                     f'<button type="button" class="chip" data-fsg="youth" aria-pressed="false">Kids &amp; youth</button></div>'
                     f'<p class="muted" style="font-size:14px">Sessions open to all ages show under both.</p>'
-                    f'<h2>Rink guide</h2><p class="muted">Who each rink\'s sessions are for, and whether coaches can teach on them. '
+                    f'<h2 id="guide">Rink guide</h2><p class="muted">Who each rink\'s sessions are for, and whether coaches can teach on them. '
                     f'"Not stated" means the rink doesn\'t say: ask at the front desk before booking a lesson.</p>{fs_guide(base, rs)}'
                     f'<h2>Good to know</h2><ul>'
                     f'<li><b>Book ahead where you can.</b> Surrey opens sign-up 72 hours before; Richmond opens the Monday a week before; '
@@ -925,6 +925,9 @@ def main():
         idx2 = re.sub(r"<!--GLANCE-->.*?<!--/GLANCE-->", lambda m: glance, idx2, flags=re.S)
     else:
         idx2 = idx2.replace("<!--SEO-LINKS-->", glance + "\n<!--SEO-LINKS-->", 1)
+    rules = {rk: [c, rn, n, FS_AGES.get(rk, "")] for rk, (c, rn, n) in FS_RINK.items()}
+    rules.update({rk: ["", "", "", a] for rk, a in FS_AGES.items() if rk not in rules})
+    idx2 = re.sub(r"/\*FSRULES\*/.*?/\*/FSRULES\*/", lambda m: "/*FSRULES*/const FS_RULES = " + json.dumps(rules, ensure_ascii=False) + "/*/FSRULES*/", idx2, flags=re.S)
     if idx2 != idx:
         open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8").write(idx2)
 

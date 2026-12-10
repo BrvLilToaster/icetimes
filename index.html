@@ -120,6 +120,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 12px; }
 .summary h2 { font: 700 26px/1.1 var(--font-display); margin: 0; }
 .summary p { margin: 0; color: var(--muted); font-size: 14px; }
+.fsnote { font-size: 14px; margin: 0 0 12px; }
 .notice { color: var(--muted); border-left: 3px solid var(--warn); padding: 2px 0 2px 10px; font-size: 13px; margin: 0 0 12px; }
 .list { display: grid; gap: 8px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--c, var(--accent)); border-radius: 8px; padding: 12px 14px; display: grid; grid-template-columns: 96px 1fr auto; gap: 4px 14px; align-items: start; }
@@ -540,6 +541,8 @@ const PRIVATE_LINKS = { "Canlan Sports (Burnaby, Langley, North Shore)": "https:
 const VALID_TO = { "Coquitlam": "2026-12-18", "Richmond": "2026-12-23", "Burnaby": "2026-12-20", "Surrey": "2026-12-18",
   "Port Coquitlam": "2026-12-18", "New Westminster": "2026-12-18",
   "Pitt Meadows": "2026-12-18", "Abbotsford": "2026-12-20", "Mission": "2026-12-20", "White Rock": "2026-12-18", "West Vancouver": "2026-12-18" };
+/* Figure skating rules per rink (coaching, rentals, note, ages); written by tools/build_seo.py from its FS_RINK table. */
+/*FSRULES*/const FS_RULES = {"Britannia Rink": ["No lessons", "No", "Jumps, spins & field moves; no pairs. Check in within 5 min of the start", "19+"], "Hillcrest Rink": ["No lessons", "No", "Jumps, spins & field moves; no pairs. Check in within 5 min of the start", "8+"], "Killarney Rink": ["No lessons", "No", "Jumps, spins & field moves; no pairs. Check in within 5 min of the start", "8+"], "Trout Lake Rink": ["No lessons", "No", "Jumps, spins & field moves; no pairs. Check in within 5 min of the start", "8+"], "Kitsilano Rink": ["No lessons", "No", "Jumps, spins & field moves; no pairs. Check in within 5 min of the start", "8+"], "Cloverdale Sport & Ice Complex": ["", "", "Figure skates; music and space are shared", ""], "Newton Arena": ["Registered coaches OK (kids & youth sessions, up to 3 skaters each)", "", "Helmets required for kids & youth; music shared", ""], "North Surrey Sport & Ice Complex": ["", "", "Figure skates; music and space are shared", ""], "Surrey Sport & Leisure Complex": ["Registered coaches OK (kids & youth sessions, up to 3 skaters each)", "", "Helmets required for kids & youth; music shared", ""], "Centennial Arena": ["", "Yes", "", ""], "Queen's Park Arena": ["", "No", "", ""], "Chilliwack Coliseum": ["", "No", "", ""], "Canlan Ice Sports North Shore": ["", "", "All ages and skill levels", ""]}/*/FSRULES*/
 const WEEKLY = ["Vancouver", "Delta", "Port Moody", "North Vancouver"];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -681,6 +684,11 @@ function mapSVG(r) {
       <rect width="${sb.toFixed(1)}" height="3.5" rx="1.5" y="2" fill="var(--ink)"/><text x="${(sb + 7).toFixed(1)}" y="9" font-size="11.5" font-weight="600" fill="var(--ink)">${step} km</text></g>
   </svg>`;
 }
+function fsRules(r) {
+  const x = r.type === "Figure Skating" && FS_RULES[r.rink]; if (!x) return "";
+  const [coach, rent, note, ages] = x;
+  return [!r.ages && ages ? t("fsAges", ages) : "", note, coach === "No lessons" ? t("fsNoLessons") : coach, rent === "No" ? t("fsNoRent") : rent === "Yes" ? t("fsRent") : ""].filter(Boolean).join(" · ");
+}
 function detailsHTML(r, date) {
   const dateTxt = dateFmt(date, { weekday: "long", month: "short", day: "numeric" });
   const same = DATA.filter(x => x.rink === r.rink && onDate(x, isoOf(date), r.day)).sort((a, b) => a.start - b.start);
@@ -699,6 +707,7 @@ function detailsHTML(r, date) {
         ${fact(t("fBooking"), esc(r.booking) + ` <a class="htb-link" data-track="how_to_book" href="/how-to-book/#${htbId(r)}">${esc(t("htbCity", r.priv ? "Canlan" : r.city))}</a>`)}
         ${busyOf(r) ? fact(t("fBusy"), esc(t("busy_" + busyOf(r).level) + " · " + (busyOf(r).note || t("busySrc_" + busyOf(r).src)))) : ""}
         ${fact(t("fNotes"), esc(r.notes))}
+        ${fsRules(r) ? fact(t("fRules"), esc(fsRules(r)) + ` <a class="htb-link" data-track="fs_guide" href="/figure-skating/#guide">${esc(t("fsCompare"))}</a>`) : ""}
       </dl>
       <div class="btns">
         <a class="btn primary" data-track="directions" href="${gmaps(r, true)}" target="_blank" rel="noopener">${t("directions")}</a>
@@ -760,6 +769,7 @@ const L = {
   show7: "Show the next 7 days",
   few: (n, isToday, todayMode, wd) => `Only ${plural(n, "session", "sessions")} ${isToday ? (todayMode ? "left today" : "today") : "on " + wd} with these filters.`,
   todayDot: "Today · ", tomorrowDot: "Tomorrow · ", more: "Details & map", less: "Less", onNow: "On now", cancelled: "Cancelled on this date",
+  fRules: "Rink rules", fsGuide: "Figure skater? Compare rinks: ages, coaching and rentals →", fsCompare: "Compare rinks", fsAges: a => `Ages ${a}`, fsNoLessons: "No lessons", fsNoRent: "No skate rentals", fsRent: "Skate rentals available",
   fSession: "Session", fType: "Type", fFor: "For", fRink: "Rink", fAddress: "Address", fCost: "Cost", fBooking: "Booking", fNotes: "Notes",
   fBusy: "How busy", busy_quiet: "Usually quiet", busy_moderate: "Moderate", busy_busy: "Often busy", busy_fills: "Often fills up · book early",
   busySrc_regulars: "reported by regulars", busySrc_counts: "from sign-up counts",
@@ -827,6 +837,7 @@ const L = {
   show7: "Voir les 7 prochains jours",
   few: (n, isToday, todayMode, wd) => `Seulement ${plural(n, "séance", "séances")} ${isToday ? (todayMode ? (n === 1 ? "restante aujourd'hui" : "restantes aujourd'hui") : "aujourd'hui") : "le " + wd} avec ces filtres.`,
   todayDot: "Aujourd'hui · ", tomorrowDot: "Demain · ", more: "Détails et carte", less: "Moins", onNow: "En cours", cancelled: "Annulée à cette date",
+  fRules: "Règles de la patinoire", fsGuide: "Patineur artistique? Comparez les patinoires : âges, entraîneurs et location →", fsCompare: "Comparer les patinoires", fsAges: a => `${a} ans`, fsNoLessons: "Pas de leçons", fsNoRent: "Pas de location de patins", fsRent: "Location de patins offerte",
   fSession: "Séance", fType: "Type", fFor: "Pour", fRink: "Patinoire", fAddress: "Adresse", fCost: "Coût", fBooking: "Réservation", fNotes: "Remarques",
   fBusy: "Achalandage", busy_quiet: "Généralement calme", busy_moderate: "Modéré", busy_busy: "Souvent achalandé", busy_fills: "Souvent complet · réservez tôt",
   busySrc_regulars: "selon des habitués", busySrc_counts: "selon les inscriptions",
@@ -1085,7 +1096,8 @@ function render() {
   if (stale.length) notes.push(t("staleN", stale.join(", "), browse));
   if (last >= "2026-12-19" && first <= "2027-01-04") notes.push(t("holidayN"));
   if (sharedGone) { notes.unshift(t("shGone")); sharedGone = false; }
-  $("notices").innerHTML = notes.map(n => `<div class="notice">${esc(n)}</div>`).join("");
+  $("notices").innerHTML = notes.map(n => `<div class="notice">${esc(n)}</div>`).join("")
+    + (state.types.size === 1 && state.types.has("Figure Skating") && !state.favOnly ? `<p class="fsnote"><a data-track="fs_guide" href="/figure-skating/#guide">${esc(t("fsGuide"))}</a></p>` : "");
 
   if (!rows.length && state.favOnly) {
     $("list").innerHTML = `<div class="empty"><p class="et">${esc(t("favEmpty"))}</p><p>${esc(t("favHow"))}</p>${browse ? "" : `<button type="button" class="today-btn" id="weekBtn">${t("show7")}</button>`}</div>`;
