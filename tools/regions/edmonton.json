@@ -2869,7 +2869,7 @@
  },
  "area_name": "Edmonton area",
  "live": {
-  "checked": "2026-12-09T07:43",
+  "checked": "2026-12-09T19:50",
   "cover": [
    {
     "rink": "Alexandra Arena",
@@ -2897,18 +2897,6 @@
    },
    {
     "rink": "Chemco Arena",
-    "types": [
-     "Adult Public Skate",
-     "Drop-in Hockey",
-     "Family Skate",
-     "Public Skate",
-     "Stick & Puck"
-    ],
-    "from": "2026-12-09",
-    "to": "2026-12-15"
-   },
-   {
-    "rink": "Leduc Recreation Centre",
     "types": [
      "Adult Public Skate",
      "Drop-in Hockey",
