@@ -577,7 +577,8 @@ const busyCache = new Map();
 function spotsOf(r) {
   if (r.full) return { level: "fills", text: t("spFull") };
   if (r.spots == null) return null;
-  return { level: r.spots <= 3 ? "busy" : r.spots <= 10 ? "moderate" : "quiet", text: t("spLeft", r.spots) };
+  const level = r.spots <= 3 ? "busy" : r.spots <= 10 ? "moderate" : "quiet";
+  return { level, text: t("sp_" + level) };
 }
 const checkedAt = () => { const m = /T(\d\d):(\d\d)/.exec(LIVE.checked || ""); return m ? fmt(+m[1] * 60 + +m[2]) : ""; };
 function busyOf(r) {
@@ -779,7 +780,7 @@ const L = {
   todayDot: "Today · ", tomorrowDot: "Tomorrow · ", more: "Details & map", less: "Less", onNow: "On now", cancelled: "Cancelled on this date",
   fRules: "Rink rules", fsGuide: "Figure skater? Compare rinks: ages, coaching and rentals →", fsCompare: "Compare rinks", fsAges: a => `Ages ${a}`, fsNoLessons: "No lessons", fsNoRent: "No skate rentals", fsRent: "Skate rentals available",
   fSession: "Session", fType: "Type", fFor: "For", fRink: "Rink", fAddress: "Address", fCost: "Cost", fBooking: "Booking", fNotes: "Notes",
-  fSpots: "Spots", spLeft: n => n === 1 ? "1 spot left" : `${n} spots left`, spFull: "Full · waitlist may be open", spAsOf: h => `at our last check${h ? " (" + h + ")" : ""}; book to hold a spot`,
+  fSpots: "Spots", sp_quiet: "Spots open", sp_moderate: "Filling up", sp_busy: "Almost full", spFull: "Full · waitlist may be open", spAsOf: h => `at our last check${h ? " (" + h + ")" : ""}; book to hold a spot`,
   fBusy: "How busy", busy_quiet: "Usually quiet", busy_moderate: "Moderate", busy_busy: "Often busy", busy_fills: "Often fills up · book early",
   busySrc_regulars: "reported by regulars", busySrc_counts: "from sign-up counts",
   busyFillsNote: w => `seen full before start in ${w} of the weeks checked`,
@@ -848,7 +849,7 @@ const L = {
   todayDot: "Aujourd'hui · ", tomorrowDot: "Demain · ", more: "Détails et carte", less: "Moins", onNow: "En cours", cancelled: "Annulée à cette date",
   fRules: "Règles de la patinoire", fsGuide: "Patineur artistique? Comparez les patinoires : âges, entraîneurs et location →", fsCompare: "Comparer les patinoires", fsAges: a => `${a} ans`, fsNoLessons: "Pas de leçons", fsNoRent: "Pas de location de patins", fsRent: "Location de patins offerte",
   fSession: "Séance", fType: "Type", fFor: "Pour", fRink: "Patinoire", fAddress: "Adresse", fCost: "Coût", fBooking: "Réservation", fNotes: "Remarques",
-  fSpots: "Places", spLeft: n => n === 1 ? "1 place restante" : `${n} places restantes`, spFull: "Complet · liste d’attente possible", spAsOf: h => `à notre dernière vérification${h ? " (" + h + ")" : ""}; réservez pour garder une place`,
+  fSpots: "Places", sp_quiet: "Places libres", sp_moderate: "Se remplit", sp_busy: "Presque complet", spFull: "Complet · liste d’attente possible", spAsOf: h => `à notre dernière vérification${h ? " (" + h + ")" : ""}; réservez pour garder une place`,
   fBusy: "Achalandage", busy_quiet: "Généralement calme", busy_moderate: "Modéré", busy_busy: "Souvent achalandé", busy_fills: "Souvent complet · réservez tôt",
   busySrc_regulars: "selon des habitués", busySrc_counts: "selon les inscriptions",
   busyFillsNote: w => `complet avant le début lors de ${w} des semaines vérifiées`,
