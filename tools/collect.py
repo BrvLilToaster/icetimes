@@ -219,6 +219,9 @@ def collect_pm(page, snap, today, src):
         r = make_row(snap, cur, mins(m.group(1)), mins(m.group(2)), typ, name, rink)
         if re.search(r"\bfull\b", spots, re.I):
             r["full"] = True
+        sm = re.search(r"(\d+)\s+spots?\s+left", spots, re.I)
+        if sm:
+            r["spots"] = int(sm.group(1))
         rows.append(r)
     if not last:
         raise RuntimeError("no dates found")
@@ -374,6 +377,8 @@ def collect_canlan(page, snap, today):
                 mm = re.search(r"(\d+)/(\d+) Registered", reg)
                 if mm and int(mm.group(1)) >= int(mm.group(2)):
                     r["full"] = True
+                elif mm:
+                    r["spots"] = int(mm.group(2)) - int(mm.group(1))
                 rows.append(r)
             ok_days.append(d)
         # cover only the unbroken run of days that loaded, starting today, and only if something was found
@@ -561,6 +566,9 @@ def collect_westvan(page, snap, today):
                 r["ages"] = ages
             if status.lower() == "full":
                 r["full"] = True
+            om = re.search(r"Openings\s+(\d+)", head)
+            if om and not r.get("full"):
+                r["spots"] = int(om.group(1))
             found[num] = r
     if last_seen is None:
         raise RuntimeError("no dated sessions found")

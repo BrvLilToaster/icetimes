@@ -573,6 +573,13 @@ const BUSY = [
    Each entry: [rink, day, start (minutes), type, level, average % full, weeks of data]. */
 const BUSY_AUTO = [["Cloverdale Sport & Ice Complex", "Tue", 1035, "Stick & Puck", "fills", 100, 2], ["Richmond Ice Centre", "Wed", 690, "Drop-in Hockey", "fills", 100, 2]];
 const busyCache = new Map();
+/* Live sign-up counts from the booking page, as of the last check (LIVE.checked). Only on rows the checker read today. */
+function spotsOf(r) {
+  if (r.full) return { level: "fills", text: t("spFull") };
+  if (r.spots == null) return null;
+  return { level: r.spots <= 3 ? "busy" : r.spots <= 10 ? "moderate" : "quiet", text: t("spLeft", r.spots) };
+}
+const checkedAt = () => { const m = /T(\d\d):(\d\d)/.exec(LIVE.checked || ""); return m ? fmt(+m[1] * 60 + +m[2]) : ""; };
 function busyOf(r) {
   if (busyCache.has(r.id)) return busyCache.get(r.id);
   const a = BUSY_AUTO.find(x => x[0] === r.rink && x[1] === r.day && x[2] === r.start && x[3] === r.type);
@@ -705,6 +712,7 @@ function detailsHTML(r, date) {
         ${fact(t("fAddress"), esc(r.address))}
         ${fact(t("fCost"), esc(r.cost))}
         ${fact(t("fBooking"), esc(r.booking) + ` <a class="htb-link" data-track="how_to_book" href="/how-to-book/#${htbId(r)}">${esc(t("htbCity", r.priv ? "Canlan" : r.city))}</a>`)}
+        ${spotsOf(r) ? fact(t("fSpots"), esc(spotsOf(r).text + " · " + t("spAsOf", checkedAt()))) : ""}
         ${busyOf(r) ? fact(t("fBusy"), esc(t("busy_" + busyOf(r).level) + " · " + (busyOf(r).note || t("busySrc_" + busyOf(r).src)))) : ""}
         ${fact(t("fNotes"), esc(r.notes))}
         ${fsRules(r) ? fact(t("fRules"), esc(fsRules(r)) + ` <a class="htb-link" data-track="fs_guide" href="/figure-skating/#guide">${esc(t("fsCompare"))}</a>`) : ""}
@@ -771,6 +779,7 @@ const L = {
   todayDot: "Today · ", tomorrowDot: "Tomorrow · ", more: "Details & map", less: "Less", onNow: "On now", cancelled: "Cancelled on this date",
   fRules: "Rink rules", fsGuide: "Figure skater? Compare rinks: ages, coaching and rentals →", fsCompare: "Compare rinks", fsAges: a => `Ages ${a}`, fsNoLessons: "No lessons", fsNoRent: "No skate rentals", fsRent: "Skate rentals available",
   fSession: "Session", fType: "Type", fFor: "For", fRink: "Rink", fAddress: "Address", fCost: "Cost", fBooking: "Booking", fNotes: "Notes",
+  fSpots: "Spots", spLeft: n => n === 1 ? "1 spot left" : `${n} spots left`, spFull: "Full · waitlist may be open", spAsOf: h => `at our last check${h ? " (" + h + ")" : ""}; book to hold a spot`,
   fBusy: "How busy", busy_quiet: "Usually quiet", busy_moderate: "Moderate", busy_busy: "Often busy", busy_fills: "Often fills up · book early",
   busySrc_regulars: "reported by regulars", busySrc_counts: "from sign-up counts",
   busyFillsNote: w => `seen full before start in ${w} of the weeks checked`,
@@ -839,6 +848,7 @@ const L = {
   todayDot: "Aujourd'hui · ", tomorrowDot: "Demain · ", more: "Détails et carte", less: "Moins", onNow: "En cours", cancelled: "Annulée à cette date",
   fRules: "Règles de la patinoire", fsGuide: "Patineur artistique? Comparez les patinoires : âges, entraîneurs et location →", fsCompare: "Comparer les patinoires", fsAges: a => `${a} ans`, fsNoLessons: "Pas de leçons", fsNoRent: "Pas de location de patins", fsRent: "Location de patins offerte",
   fSession: "Séance", fType: "Type", fFor: "Pour", fRink: "Patinoire", fAddress: "Adresse", fCost: "Coût", fBooking: "Réservation", fNotes: "Remarques",
+  fSpots: "Places", spLeft: n => n === 1 ? "1 place restante" : `${n} places restantes`, spFull: "Complet · liste d’attente possible", spAsOf: h => `à notre dernière vérification${h ? " (" + h + ")" : ""}; réservez pour garder une place`,
   fBusy: "Achalandage", busy_quiet: "Généralement calme", busy_moderate: "Modéré", busy_busy: "Souvent achalandé", busy_fills: "Souvent complet · réservez tôt",
   busySrc_regulars: "selon des habitués", busySrc_counts: "selon les inscriptions",
   busyFillsNote: w => `complet avant le début lors de ${w} des semaines vérifiées`,
@@ -1131,7 +1141,7 @@ function render() {
         <button type="button" class="star" data-stop data-fav="${r.id}" data-track="save_session" aria-pressed="${FAV.s.has(favKey(r))}" aria-label="${esc(t(FAV.s.has(favKey(r)) ? "favSOn" : "favS", r.session))}" title="${esc(t(FAV.s.has(favKey(r)) ? "favSOn" : "favS", r.session))}">${FAV.s.has(favKey(r)) ? "★" : "☆"}</button>
         ${nearOn() && r.dist != null ? `<span class="km">${r.dist.toFixed(1)} km</span>` : ""}
         <span class="cost" title="${esc(r.cost)}">${esc(costShort(r.cost))}</span>${bookLink(r) ? `<a class="book" data-track="book_online" href="${bookLink(r)}" target="_blank" rel="noopener" aria-label="${esc(t("bookAria", r.session, r.rink))}">${esc(t("bookBtn"))}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>` : ""}
-        ${busyOf(r) ? `<span class="busy busy-${busyOf(r).level}"><i></i>${esc(t("busy_" + busyOf(r).level))}</span>` : ""}
+        ${spotsOf(r) ? `<span class="busy busy-${spotsOf(r).level}" title="${esc(t("spAsOf", checkedAt()))}"><i></i>${esc(spotsOf(r).text)}</span>` : busyOf(r) ? `<span class="busy busy-${busyOf(r).level}"><i></i>${esc(t("busy_" + busyOf(r).level))}</span>` : ""}
         <span class="more"><i class="chev"></i>${isOpen ? t("less") : esc(t("more"))}</span>
       </div>
       ${isOpen ? detailsHTML(r, r.dateObj) : ""}
