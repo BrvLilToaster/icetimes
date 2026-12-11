@@ -120,6 +120,7 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px s
 .summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 12px; }
 .summary h2 { font: 700 26px/1.1 var(--font-display); margin: 0; }
 .summary p { margin: 0; color: var(--muted); font-size: 14px; }
+.fsnote { font-size: 14px; margin: 0 0 12px; }
 .notice { color: var(--muted); border-left: 3px solid var(--warn); padding: 2px 0 2px 10px; font-size: 13px; margin: 0 0 12px; }
 .list { display: grid; gap: 8px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--c, var(--accent)); border-radius: 8px; padding: 12px 14px; display: grid; grid-template-columns: 96px 1fr auto; gap: 4px 14px; align-items: start; }
@@ -480,6 +481,8 @@ const CITY_LINKS = {"Calgary": "https://www.calgary.ca/parks-rec-programs/drop-i
 const PRIVATE_LINKS = {};
 // Last date each city's captured schedule is known to cover.
 const VALID_TO = {"Calgary": "2027-03-31"};
+/* Figure skating rules per rink (coaching, rentals, note, ages); written by tools/build_seo.py from its FS_RINK table. */
+/*FSRULES*/const FS_RULES = {"Britannia Rink": ["No lessons", "No", "Jumps, spins & field moves; no pairs. Check in within 5 min of the start", "19+"], "Hillcrest Rink": ["No lessons", "No", "Jumps, spins & field moves; no pairs. Check in within 5 min of the start", "8+"], "Killarney Rink": ["No lessons", "No", "Jumps, spins & field moves; no pairs. Check in within 5 min of the start", "8+"], "Trout Lake Rink": ["No lessons", "No", "Jumps, spins & field moves; no pairs. Check in within 5 min of the start", "8+"], "Kitsilano Rink": ["No lessons", "No", "Jumps, spins & field moves; no pairs. Check in within 5 min of the start", "8+"], "Cloverdale Sport & Ice Complex": ["", "", "Figure skates; music and space are shared", ""], "Newton Arena": ["Registered coaches OK (kids & youth sessions, up to 3 skaters each)", "", "Helmets required for kids & youth; music shared", ""], "North Surrey Sport & Ice Complex": ["", "", "Figure skates; music and space are shared", ""], "Surrey Sport & Leisure Complex": ["Registered coaches OK (kids & youth sessions, up to 3 skaters each)", "", "Helmets required for kids & youth; music shared", ""], "Centennial Arena": ["", "Yes", "", ""], "Queen's Park Arena": ["", "No", "", ""], "Chilliwack Coliseum": ["", "No", "", ""], "Canlan Ice Sports North Shore": ["", "", "All ages and skill levels", ""]}/*/FSRULES*/
 const WEEKLY = ["Calgary"];
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -489,7 +492,8 @@ const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov
    for a date, those sessions replace the weekly pattern, so one-off changes and cancellations show correctly. */
 let DATA = SNAPSHOT.concat(LIVE.rows);
 const liveCovers = (r, iso) => LIVE.cover.some(c => c.rink === r.rink && c.types.includes(r.type) && iso >= c.from && iso <= c.to && !(c.privOnly && !r.priv));
-const onDate = (r, iso, dow) => r.date ? r.date === iso : r.day === dow && !liveCovers(r, iso);
+/* "pre" rows are dated sessions copied ahead from a booking page; once the live check covers that day, the live rows win. */
+const onDate = (r, iso, dow) => r.date ? r.date === iso && !(r.pre && liveCovers(r, iso)) : r.day === dow && !liveCovers(r, iso) && !(r.off && iso >= r.off[0] && iso <= r.off[1]);
 /* Gender restriction, read from the session name and ages, so new weekly data is tagged automatically. */
 function genderOf(r) {
   const t = (r.session + " " + r.ages).toLowerCase();
@@ -618,6 +622,11 @@ function mapSVG(r) {
       <rect width="${sb.toFixed(1)}" height="3.5" rx="1.5" y="2" fill="var(--ink)"/><text x="${(sb + 7).toFixed(1)}" y="9" font-size="11.5" font-weight="600" fill="var(--ink)">${step} km</text></g>
   </svg>`;
 }
+function fsRules(r) {
+  const x = r.type === "Figure Skating" && FS_RULES[r.rink]; if (!x) return "";
+  const [coach, rent, note, ages] = x;
+  return [!r.ages && ages ? t("fsAges", ages) : "", note, coach === "No lessons" ? t("fsNoLessons") : coach, rent === "No" ? t("fsNoRent") : rent === "Yes" ? t("fsRent") : ""].filter(Boolean).join(" · ");
+}
 function detailsHTML(r, date) {
   const dateTxt = dateFmt(date, { weekday: "long", month: "short", day: "numeric" });
   const same = DATA.filter(x => x.rink === r.rink && onDate(x, isoOf(date), r.day)).sort((a, b) => a.start - b.start);
@@ -636,6 +645,7 @@ function detailsHTML(r, date) {
         ${fact(t("fBooking"), esc(r.booking) + ` <a class="htb-link" data-track="how_to_book" href="${regionHelp(r)}" target="_blank" rel="noopener">${esc(t("htbCity", r.priv ? "Canlan" : r.city))}</a>`)}
         ${busyOf(r) ? fact(t("fBusy"), esc(t("busy_" + busyOf(r).level) + " · " + (busyOf(r).note || t("busySrc_" + busyOf(r).src)))) : ""}
         ${fact(t("fNotes"), esc(r.notes))}
+        ${fsRules(r) ? fact(t("fRules"), esc(fsRules(r)) + ` <a class="htb-link" data-track="fs_guide" href="/figure-skating/#guide">${esc(t("fsCompare"))}</a>`) : ""}
       </dl>
       <div class="btns">
         <a class="btn primary" data-track="directions" href="${gmaps(r, true)}" target="_blank" rel="noopener">${t("directions")}</a>
@@ -697,6 +707,7 @@ const L = {
   show7: "Show the next 7 days",
   few: (n, isToday, todayMode, wd) => `Only ${plural(n, "session", "sessions")} ${isToday ? (todayMode ? "left today" : "today") : "on " + wd} with these filters.`,
   todayDot: "Today · ", tomorrowDot: "Tomorrow · ", more: "Details & map", less: "Less", onNow: "On now", cancelled: "Cancelled on this date",
+  fRules: "Rink rules", fsGuide: "Figure skater? Compare rinks: ages, coaching and rentals →", fsCompare: "Compare rinks", fsAges: a => `Ages ${a}`, fsNoLessons: "No lessons", fsNoRent: "No skate rentals", fsRent: "Skate rentals available",
   fSession: "Session", fType: "Type", fFor: "For", fRink: "Rink", fAddress: "Address", fCost: "Cost", fBooking: "Booking", fNotes: "Notes",
   fBusy: "How busy", busy_quiet: "Usually quiet", busy_moderate: "Moderate", busy_busy: "Often busy", busy_fills: "Often fills up · book early",
   busySrc_regulars: "reported by regulars", busySrc_counts: "from sign-up counts",
@@ -764,6 +775,7 @@ const L = {
   show7: "Voir les 7 prochains jours",
   few: (n, isToday, todayMode, wd) => `Seulement ${plural(n, "séance", "séances")} ${isToday ? (todayMode ? (n === 1 ? "restante aujourd'hui" : "restantes aujourd'hui") : "aujourd'hui") : "le " + wd} avec ces filtres.`,
   todayDot: "Aujourd'hui · ", tomorrowDot: "Demain · ", more: "Détails et carte", less: "Moins", onNow: "En cours", cancelled: "Annulée à cette date",
+  fRules: "Règles de la patinoire", fsGuide: "Patineur artistique? Comparez les patinoires : âges, entraîneurs et location →", fsCompare: "Comparer les patinoires", fsAges: a => `${a} ans`, fsNoLessons: "Pas de leçons", fsNoRent: "Pas de location de patins", fsRent: "Location de patins offerte",
   fSession: "Séance", fType: "Type", fFor: "Pour", fRink: "Patinoire", fAddress: "Adresse", fCost: "Coût", fBooking: "Réservation", fNotes: "Remarques",
   fBusy: "Achalandage", busy_quiet: "Généralement calme", busy_moderate: "Modéré", busy_busy: "Souvent achalandé", busy_fills: "Souvent complet · réservez tôt",
   busySrc_regulars: "selon des habitués", busySrc_counts: "selon les inscriptions",
@@ -828,7 +840,7 @@ function buildTypeChips() {
   }
 }
 /* ---------- Location: one searchable list (Near me, All cities, each city with today's count; typing also finds areas and rinks) ---------- */
-const UNIT = "km", KM = [5, 10, 25, 50];
+const KM = [5, 10, 25, 50];
 let locAct = 0, locOpts = [];
 const RINK_CITY = {}; for (const r of DATA) RINK_CITY[r.rink] = r.city;
 function cityCounts() { const iso = isoToday(), dow = DAYS[new Date().getDay()], now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), m = {};
@@ -852,14 +864,14 @@ function buildLocList() {
   const pl = nearSel ? originPlace() : null;
   $("nearBox").hidden = !pl;
   if (pl) { $("nearFrom").textContent = t("distFrom", originName());
-    $("kmBtns").innerHTML = KM.map(k => `<button type="button" data-km="${k}" aria-pressed="${state.radius === k}">${k} ${UNIT}</button>`).join(""); }
+    $("kmBtns").innerHTML = KM.map(k => `<button type="button" data-km="${k}" aria-pressed="${state.radius === k}">${k} km</button>`).join(""); }
 }
 function pickLoc(o) {
   $("originHint").textContent = "";
   if (o.k === "near") { state.mode = "near"; locChanged(true); track("location_mode", { ice_label: "near me" });
     if (state.geo) { syncControls(); render(); closePop(); } else locate(false, true); return; }
   if (o.k === "place") { state.mode = "near"; state.origin = o.v; state.geo = null; state.originPicked = true; locChanged(true); $("locQ").value = "";
-    syncControls(); render(); track("filter_place", { ice_city: o.v, ice_label: state.radius + " " + UNIT }); closePop(); return; }
+    syncControls(); render(); track("filter_place", { ice_city: o.v, ice_label: state.radius + " km" }); closePop(); return; }
   state.mode = "city"; state.city = o.k === "all" ? "All" : o.v; locChanged(state.city !== "All"); $("locQ").value = "";
   syncControls(); render(); track("filter_city", { ice_city: state.city }); closePop();
 }
@@ -873,7 +885,7 @@ $("locQ").onkeydown = e => {
 };
 $("locList").onclick = e => { const li = e.target.closest("li[data-i]"); if (li) pickLoc(locOpts[+li.dataset.i]); };
 $("kmBtns").onclick = e => { const b = e.target.closest("[data-km]"); if (!b) return; state.radius = +b.dataset.km; locChanged(true);
-  syncControls(); render(); track("filter_radius", { ice_city: originName(), ice_label: state.radius + " " + UNIT }); closePop(); };
+  syncControls(); render(); track("filter_radius", { ice_city: originName(), ice_label: state.radius + " km" }); closePop(); };
 const PERIODS = [["pAny", 360, 1440], ["pMorning", 360, 720], ["pAfternoon", 720, 1020], ["pEvening", 1020, 1440]];
 function buildPeriodChips() {
   const box = $("periodChips"); box.innerHTML = "";
@@ -1026,7 +1038,8 @@ function render() {
   if (stale.length) notes.push(t("staleN", stale.join(", "), browse));
   if (last >= "2026-12-19" && first <= "2027-01-04") notes.push(t("holidayN"));
   if (sharedGone) { notes.unshift(t("shGone")); sharedGone = false; }
-  $("notices").innerHTML = notes.map(n => `<div class="notice">${esc(n)}</div>`).join("");
+  $("notices").innerHTML = notes.map(n => `<div class="notice">${esc(n)}</div>`).join("")
+    + (state.types.size === 1 && state.types.has("Figure Skating") && !state.favOnly ? `<p class="fsnote"><a data-track="fs_guide" href="/figure-skating/#guide">${esc(t("fsGuide"))}</a></p>` : "");
 
   if (!rows.length && state.favOnly) {
     $("list").innerHTML = `<div class="empty"><p class="et">${esc(t("favEmpty"))}</p><p>${esc(t("favHow"))}</p>${browse ? "" : `<button type="button" class="today-btn" id="weekBtn">${t("show7")}</button>`}</div>`;
