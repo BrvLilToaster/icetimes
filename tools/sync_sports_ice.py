@@ -55,6 +55,13 @@ def main():
     # each city's ice "published schedule ends" date follows index.html
     vm = re.search(r"const VALID_TO = \{(.*?)\};", s, re.S)
     body = re.sub(r'\s*"[^"]+\|ice":\s*"[^"]*",?', "", vm.group(1)).rstrip().rstrip(",")
+    # the sports finder has no dated (holiday) rows and can't pause weekly ones, so where index.html pauses a city's
+    # weekly ice for a holiday schedule, end that city's sports "schedule ends" date the day before, to show the notice
+    import datetime as _dt
+    for r in snap:
+        if r.get("off") and r.get("city"):
+            cut = (_dt.date.fromisoformat(r["off"][0]) - _dt.timedelta(days=1)).isoformat()
+            valid[r["city"]] = min(valid.get(r["city"], cut), cut)
     ice = ", ".join(f'"{c}|ice": "{d}"' for c, d in valid.items())
     s = s[:vm.start(1)] + f"{body},\n  {ice} " + s[vm.end(1):]
 
