@@ -24,6 +24,7 @@ import datetime as dt, html as htmllib, json, os, re, sys, zoneinfo
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
 CFG = ROOT / "tools" / "regions" / "edmonton.json"
 TZ = zoneinfo.ZoneInfo("America/Edmonton")
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
@@ -97,6 +98,33 @@ def cancel_note(dates):
     for d in sorted(set(dates)):
         by.setdefault(MON[d.month - 1], []).append(str(d.day))
     return ("Cancelled " + ", ".join(f"{m} {' & '.join(ds)}" for m, ds in by.items())) if by else ""
+
+
+def note_dates(note, today):
+    """'Cancelled Dec 21 & 28, Jan 4' (or 'Sept 7, Dec  25, Dec 26') -> dates still to come."""
+    out, mon = [], None
+    for tok in re.findall(r"[A-Z][a-z]{2}|\d{1,2}", note.replace("Cancelled", "")):
+        if tok in MON:
+            mon = tok
+        elif mon:
+            yr = today.year + (1 if MON.index(mon) + 1 < today.month - 6 else 0)
+            try:
+                d = dt.date(yr, MON.index(mon) + 1, int(tok))
+            except ValueError:
+                continue
+            if d >= today:
+                out.append(d)
+    return out
+
+
+def merge_cancel(note, dates, today):
+    """Add dates to a row's 'Cancelled ...' note, keeping any other note text."""
+    if not dates:
+        return note
+    m = re.match(r"(Cancelled [^;]*)(;.*)?$", note or "")
+    if m:
+        return cancel_note(note_dates(m.group(1), today) + dates) + (m.group(2) or "")
+    return cancel_note(dates) + ("; " + note if note else "")
 
 
 # ---------- City of Edmonton (weekly pattern from the City's schedule docs) ----------
@@ -245,6 +273,13 @@ def collect_edmonton_city(ctx, cfg, today):
     rows = parse_edm_weekly(docs["skate"], cfg, today, unknown) + parse_edm_weekly(docs["shinny"], cfg, today, unknown)
     if unknown:
         print(f"  City of Edmonton: arenas not on the page yet, skipped: {sorted(unknown)}", file=sys.stderr)
+    # "PROGRAMMING IS NOT OFFERED ON STATUTORY HOLIDAYS (No programming on Sept 7, ..., Dec 25, Dec 26)": cancel every
+    # City session on those days, plus New Year's Day (a statutory holiday the fall schedule ends just before).
+    stat = re.search(r"no program(?:ming|s) on ([^)]*)\)", head, re.I)
+    stat_days = note_dates(f"Cancelled {stat.group(1)}", today) if stat else []
+    stat_days += [dt.date(today.year + (1 if today.month >= 7 else 0), 1, 1)]
+    for r in rows:
+        r["notes"] = merge_cancel(r.get("notes", ""), [d for d in stat_days if d >= today and DAYS[d.weekday()] == r["day"]], today)
     dca = parse_edm_month(docs["dca"], cfg, today)
     if dca is None:
         dca = [r for r in cfg["snapshot"] if r["rink"] == "Downtown Community Arena" and r.get("date", "") >= today.isoformat()]
@@ -652,6 +687,179 @@ def collect_fortsask(ctx, cfg, today):
 
 # ---------- run ----------
 
+# ---------- St. Albert (dated sessions from the City's drop-in list, one page per day) ----------
+
+SA_BROWSE = "https://activity.stalbert.ca/cosa/public/category/browse/recdi"
+SA_SERVUS = ("Servus Place", "400 Campbell Rd, St. Albert", 53.6497, -113.6405)
+SA_KINEX = ("Kinex Arena", "Kinex Arena, St. Albert", 53.6356, -113.6370)
+SA_ADM = "Servus Place drop-in admission or membership"
+SA_DAYS = 14
+
+
+def sa_rink(loc, name):
+    """Location in St. Albert's list (or a rink named in the session title) -> (rink, address, lat, lon); None if not ice."""
+    if "kinex" in f"{loc} {name}".lower():
+        return SA_KINEX
+    if loc.strip().lower() == "leisure ice":
+        return ("Leisure Ice (Servus Place)",) + SA_SERVUS[1:]
+    if re.search(r"arena", loc, re.I):
+        return (f"{loc.strip()} (Servus Place)",) + SA_SERVUS[1:]
+    return None
+
+
+def sa_kind(name):
+    n = name.lower()
+    ages = (re.search(r"(\d{1,2}\s*-\s*\d{1,2}|\d{1,2}\+)", name) or [None])[0]
+    if "hockey" in n or "shinny" in n:
+        return "Drop-in Hockey", re.sub(r"\s*-\s*(players|goalies)\s*$", "", name, flags=re.I), (ages or "Adults"), "saBook"
+    if "stick" in n and "puck" in n:
+        return "Stick & Puck", name.replace(" Drop-In", ""), ("Preschool" if "preschool" in n else ages or "All ages"), "saDrop"
+    if "leisure ice" in n:
+        return "Public Skate", "Leisure Ice (open skating)", "All ages", "saDrop"
+    if "parent" in n or "tot" in n:
+        return "Family Skate", name, "Preschool with an adult", "saDrop"
+    if "adult" in n and "skat" in n:
+        return "Adult Public Skate", name, ages or "18+", "saDrop"
+    if "skat" in n:
+        return "Public Skate", name, "All ages", "saDrop"
+    return None
+
+
+def collect_stalbert(ctx, cfg, today):
+    import cosa
+    page = ctx.new_page()
+    tpl = cosa.browse_to_list(page, SA_BROWSE)
+    got = cosa.collect_days(page, tpl, today, SA_DAYS, dump=(lambda n, t: dump(f"stalbert_{n}", t)) if DEBUG else None)
+    page.close()
+    rows = {}
+    for d, items in got.items():
+        for name, a, b, loc, avail in items:
+            k = sa_kind(name)
+            rk = sa_rink(loc, name) if k else None
+            if not (k and rk):
+                continue
+            ty, se, ages, bk = k
+            key = (d, a, b, rk[0], ty, se)
+            free = rk[0] == "Kinex Arena" or "santa" in name.lower()
+            rows[key] = {"date": d.isoformat(), "day": DAYS[d.weekday()], "start": a, "end": b, "type": ty, "session": se,
+                         "rink": rk[0], "city": "St. Albert", "ages": ages, "cost": "Free" if free else SA_ADM,
+                         "booking": ("Book a player or goalie spot online (up to 7 days ahead)" if bk == "saBook" else
+                                     "Drop-in; no need to book"), "bk": "saFree" if free and bk != "saBook" else bk,
+                         "notes": "Goalies book a separate goalie spot" if ty == "Drop-in Hockey" else "", "address": rk[1],
+                         "priv": False, "link": "", **({"full": True} if avail == "full" else {})}
+            cfg["rinks"].setdefault(rk[0], [rk[2], rk[3]])
+    out = list(rows.values())
+    rinks = sorted({r["rink"] for r in out} | {r["rink"] for r in cfg.get("live", {}).get("rows", []) if r["city"] == "St. Albert"})
+    types = ["Public Skate", "Adult Public Skate", "Family Skate", "Stick & Puck", "Drop-in Hockey"]
+    cover = [{"rink": rk, "types": types, "from": today.isoformat(), "to": (today + dt.timedelta(days=SA_DAYS - 1)).isoformat()}
+             for rk in rinks]
+    return out, cover
+
+
+# ---------- Strathcona County / Sherwood Park (dated sessions from the County's public skating calendar) ----------
+
+SC_FEED = "https://www.trumba.com/calendars/skating.json"     # the calendar on strathcona.ca/.../skating-shinny-hockey
+SC_PAGE = "https://www.strathcona.ca/recreation-events/activities/skating-shinny-hockey/"
+SC_DAYS = 14
+SC_PLACES = [  # words in the event's location -> (rink, address, lat, lon)
+    ("millennium", ("Millennium Place", "2000 Premier Way, Sherwood Park", 53.5402, -113.2950)),
+    ("glen allan", ("Glen Allan Recreation Complex", "199 Georgian Way, Sherwood Park", 53.5297, -113.3140)),
+    ("ardrossan", ("Ardrossan Recreation Complex", "53360 Range Rd 214, Ardrossan", 53.5547, -113.1415)),
+    ("olympiette", ("Strathcona Olympiette Centre", "Strathcona Olympiette Centre, Sherwood Park", 53.5560, -113.3010)),
+    ("sherwood park arena", ("Sherwood Park Arena and Sports Centre", "2015 Oak St, Sherwood Park", 53.5535, -113.3065)),
+    ("broadmoor", ("Broadmoor Arena", "2100 Oak St, Sherwood Park", 53.5545, -113.3060)),
+    ("moyer", ("Moyer Recreation Centre", "Moyer Recreation Centre, Sherwood Park", 53.5390, -113.2870)),
+]
+SC_ADM = "Facility admission or Active Pass"
+
+
+def sc_kind(title):
+    t = title.lower()
+    if "ringette" in t:
+        return "Drop-in Hockey", "Ringette Shinny", "15+", "scBook"
+    if "shinny" in t or "hockey" in t:
+        return "Drop-in Hockey", "Shinny Hockey", "15+", "scBook"
+    if "stick" in t:
+        return "Stick & Puck", "Stick and Skate", "All ages", "scBook"
+    if "puck and play" in t:
+        return "Family Skate", "Puck and Play", "Up to 5 with an adult", "scDrop"
+    if "skill" in t:
+        return None                          # coached-style practice ice, not a drop-in skate
+    if "figure" in t:
+        return "Figure Skating", "Figure Skating", "All ages", "scDrop"
+    clean = re.sub(r"\s*[-–]\s*(free( skate)?|register on reconline)\s*$|\s+free$", "", title.strip(), flags=re.I).strip()
+    if "senior" in t or "55+" in t or "adult" in t:
+        return "Adult Public Skate", clean, "55+" if ("senior" in t or "55" in t) else "18+", "scDrop"
+    if "skat" in t:
+        return "Public Skate", clean, "All ages", "scDrop"
+    return None
+
+
+def sc_when(v):
+    """Trumba date-time ('2026-12-14T09:00:00' or with an offset) -> (date, minutes)."""
+    m = re.match(r"(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})", v or "")
+    return (dt.date.fromisoformat(m.group(1)), int(m.group(2)) * 60 + int(m.group(3))) if m else (None, None)
+
+
+def collect_strathcona(ctx, cfg, today):
+    # The feed returns ~200 events (about 5 days) per call: ask for the 14 days a few days at a time.
+    events, seen = [], set()
+    for k in range(0, SC_DAYS, 4):
+        start = (today + dt.timedelta(days=k)).strftime("%Y%m%d")
+        r = ctx.request.get(f"{SC_FEED}?startdate={start}&days=4", timeout=45000)
+        if r.status != 200:
+            raise RuntimeError(f"calendar feed: HTTP {r.status}")
+        dump(f"strathcona_{start}.json", r.text())
+        got = r.json()
+        if isinstance(got, dict):
+            got = got.get("events") or got.get("items") or []
+        for ev in got:
+            key = (ev.get("eventID"), ev.get("startDateTime"))
+            if key not in seen:
+                seen.add(key)
+                events.append(ev)
+    last = today + dt.timedelta(days=SC_DAYS - 1)
+    rows, unknown = {}, set()
+    for ev in events:
+        title = htmllib.unescape(str(ev.get("title") or ev.get("eventTitle") or "")).strip()
+        d, a = sc_when(ev.get("startDateTime") or ev.get("startDate"))
+        d2, b = sc_when(ev.get("endDateTime") or ev.get("endDate"))
+        if not d or not (today <= d <= last):
+            continue
+        if d2 != d:
+            b = 1440
+        loc = re.sub(r"<[^>]+>", " ", htmllib.unescape(str(ev.get("location") or "")))
+        place = next((p for k, p in SC_PLACES if k in (loc + " " + title).lower()), None)
+        k = sc_kind(title)
+        if not k:
+            continue
+        if not place:
+            unknown.add(loc.strip()[:60])
+            continue
+        if ev.get("canceled") or re.search(r"\bcancel", title, re.I):
+            continue
+        ty, se, ages, bk = k
+        free = bool(re.search(r"\bfree\b", title, re.I))
+        if free and bk != "scBook":
+            bk = "scFree"
+        if "leisure pond" in title.lower():
+            se = "Leisure Pond Skating"
+        rows[(d, a, b, place[0], ty, se)] = {
+            "date": d.isoformat(), "day": DAYS[d.weekday()], "start": a, "end": b, "type": ty, "session": se,
+            "rink": place[0], "city": "Sherwood Park", "ages": ages, "cost": "Free" if free else SC_ADM,
+            "booking": ("Pre-book a time slot online (RecOnline), opens 7 a.m. up to 5 days ahead" if bk == "scBook"
+                        else "Free drop-in" if bk == "scFree" else "Drop-in with admission"), "bk": bk, "notes": "", "address": place[1],
+            "priv": False, "link": ""}
+        cfg["rinks"].setdefault(place[0], [place[2], place[3]])
+    if unknown:
+        print(f"  Strathcona County: locations not on the page yet, skipped: {sorted(unknown)}", file=sys.stderr)
+    out = list(rows.values())
+    rinks = sorted({r["rink"] for r in out})
+    types = ["Public Skate", "Adult Public Skate", "Family Skate", "Stick & Puck", "Drop-in Hockey", "Figure Skating"]
+    cover = [{"rink": rk, "types": types, "from": today.isoformat(), "to": last.isoformat()} for rk in rinks]
+    return out, cover
+
+
 def main():
     from playwright.sync_api import sync_playwright
     now = dt.datetime.now(TZ)
@@ -676,7 +884,8 @@ def main():
             except Exception as e:
                 failed.append(city)
                 print(f"{city}: FAILED ({e}); kept the times already on the page", file=sys.stderr)
-        for city, fn in [("Leduc", collect_leduc), ("Beaumont", collect_beaumont)]:
+        for city, fn in [("Leduc", collect_leduc), ("Beaumont", collect_beaumont), ("St. Albert", collect_stalbert),
+                         ("Sherwood Park", collect_strathcona)]:
             try:
                 rows, c = fn(ctx, cfg, today)
                 live_rows += rows; cover += c
@@ -692,7 +901,7 @@ def main():
     if DEBUG:
         for r in sorted(live_rows, key=lambda r: (r["date"], r["start"])):
             print(f"   {r['date']} {r['start']//60}:{r['start']%60:02d}-{r['end']//60}:{r['end']%60:02d} {r['rink'][:24]:24} {r['type']:18} {r['session']}")
-    if len(failed) == 5:
+    if len(failed) == 7:
         print("Nothing collected; leaving the Edmonton page unchanged.", file=sys.stderr)
         sys.exit(1)
     live_rows.sort(key=lambda r: (r["date"], r["start"], r["rink"]))
