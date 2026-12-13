@@ -363,6 +363,60 @@ document.querySelectorAll('.fsday').forEach(function(d){var t=d.nextElementSibli
 b.forEach(function(x){x.onclick=function(){go(x.dataset.fsg)}});})();</script>"""
 
 
+def hockey_body(rs, base, nr, nc, when, more):
+    """The drop-in hockey page: what people search for ("drop in hockey vancouver", "...surrey", "shinny near me") answered in plain text."""
+    def first_cost(c):
+        m = re.search(r"\$(\d+(?:\.\d\d)?)", c or "")
+        return float(m.group(1)) if m else None
+    pub = sorted(x for x in (first_cost(r["cost"]) for r in base if not r.get("priv")) if x)
+    prv = sorted(x for x in (first_cost(r["cost"]) for r in base if r.get("priv")) if x)
+    rng = lambda xs: (f"${xs[0]:.0f}" if round(xs[0]) == round(xs[-1]) else f"${xs[0]:.0f}–${xs[-1]:.0f}") if xs else ""
+    fam = sum(1 for r in rs if "family" in r["session"].lower() or "parent" in r["session"].lower())
+    by = defaultdict(list)
+    for r in rs:
+        by[r["city"]].append(r)
+    for r in base:
+        by.setdefault(r["city"], [])
+    cities = sorted(by, key=lambda c: (-len(by[c]), c))
+    top = ", ".join(f"{c} ({len(by[c])})" for c in cities[:4] if by[c])
+    sections = []
+    for c in sorted(by):
+        rinks = sorted({r["rink"] for r in base if r["city"] == c})
+        n = len(by[c])
+        links = ", ".join(f'<a href="/places/{slug(rk)}/">{e(rk)}</a>' for rk in rinks)
+        sections.append(f'<h3>Drop-in hockey in {e(c)}</h3><p>{n} session{"s" if n != 1 else ""} in the next 7 days at {links}. '
+                        f'<a href="/{slug(c)}/">{e(c)} skating &amp; hockey schedule →</a></p>')
+    faq = [
+        ("Where can I play drop-in hockey in Vancouver and the Lower Mainland?",
+         f"There are {len(rs)} drop-in hockey and shinny sessions in the next 7 days at {nr} rinks in {nc} cities. "
+         f"The most are in {top}. City rinks run adult, older-adult (55+, 60+, 65+), women's and family hockey; private rinks such as Canlan run shinny too."),
+        ("How much does drop-in hockey cost?",
+         (f"At city rinks a session is usually {rng(pub)}" + (f"; private rinks charge about {rng(prv)}" if prv else "") +
+          ". Goalies often play free. Each session on this page lists its own price.")),
+        ("Do I have to book drop-in hockey ahead?",
+         "Usually, yes. Most city rinks let you sign up online ahead of time, and sessions often fill: Surrey opens sign-up 72 hours before, "
+         "and Richmond opens the Monday a week before. If a session isn't full you can often pay at the door. See How to book for each city."),
+        ("What gear do I need?",
+         "Adult drop-in hockey usually needs full hockey gear, including a helmet. Rules vary by rink and session, so check each session's notes; family and parent-and-child sessions are more relaxed."),
+        ("What is shinny?",
+         "Shinny is casual pick-up hockey: no teams, no referees and no score kept. Most cities call it drop-in hockey."),
+    ]
+    if fam:
+        faq.insert(4, ("Is there drop-in hockey for kids and families?",
+                       f"Yes: {fam} family or parent-and-child hockey sessions in the next 7 days, mostly at city rinks. Look for “Family” in the session name."))
+    faq_html = "".join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in faq).replace("See How to book", 'See <a href="/how-to-book/">How to book</a>')
+    faq_ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}, ensure_ascii=False)
+    return (f'<p class="lead">Every drop-in hockey and shinny session at city and private rinks across Vancouver and the Lower Mainland, in one list: '
+            f'<b>{len(rs)} sessions</b> in the next 7 days at {nr} rinks in {nc} cities, from Vancouver and Burnaby to Surrey, Richmond, the North Shore and the Fraser Valley. '
+            f'{when}, checked against official booking pages three times a day.</p>'
+            f'<a class="cta" href="/?type=Drop-in%20Hockey&amp;week=1">Find drop-in hockey near you →</a>'
+            f'<h2>Drop-in hockey times for the next 7 days</h2>{schedule_tables(rs, True)}'
+            f'<h2>Drop-in hockey by city</h2>{"".join(sections)}'
+            f'<h2>Drop-in hockey FAQ</h2>{faq_html}{more}'
+            f'<script type="application/ld+json">{faq_ld}</script>')
+
+
 def rink_list(base, rows):
     by = defaultdict(list)
     for r in base:
@@ -827,7 +881,11 @@ def main():
         h1 = f"{noun} in Vancouver & the Lower Mainland"
         bycity = {c: sum(r["city"] == c for r in rs) for c in {r["city"] for r in base}}
         citylist = " ".join(f'<li><a href="/{slug(c)}/">{e(c)}</a> <span class="muted">({n})</span></li>' for c, n in sorted(bycity.items()))
-        if t == "Figure Skating":
+        if t == "Drop-in Hockey":
+            title = "Drop-in Hockey Vancouver & Lower Mainland – Shinny Times This Week | Open Ice Finder"
+            h1 = "Drop-in hockey in Vancouver & the Lower Mainland"
+            body = hockey_body(rs, base, nr, nc, when, more)
+        elif t == "Figure Skating":
             title = "Figure Skating Practice Ice in Vancouver & the Lower Mainland – Drop-in Freestyle Times This Week | Open Ice Finder"
             desc = (f"Drop-in figure skating practice ice today ({td.strftime('%a, %b')} {td.day}): {nt} session{'s' if nt != 1 else ''}. "
                     f"All {len(rs)} figure skating sessions in the next 7 days at {nr} rinks in {nc} cities, for adults, kids and youth, "
