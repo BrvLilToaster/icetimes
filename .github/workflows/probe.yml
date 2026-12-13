@@ -1,0 +1,28 @@
+name: Probe Alberta sources (temporary)
+on:
+  push:
+    branches: [probe-ab-dec13]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -q playwright==1.49.1 pdfplumber==0.11.4
+          python -m playwright install --with-deps chromium
+      - name: Calgary collector (test)
+        continue-on-error: true
+        env:
+          COLLECT_DEBUG: debug
+        run: python3 tools/collect_calgary.py && python3 tools/build_region.py calgary
+      - name: Probe
+        continue-on-error: true
+        run: python3 tools/probe_alberta.py
+      - run: cp tools/regions/calgary.json debug/ || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe
+          path: debug/
