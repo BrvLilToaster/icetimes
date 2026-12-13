@@ -1,0 +1,1140 @@
+<!DOCTYPE html><html><head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>Arena Activities - City of Leduc</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="">
+    <meta name="apple-mobile-web-app-title" content="City of Leduc">
+    <meta name="application-name" content="City of Leduc">
+
+        <!-- Tab icon -->
+        
+
+        <link rel="shortcut icon" href="/Leduc/">
+        <link rel="icon" type="image/png" href="/Leduc/" sizes="192x192">
+        <link rel="apple-touch-icon" href="/Leduc/" sizes="180x180">
+
+        <!-- Style Sheets-->
+        <link rel="stylesheet" href="/themes/Content/jquery-ui/css/jquery-ui-1.13.2.min.css">
+        <link rel="stylesheet" href="/themes/Content/bootstrap/css/bootstrap.min.css">
+        <link rel="stylesheet" href="/themes/Content/css/Site.css">
+	<link rel="stylesheet" href="/themes/Content/datatables/css/datatables.min.css"> <!--https://datatables.net/download/index-->
+        <link rel="stylesheet" href="/themes/Content/fontawesome/css/all.min.css">
+	<link rel="stylesheet" href="/themes/Content/css/bootstrap-datepicker3.min.css">
+
+<style>
+    .bg1 { background-color: #8B0F04 !important; }
+    .f1 { color: rgba(255,255,255,1) !important; }
+    a.bg1:hover, input.bg1:hover, button.bg1:hover { background-color: #000 !important; }
+    a.f1:hover, input.f1:hover, button.f1:hover { color: rgba(255,255,255,1) !important; }
+    .bg2 { background-color: #000 !important; }
+    .f2 { color: rgba(255,255,255,1) !important; }
+    a.bg2:hover, input.bg2:hover { background-color: #8B0F04 !important; }
+    a.f2:hover, input.f2:hover { color: rgba(255,255,255,1) !important; }
+    .bgAlert { background-color: #8B0F04 !important; }
+    .fAlert { color: #fff !important; }
+    .bgHome1 { background-color: #8B0F04 !important; }
+    .fHome1 { color: #fff !important; }
+    .bgHome2 { background-color: #8B0F04 !important; }
+    .fHome2 { color: #fff !important; }
+    .bgHome3 { background-color: #8B0F04 !important; }
+    .fHome3 { color: #fff !important; }
+    .bgHome4 { background-color: #8B0F04 !important; }
+    .fHome4 { color: #fff !important; }
+    .bgHome5 { background-color: #8B0F04 !important; }
+    .fHome5 { color: #fff !important; }
+    .bgHome6 { background-color: #000 !important; }
+    .fHome6 { color: #000 !important; }
+    .bgNav { background-color: #8B0F04 !important; }
+    .fNav { color: #000 !important; }
+</style>  
+
+        <!--Site Scripts-->
+        <script type="text/javascript" src="/Scripts/jquery-3.6.0.min.js"></script>
+        <script type="text/javascript" src="/Scripts/MicrosoftAjax.js"></script>
+        <script type="text/javascript" src="/Scripts/MicrosoftMvcAjax.js"></script>
+        <script type="text/javascript" src="/Scripts/MicrosoftMvcValidation.js"></script>
+        <script type="text/javascript" src="/Scripts/inzUtils.js"></script>
+        <script type="text/javascript" src="/Scripts/daterangevalidator.js"></script>
+        <script type="text/javascript" src="/Scripts/mustmatchvalidator.js"></script>
+        <script type="text/javascript" src="/Scripts/CascadingDropDownList.js"></script>
+        <script type="text/javascript" src="/Scripts/remotevalidator.js"></script>
+        <script type="text/javascript" src="/Scripts/creditcardvalidator.js"></script>
+        <script type="text/javascript" src="/themes/Content/jquery-ui/js/jquery-ui-1.13.2.min.js"></script>
+	<script type="text/javascript" src="/themes/Content/datatables/js/datatables.min.js"></script> <!--https://datatables.net/download/index-->
+	<script type="text/javascript" src="/themes/Content/datatables/js/dom-checkbox.js"></script>  <!--https://datatables.net/plug-ins/sorting/custom-data-source/dom-checkbox-->
+	
+        <!-- Check for unsupported Browsers -->
+        <script type="text/javascript" src="/themes/Content/css/Unsupported.js"></script>
+
+        <script></script>
+        <script></script>
+        
+
+    
+        
+    </head>
+    
+    <body>
+<div id="Unsupported" style="display:none">
+    <div class="container">
+        <div class="row justify-content-md-center">
+            <div class="col-6">
+                <div class="card my-4" style="font-family:sans-serif;">
+                    <div class="card-header text-dark bg-warning">
+                        <h4><i class="fal fa-exclamation-triangle"></i> Browser Unsupported</h4>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">This browser is unsupported, please try again with a different browser</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+        <div id="MainBody">
+            <div class="d-flex flex-column min-vh-100">  
+
+        
+    
+
+        
+    
+                
+
+
+<div class="">
+
+
+
+
+<nav class="navbar navbar-expand-lg bgNav p-0" id="navbar">
+    <div class="container-fluid p-0">
+        <button class="navbar-toggler bg1 f1" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo03" aria-controls="navbarTogglerDemo03" aria-expanded="false" aria-label="Toggle navigation">
+            <i class="fal fa-bars"></i>
+        </button>
+        <a class="navbar-brand d-md-block d-lg-none d-xl-none" href="/Leduc/public">
+            <div class="img-float mx-2 h-100">
+                <span class="helper"></span>
+ <img src="/Leduc/LiveLeduc_WhiteLogo.jpg" class="img-fluid logo" alt="logo" id="mobileLogo">             </div>
+        </a>
+        <div class="collapse navbar-collapse" id="navbarTogglerDemo03">
+            <ul class="navbar-nav me-auto mb-0">
+                        <li class="nav-item nav-canvas d-none d-lg-block">
+                            <a class="nav-link link-fixed bg1 f1 p-3" data-bs-toggle="offcanvas" href="#offCanvasCat" role="button" aria-controls="offCanvasCat" title="Services">
+                                <i class="fal fa-bars"></i>
+                                <h5>Services</h5>
+                            </a>
+                        </li>
+                <a class="navbar-brand d-none d-lg-block" href="/Leduc/public">
+                    <div class="img-float h-100 mx-2">
+                        <span class="helper"></span>
+ <img src="/Leduc/LiveLeduc_WhiteLogo.jpg" class="img-fluid logo" alt="logo" id="deskLogo">                     </div>
+                </a>
+
+                <ul class="list-group bg1 f1 d-md-block d-lg-none d-xl-none">
+                    <li class="list-group-item">
+                        <a class="bg1 f1" href="/Leduc/public">
+                            <i class="fal fa-home-lg"></i>Home
+                        </a>
+                    </li>
+
+                        <li class="list-group-item">
+                            <a class="bg1 f1" href="/Leduc/public/Basket">
+                                <i class="fal fa-shopping-cart"></i>Cart
+                                <span class="basket-badge badge bg-light text-dark">0</span>
+                            </a>
+                        </li>
+                    
+
+                        <li class="list-group-item">
+                            <a class="bg1 f1" href="#!" data-bs-toggle="modal" data-bs-target="#CourseSearch">
+                                <i class="fal fa-search"></i>Courses
+                            </a>
+                        </li>
+
+                        <li class="list-group-item">
+                            <a class="bg1 f1" data-bs-toggle="collapse" href="#collapseCat" role="button" aria-expanded="false" aria-controls="collapseCat" id="CollapseCatBtn">
+                                <i class="fal fa-star"></i>Services<i class="fal fa-chevron-down float-end"></i>
+                            </a>
+                        </li>
+                            <div class="collapse" id="collapseCat">
+
+                                    <li class="list-group-item cat-1">
+                                        <a class="bg2 f2" href="/Leduc/public/category/browse/PUBLICDROPIN">
+                                            <i class="fal fa-star"></i>Drop-In Schedules
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item cat-2">
+                                        <a class="bg2 f2" href="/Leduc/public/category/browse/AQUATICS">
+                                            <i class="fal fa-star"></i>Aquatic Programs
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item cat-3">
+                                        <a class="bg2 f2" href="/Leduc/public/category/browse/FITWELL">
+                                            <i class="fal fa-star"></i>Fitness Programs
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item cat-4">
+                                        <a class="bg2 f2" href="/Leduc/public/category/browse/PROGRAMSACTIV">
+                                            <i class="fal fa-star"></i>Recreation Programs
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item cat-5">
+                                        <a class="bg2 f2" href="/Leduc/public/category/browse/FACILITYBOOK">
+                                            <i class="fal fa-star"></i>Facility Booking
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item cat-6">
+                                        <a class="bg2 f2" href="/Leduc/public/category/browse/UPCOMINGEVENTS">
+                                            <i class="fal fa-star"></i>Upcoming Events 
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item cat-7">
+                                        <a class="bg2 f2" href="/Leduc/public/category/browse/SEARCH">
+                                            <i class="fal fa-star"></i>Search
+                                        </a>
+                                    </li>
+                                    <li class="list-group-item cat-8">
+                                        <a class="bg2 f2" href="/Leduc/public/category/browse/LSCAMPS">
+                                            <i class="fal fa-star"></i>Plan Your Play at the LRC
+                                        </a>
+                                    </li>
+                                                            </div>
+                    <hr>
+                            <li class="list-group-item">
+                                <a class="bg1 f1" href="/Leduc/public/Logon/Logon">
+                                    <i class="fal fa-sign-in"></i>Login
+                                </a>
+                            </li>
+                    <hr>
+                </ul>
+            </ul>
+            
+            <ul class="navbar-nav nav-right">
+                    <li class="nav-item d-none d-lg-block">
+                        <a class="nav-link link-fixed bg1 f1 p-3" href="#!" data-bs-toggle="modal" data-bs-target="#CourseSearch" title="Courses">
+                            <i class="fal fa-search"></i>
+                            <h5>Courses</h5>
+                        </a>
+                    </li>
+                                                    <li class="nav-item d-none d-lg-block">
+                        <a class="nav-link link-fixed bg1 f1 p-3" aria-current="page" href="/Leduc/public/Basket" title="Cart">
+                            <i class="fal fa-shopping-cart"><span class="basket-badge badge bg-light text-dark">0</span></i>
+                            <h5>Cart</h5>
+                        </a>
+                    </li>
+                                        <li class="nav-item d-none d-lg-block">
+                            <a class="nav-link link-fixed bg1 f1 p-3" aria-current="page" href="/Leduc/public/Logon/Logon" title="Login">
+                                <i class="fal fa-sign-in"></i>
+                                <h5>Login</h5>
+                            </a>
+                        </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+<div class="offcanvas offcanvas-start bg2 f2" tabindex="-1" id="offCanvasCat" aria-labelledby="offCanvasCatLabel">
+    <div class="offcanvas-body p-0">
+        <ul class="nav-list list-group text-start">
+            <li class="list-group-item cat-0"><a href="/Leduc/public" class="bg2 f2"><i class="fal fa-home"></i>Home</a></li>
+
+                <li class="list-group-item cat-1"><a class="bg2 f2" href="/Leduc/public/category/browse/PUBLICDROPIN"><i class="fal fa-star"></i>Drop-In Schedules</a></li>
+                <li class="list-group-item cat-2"><a class="bg2 f2" href="/Leduc/public/category/browse/AQUATICS"><i class="fal fa-star"></i>Aquatic Programs</a></li>
+                <li class="list-group-item cat-3"><a class="bg2 f2" href="/Leduc/public/category/browse/FITWELL"><i class="fal fa-star"></i>Fitness Programs</a></li>
+                <li class="list-group-item cat-4"><a class="bg2 f2" href="/Leduc/public/category/browse/PROGRAMSACTIV"><i class="fal fa-star"></i>Recreation Programs</a></li>
+                <li class="list-group-item cat-5"><a class="bg2 f2" href="/Leduc/public/category/browse/FACILITYBOOK"><i class="fal fa-star"></i>Facility Booking</a></li>
+                <li class="list-group-item cat-6"><a class="bg2 f2" href="/Leduc/public/category/browse/UPCOMINGEVENTS"><i class="fal fa-star"></i>Upcoming Events </a></li>
+                <li class="list-group-item cat-7"><a class="bg2 f2" href="/Leduc/public/category/browse/SEARCH"><i class="fal fa-star"></i>Search</a></li>
+                <li class="list-group-item cat-8"><a class="bg2 f2" href="/Leduc/public/category/browse/LSCAMPS"><i class="fal fa-star"></i>Plan Your Play at the LRC</a></li>
+                    </ul>
+    </div>
+</div>
+<div class="offcanvas offcanvas-end bg2 f2" tabindex="-1" id="offCanvasUser" aria-labelledby="offCanvasUserLabel">
+    <div class="offcanvas-body p-0">
+        <ul class="nav-list list-group text-start">
+
+
+<li class="list-group-item"><a class="bg2 f2" href="/Leduc/members"><i class="fal fa-home-lg"></i>My Account</a></li>
+<li class="list-group-item"><a class="bg2 f2" href="/Leduc/members/Users/ChangePassword"><i class="fal fa-key"></i>My Password</a></li>
+
+
+    <li class="list-group-item"><a class="bg2 f2" href="/Leduc/members/Users/MyBaskets"><i class="fal fa-shopping-cart"></i>My Baskets</a></li>
+
+    <li class="list-group-item"><a class="bg2 f2" href="/Leduc/members/Memberships/MyMemberships"><i class="fal fa-id-card"></i>My Memberships</a></li>
+
+
+
+    <li class="list-group-item"><a class="bg2 f2" href="/Leduc/members/Users/MyCourses"><i class="fal fa-users-class"></i>My Courses</a></li>
+
+
+
+    <li class="list-group-item"><a class="bg2 f2" href="/Leduc/members/Bookings/Appointments"><i class="fal fa-calendar-check"></i>My Appointments</a></li>
+
+
+    <li class="list-group-item"><a class="bg2 f2" href="/Leduc/members/Accounts/OutstandingInvoices?Paging=False"><i class="fal fa-file-invoice-dollar"></i>My Outstanding Invoices</a></li>
+
+
+    <li class="list-group-item"><a class="bg2 f2" href="/Leduc/members/Users/BrowseGroups"><i class="fal fa-users"></i>My Groups</a></li>
+
+
+    <li class="list-group-item"><a class="bg2 f2" href="/Leduc/members/Profile/ViewProfiles"><i class="fal fa-file-alt"></i>My Forms</a></li>
+
+
+        </ul>
+    </div>
+</div>
+
+    <div class="banner" style="background: url('/Leduc/EntryEastBannerWide.jpg') no-repeat center; background-size: cover;">
+    </div>
+
+    <div class="alert w-100 text-center rounded-0 bgAlert fAlert">
+        <p></p><div data-olk-copy-source="MailCompose">Stay&nbsp;connected! Follow @leducrecreationcentre on Facebook and Instagram for updates, contests, and giveaways.&nbsp;</div>
+<div data-olk-copy-source="MailCompose">&nbsp;</div>
+<div>Winter Registration is happening for LRC Members Tues, Dec 8  and for the Public Thurs, Dec 10.  | Note: email confirmation receipts may take up to 2 hours.&nbsp;</div><p></p>
+    </div>
+
+<!-- Help Modal -->
+<div class="modal fade" id="HelpModal" tabindex="-1" aria-labelledby="HelpModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ContactModalLabel">Help</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div><div class="modal fade" id="CourseSearch" tabindex="-1" aria-labelledby="CourseSearchLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Course Search</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+<form action="/Leduc/public/category/courses" method="post"><input name="__RequestVerificationToken" type="hidden" value="ePzmaAroCjH-dD8EYRfS6MZyfKV8nDgy-l1CT-QPxXS1UvD4bVesRzb1TlKN0bZ3F_-PKuJbTi5Q6mLCxbq8M81nGgwS5h1ftf8PY6n8sv01">                    <div class="input-group mb-3">
+                        <input class="form-control" name="SearchText" type="text" placeholder="Courses by keyword or ID..." aria-label="Search" aria-describedby="button-addon2">
+                        <input type="hidden" name="DoSearch" value="true">
+                        <button class="btn bg1 f1" type="submit" id="button-addon2"><i class="fal fa-search"></i></button>
+                    </div>
+</form>            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>    <div class="modal fade" id="CourseSearch" tabindex="-1" aria-labelledby="CourseSearchLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLabel">Course Search</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+<form action="/Leduc/public/category/courses" method="post"><input name="__RequestVerificationToken" type="hidden" value="omiBwqaI4iCtUz02_VpZc5EBz5v_deN1DPjzVEmb-JqDvsbDNJ1OpfugtuwRQarbga0sinbibRB9EkJP6RdLM0bKUAV8VHIi80h53rFj8Fk1">                    <div class="input-group mb-3">
+                        <input class="form-control" name="SearchText" type="text" placeholder="Courses by keyword or ID..." aria-label="Search" aria-describedby="button-addon2">
+                        <input type="hidden" name="DoSearch" value="true">
+                        <button class="btn bg1 f1" type="submit" id="button-addon2"><i class="fal fa-search"></i></button>
+                    </div>
+</form>            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+    <div class="container-xxl container-mobile my-4" id="RenderedBody">
+        <div class="row justify-content-md-center">
+            
+
+
+
+    <div class="col-12 d-none d-md-block" id="_Breadcrumbs">
+        <div class="btn-group flex-wrap btn-breadcrumb mb-3">
+            <a class="btn btn-secondary" href="/Leduc/public"><i class="fal fa-home-lg"></i>&nbsp;Home</a>
+                            <a class="btn btn-secondary" href="/Leduc/public/category/browse/PUBLICDROPIN">Drop-In Schedules</a>
+                                <span class="btn btn-secondary disabled">Arena Activities</span>
+        </div>
+    </div>
+
+
+<div class="col-12" id="ClassList">
+    <div class="card mb-4">
+        <div class="card-header bg1 f1">
+            <h2>Arena Activities</h2>
+        </div>
+
+    <div class="card-body">
+        <p class="card-text"></p><p>Hit the ice and enjoy a variety of skating opportunities for all ages, skill levels, and abilities! From Family Fun Skates to shinny, stick &amp; puck, and more, it is all about having fun and staying active. Drop-in access is included with membership or paid daily admission.</p>
+<p><strong>ARENA ACTIVITY SCHEDULE</strong></p>
+<ul>
+<li><strong data-olk-copy-source="MailCompose">&nbsp;</strong>Try something new and explore all the activities available.
+<ul>
+<li><a title="Fall Drop-In Schedule" href="https://www.leduc.ca/wp-content/uploads/2026/08/Drop-In-Arena-Schedule.pdf">Fall Drop-In Schedule</a></li>
+<li><a href="https://www.leduc.ca/wp-content/uploads/2026/12/2027_CityofLeduc_Arena-Schedule.pdf">Winter Drop-In Schedule</a></li>
+</ul>
+</li>
+</ul>
+<p><strong>RESERVATIONS:</strong>&nbsp;Pre-book your spot 73 hours in advance through the Live Leduc Mobile APP or by calling Guest Services.&nbsp; All spots are open for reservation. (Shinny and all Stick &amp; Puck opportunities are applicable).</p>
+<p><strong>IMPORTANT INFORMATION</strong></p>
+<ul>
+<li>Wristbands and skates are required to be worn on the ice during all skating drop-in activities.</li>
+<li>All skaters 12 years old and under are required to wear a CSA certified helmet.</li>
+<li>All arena drop-in opportunities that require Active Participation require children to sign in at Guest Services at the same time as their supervisor.</li>
+<li>Some activities have participant limits and one hour check-in times. Please check the individual activity descriptions for details.</li>
+<li>Before participating, please review the respective guidelines below.
+<ul>
+<li><a href="https://www.leduc.ca/wp-content/uploads/2025/09/2025_LRC_ConditionsOfUse.pdf">LRC Conditions of Use</a></li>
+<li><a href="https://www.leduc.ca/wp-content/uploads/2025/09/2025_ArenaDressingRoom_Etiquette.pdf">Arena Dressing Room Etiquette</a></li>
+<li><a href="https://www.leduc.ca/wp-content/uploads/2025/09/2025_PublicSkateGuidelines.pdf">Public Skate Guidelines</a></li>
+<li><a href="https://www.leduc.ca/wp-content/uploads/2025/09/2025_ShinnyGuidelines.pdf">Shinny Guidelines</a></li>
+<li><a href="https://www.leduc.ca/wp-content/uploads/2025/09/2025_StickAndPuckGuidelines.pdf">Stick &amp; Puck Guidelines</a></li>
+</ul>
+</li>
+</ul>
+<div id="Signature">
+<p><strong>Learn More About the&nbsp;</strong><a href="https://www.leduc.ca/community/parks-recreation/leduc-recreation-centre">Aspen Custom Trailers, Chemco, Wilhauk Beef Jerky and Alexandra Arena.</a><a href="https://www.leduc.ca/community/parks-recreation/leduc-recreation-centre">&nbsp;</a></p>
+</div><p></p>
+    </div>
+
+
+
+    </div>
+</div>
+
+
+
+<div class="col-12" id="_ClassTimetableList">
+    <div class="card">
+        <div class="card-header bg1 f1">
+            <h2 id="results"><i class="fal fa-calendar-alt d-inline-block"></i> Sun, Dec-13</h2>
+        </div>
+        <div class="card-body">
+
+
+
+
+            <div class="d-none d-lg-block">
+                <div class="btn-group flex-wrap mb-4 w-100" role="group" aria-label="Basic example">
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-06&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm bg1 f1  me-1"><i class="fal fa-chevron-double-left d-inline-block"></i> Previous Week</a>
+                                            <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-13&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary active">Today</a>
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-14&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary ">Tomorrow</a>
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-15&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary ">Tue</a>
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-16&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary ">Wed</a>
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-17&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary ">Thu</a>
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-18&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary ">Fri</a>
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-19&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary ">Sat</a>
+                                            <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-20&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm bg1 f1  ms-1">Next Week <i class="fal fa-chevron-double-right d-inline-block"></i></a>
+                </div>
+            </div>
+
+            <div class="d-lg-none">
+                    <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-06&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm bg1 f1  float-start mb-4"><i class="fal fa-chevron-double-left d-inline-block"></i> Previous Week</a>
+                                    <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-20&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm bg1 f1  float-end mb-4">Next Week <i class="fal fa-chevron-double-right d-inline-block"></i></a>
+                <div class="btn-group flex-wrap mb-4 w-100" role="group" aria-label="Basic example">
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-13&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary active">Today</a>
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-14&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary ">Tomorrow</a>
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-15&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary ">Tue</a>
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-16&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary ">Wed</a>
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-17&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary ">Thu</a>
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-18&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary ">Fri</a>
+                        <a href="/Leduc/public/Category/ClassList?CategoryGUID=bc7e0d80-3a19-45f6-97af-7b663b8f39f3&amp;StartDate=2026-12-19&amp;Participant=00000000-0000-0000-0000-000000000000" class="btn btn-sm btn-secondary ">Sat</a>
+                </div>
+            </div>
+            <div class="messages clearfix">
+
+
+
+            </div>
+            <div id="JumpTo">
+                
+
+    <script>
+        $(document).ready(function() {
+            $("#ParticipantClassBookingModal").on("show.bs.modal", function(event) {
+                var button = $(event.relatedTarget);
+
+                //Update the forms in the modal with the search parameters.
+                $("#ParticipantClassBookingModal #class-guid").val(button.data("class-guid"));
+                $("#ParticipantClassBookingModal #class-instance-guid").val(button.data("class-instance-guid"));
+                $("#ParticipantClassBookingModal #class-start-date-time").val(button.data("class-start-date-time"));
+            });
+        });
+    </script>
+    <div class="d-lg-none">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4>Everybody Gets to Play - FREE Skate</h4>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        <span class="class-label">
+                            <i class="fal fa-calendar-alt"></i> 
+                            Date:
+                        </span>
+                        Sun, Dec-13
+                    </p> 
+                    <p class="card-text">
+                        <span class="class-label">
+                            <i class="fal fa-clock"></i> 
+                            Time:
+                        </span>
+                        1:30 PM - 3:30 PM
+                        <span class="text-muted d-duration">(120 mins)</span>
+                    </p>
+                                            <p class="card-text d-location">
+                            <span class="class-label">
+                                <i class="fal fa-map-marker"></i>
+                                Location:
+                            </span>
+Alexandra Arena                        </p>
+
+
+
+                <p class="card-text">
+                    <span class="class-label">
+                        <i class="fal fa-hashtag"></i>
+                        Spaces:
+                    </span>
+1000
+                </p>
+
+                </div>
+				<div class="card-footer">
+                        <span class="btn btn-secondary btn-sm mb-1 disabled btn-block">Unavailable</span>
+
+                        <button type="button" class="btn btn-sm btn-info mb-1" data-bs-toggle="modal" data-bs-target="#classListInfo" data-class-name="Everybody Gets to Play - FREE Skate" data-class-image="" data-class-description="Join in on this FREE public skating time from 1 - 3 p.m. This free event has been made possible through funding provided by Everybody Gets to Play™ Leduc.
+ 
+Equipment requirements for children 12 and under: CSA certified helmet" data-class-date="Sun, Dec-13" data-class-time="1:30 PM - 3:30 PM" data-class-spaces="1000" data-class-staff="" data-class-location="                                            <p class=&quot;card-text&quot;>
+                                                <span class=&quot;class-label&quot;>
+                                                    <i class=&quot;fal fa-map-marker&quot;></i>
+                                                    Location:
+                                                </span>
+Alexandra Arena                                            </p>
+" data-class-venue="                                            <p class=&quot;card-text&quot;>
+                                                <span class=&quot;class-label&quot;>
+                                                    <i class=&quot;fal fa-map-marker-alt&quot;></i>
+                                                    Venue:
+                                                </span>
+Alexandra Park                                            </p>
+">
+                            More Info
+                        </button>
+
+                    
+                    <a class="btn btn-secondary btn-sm mb-1" href="/Leduc/public/booking/classes/c6f50a28-dcbc-4b5b-986e-4386bebafecb" title="Search all Everybody Gets to Play - FREE Skate">View only Everybody Gets to Play - FREE Skate</a>
+				</div>
+			</div>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4>All Ages Stick &amp; Puck</h4>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        <span class="class-label">
+                            <i class="fal fa-calendar-alt"></i> 
+                            Date:
+                        </span>
+                        Sun, Dec-13
+                    </p> 
+                    <p class="card-text">
+                        <span class="class-label">
+                            <i class="fal fa-clock"></i> 
+                            Time:
+                        </span>
+                        2:45 PM - 3:45 PM
+                        <span class="text-muted d-duration">(60 mins)</span>
+                    </p>
+                                            <p class="card-text d-location">
+                            <span class="class-label">
+                                <i class="fal fa-map-marker"></i>
+                                Location:
+                            </span>
+Chemco Arena                        </p>
+
+
+
+                <p class="card-text">
+                    <span class="class-label">
+                        <i class="fal fa-hashtag"></i>
+                        Spaces:
+                    </span>
+30
+                </p>
+
+                </div>
+				<div class="card-footer">
+                        <span class="btn btn-secondary btn-sm mb-1 disabled btn-block">Unavailable</span>
+
+                        <button type="button" class="btn btn-sm btn-info mb-1" data-bs-toggle="modal" data-bs-target="#classListInfo" data-class-name="All Ages Stick &amp; Puck" data-class-image="" data-class-description="<p>This open Stick &amp; Puck session welcomes participants of all ages to practice their skating, puck handling, and shooting skills in a non-structured environment. Children ages 7 and under must be accompanied on the ice by a supervisor 14 years of age or older.</p>
+<p>CAPACITY: Maximum of 30 participants.</p>
+<p>CHECK-IN: Participants are permitted check-in one hour prior to scheduled time at East Guest Services. Limited spots available for drop-in.</p>
+<p><span data-olk-copy-source=&quot;MailCompose&quot;>RESERVATIONS: Pre-book your spot 73 hours in advance through the Live Leduc Mobile APP or by calling Guest Services.&nbsp; All spots are open for reservation. </span>30 spots available for pre-book.</p>
+<p>EQUIPMENT REQUIREMENTS FOR CHILDREN (AGES 17 AND UNDER): CSA certified helmet with full face mask, skates, neck guard, hockey pants, support cup, hockey gloves, shin/elbow/shoulder pads, regulation hockey stick.</p>
+<p>EQUIPMENT REQUIREMENTS FOR ADULTS: CSA certified hockey helmet, skates, and gloves.</p>" data-class-date="Sun, Dec-13" data-class-time="2:45 PM - 3:45 PM" data-class-spaces="30" data-class-staff="" data-class-location="                                            <p class=&quot;card-text&quot;>
+                                                <span class=&quot;class-label&quot;>
+                                                    <i class=&quot;fal fa-map-marker&quot;></i>
+                                                    Location:
+                                                </span>
+Chemco Arena                                            </p>
+" data-class-venue="                                            <p class=&quot;card-text&quot;>
+                                                <span class=&quot;class-label&quot;>
+                                                    <i class=&quot;fal fa-map-marker-alt&quot;></i>
+                                                    Venue:
+                                                </span>
+Leduc Recreation Centre                                            </p>
+">
+                            More Info
+                        </button>
+
+                    
+                    <a class="btn btn-secondary btn-sm mb-1" href="/Leduc/public/booking/classes/dd67dfd3-8133-4c26-8013-ea42735a819f" title="Search all All Ages Stick &amp; Puck">View only All Ages Stick &amp; Puck</a>
+				</div>
+			</div>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h4>Child Stick &amp; Puck</h4>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">
+                        <span class="class-label">
+                            <i class="fal fa-calendar-alt"></i> 
+                            Date:
+                        </span>
+                        Sun, Dec-13
+                    </p> 
+                    <p class="card-text">
+                        <span class="class-label">
+                            <i class="fal fa-clock"></i> 
+                            Time:
+                        </span>
+                        4:00 PM - 5:00 PM
+                        <span class="text-muted d-duration">(60 mins)</span>
+                    </p>
+                                            <p class="card-text d-location">
+                            <span class="class-label">
+                                <i class="fal fa-map-marker"></i>
+                                Location:
+                            </span>
+Chemco Arena                        </p>
+
+
+
+                <p class="card-text">
+                    <span class="class-label">
+                        <i class="fal fa-hashtag"></i>
+                        Spaces:
+                    </span>
+30
+                </p>
+
+                </div>
+				<div class="card-footer">
+                        <span class="btn btn-secondary btn-sm mb-1 disabled btn-block">Unavailable</span>
+
+                        <button type="button" class="btn btn-sm btn-info mb-1" data-bs-toggle="modal" data-bs-target="#classListInfo" data-class-name="Child Stick &amp; Puck" data-class-image="" data-class-description="<p>Designed to enable school-aged children the opportunity to work on passing, puck control and skating skills. This is a children’s program for ages 6-11 and not intended for hockey teams.Children ages 7 and under must be actively supervised by a responsible person 14 years of age or older from the players bench. No adults are permitted on the ice.</p>
+<p>CAPACITY: Maximum of 30 participants.</p>
+<p>CHECK-IN: Participants are permitted check-in one hour prior to scheduled time at East Guest Services. Limited spots available for drop-in.<br /><br /><span data-olk-copy-source=&quot;MailCompose&quot;>RESERVATIONS: Pre-book your spot 72 hours in advance through the Live Leduc Mobile APP or by calling Guest Services.&nbsp; All spots are open for reservation.</span></p>
+<p>EQUIPMENT REQUIREMENTS: CSA certified hockey helmet with full face mask, skates, neck guard, hockey pants, support cup, hockey gloves, shin/elbow/shoulder pads, regulation hockey stick.</p>" data-class-date="Sun, Dec-13" data-class-time="4:00 PM - 5:00 PM" data-class-spaces="30" data-class-staff="" data-class-location="                                            <p class=&quot;card-text&quot;>
+                                                <span class=&quot;class-label&quot;>
+                                                    <i class=&quot;fal fa-map-marker&quot;></i>
+                                                    Location:
+                                                </span>
+Chemco Arena                                            </p>
+" data-class-venue="                                            <p class=&quot;card-text&quot;>
+                                                <span class=&quot;class-label&quot;>
+                                                    <i class=&quot;fal fa-map-marker-alt&quot;></i>
+                                                    Venue:
+                                                </span>
+Leduc Recreation Centre                                            </p>
+">
+                            More Info
+                        </button>
+
+                    
+                    <a class="btn btn-secondary btn-sm mb-1" href="/Leduc/public/booking/classes/f99fd6e6-c949-4b30-8df1-01a13ba77b5c" title="Search all Child Stick &amp; Puck">View only Child Stick &amp; Puck</a>
+				</div>
+			</div>
+    </div>
+    <div class="d-none d-lg-block">
+        <div class="table-responsive">
+            <table class="table table-center-cells table-bordered table-striped">
+                <thead class="table-secondary">
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Class</th>
+
+
+                        <th class="d-location">Location</th>
+
+                        <th>&nbsp;</th>
+
+                        <th class="d-availability text-center">Availability</th>
+                    </tr>
+                </thead>
+                <tbody>
+                        <tr class="align-middle">
+                            
+<td class="table-secondary border-1 text-center">
+    Sun<br>
+    <span class="h2 m-0">13</span><br>
+    Dec
+</td>
+<td>1:30 PM - 3:30 PM
+    <br><span class="text-muted d-duration">120 mins</span>
+</td>
+<td>
+    <a class="text-dark" href="/Leduc/public/booking/classes/c6f50a28-dcbc-4b5b-986e-4386bebafecb" title="Search all Everybody Gets to Play - FREE Skate">Everybody Gets to Play - FREE Skate</a>
+      
+</td>
+
+
+<td class="d-location">
+Alexandra Arena</td>
+
+<td>
+        <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#classListInfo" data-class-name="Everybody Gets to Play - FREE Skate" data-class-image="" data-class-description="Join in on this FREE public skating time from 1 - 3 p.m. This free event has been made possible through funding provided by Everybody Gets to Play™ Leduc.
+ 
+Equipment requirements for children 12 and under: CSA certified helmet" data-class-date="Sun, Dec-13" data-class-time="1:30 PM - 3:30 PM" data-class-spaces="1000" data-class-staff="" data-class-location="                            <p class=&quot;card-text&quot;>
+                                <span class=&quot;class-label&quot;>
+                                    <i class=&quot;fal fa-map-marker&quot;></i>
+                                    Location:
+                                </span>
+Alexandra Arena                            </p>
+" data-class-venue="                            <p class=&quot;card-text&quot;>
+                                <span class=&quot;class-label&quot;>
+                                    <i class=&quot;fal fa-map-marker-alt&quot;></i>
+                                    Venue:
+                                </span>
+Alexandra Park                            </p>
+">
+            <i class="fal fa-info-circle"></i>
+        </button>
+
+</td>
+
+
+<td class="d-availability text-center">
+        <span class="btn btn-sm btn-secondary disabled w-100">Online Check-in Unavailable</span>
+</td>
+
+                        </tr>
+                        <tr class="align-middle">
+                            
+<td class="table-secondary border-1 text-center">
+    Sun<br>
+    <span class="h2 m-0">13</span><br>
+    Dec
+</td>
+<td>2:45 PM - 3:45 PM
+    <br><span class="text-muted d-duration">60 mins</span>
+</td>
+<td>
+    <a class="text-dark" href="/Leduc/public/booking/classes/dd67dfd3-8133-4c26-8013-ea42735a819f" title="Search all All Ages Stick &amp; Puck">All Ages Stick &amp; Puck</a>
+      
+</td>
+
+
+<td class="d-location">
+Chemco Arena</td>
+
+<td>
+        <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#classListInfo" data-class-name="All Ages Stick &amp; Puck" data-class-image="" data-class-description="<p>This open Stick &amp; Puck session welcomes participants of all ages to practice their skating, puck handling, and shooting skills in a non-structured environment. Children ages 7 and under must be accompanied on the ice by a supervisor 14 years of age or older.</p>
+<p>CAPACITY: Maximum of 30 participants.</p>
+<p>CHECK-IN: Participants are permitted check-in one hour prior to scheduled time at East Guest Services. Limited spots available for drop-in.</p>
+<p><span data-olk-copy-source=&quot;MailCompose&quot;>RESERVATIONS: Pre-book your spot 73 hours in advance through the Live Leduc Mobile APP or by calling Guest Services.&nbsp; All spots are open for reservation. </span>30 spots available for pre-book.</p>
+<p>EQUIPMENT REQUIREMENTS FOR CHILDREN (AGES 17 AND UNDER): CSA certified helmet with full face mask, skates, neck guard, hockey pants, support cup, hockey gloves, shin/elbow/shoulder pads, regulation hockey stick.</p>
+<p>EQUIPMENT REQUIREMENTS FOR ADULTS: CSA certified hockey helmet, skates, and gloves.</p>" data-class-date="Sun, Dec-13" data-class-time="2:45 PM - 3:45 PM" data-class-spaces="30" data-class-staff="" data-class-location="                            <p class=&quot;card-text&quot;>
+                                <span class=&quot;class-label&quot;>
+                                    <i class=&quot;fal fa-map-marker&quot;></i>
+                                    Location:
+                                </span>
+Chemco Arena                            </p>
+" data-class-venue="                            <p class=&quot;card-text&quot;>
+                                <span class=&quot;class-label&quot;>
+                                    <i class=&quot;fal fa-map-marker-alt&quot;></i>
+                                    Venue:
+                                </span>
+Leduc Recreation Centre                            </p>
+">
+            <i class="fal fa-info-circle"></i>
+        </button>
+
+</td>
+
+
+<td class="d-availability text-center">
+        <span class="btn btn-sm btn-secondary disabled w-100">Online Check-in Unavailable</span>
+</td>
+
+                        </tr>
+                        <tr class="align-middle">
+                            
+<td class="table-secondary border-1 text-center">
+    Sun<br>
+    <span class="h2 m-0">13</span><br>
+    Dec
+</td>
+<td>4:00 PM - 5:00 PM
+    <br><span class="text-muted d-duration">60 mins</span>
+</td>
+<td>
+    <a class="text-dark" href="/Leduc/public/booking/classes/f99fd6e6-c949-4b30-8df1-01a13ba77b5c" title="Search all Child Stick &amp; Puck">Child Stick &amp; Puck</a>
+      
+</td>
+
+
+<td class="d-location">
+Chemco Arena</td>
+
+<td>
+        <button type="button" class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#classListInfo" data-class-name="Child Stick &amp; Puck" data-class-image="" data-class-description="<p>Designed to enable school-aged children the opportunity to work on passing, puck control and skating skills. This is a children’s program for ages 6-11 and not intended for hockey teams.Children ages 7 and under must be actively supervised by a responsible person 14 years of age or older from the players bench. No adults are permitted on the ice.</p>
+<p>CAPACITY: Maximum of 30 participants.</p>
+<p>CHECK-IN: Participants are permitted check-in one hour prior to scheduled time at East Guest Services. Limited spots available for drop-in.<br /><br /><span data-olk-copy-source=&quot;MailCompose&quot;>RESERVATIONS: Pre-book your spot 72 hours in advance through the Live Leduc Mobile APP or by calling Guest Services.&nbsp; All spots are open for reservation.</span></p>
+<p>EQUIPMENT REQUIREMENTS: CSA certified hockey helmet with full face mask, skates, neck guard, hockey pants, support cup, hockey gloves, shin/elbow/shoulder pads, regulation hockey stick.</p>" data-class-date="Sun, Dec-13" data-class-time="4:00 PM - 5:00 PM" data-class-spaces="30" data-class-staff="" data-class-location="                            <p class=&quot;card-text&quot;>
+                                <span class=&quot;class-label&quot;>
+                                    <i class=&quot;fal fa-map-marker&quot;></i>
+                                    Location:
+                                </span>
+Chemco Arena                            </p>
+" data-class-venue="                            <p class=&quot;card-text&quot;>
+                                <span class=&quot;class-label&quot;>
+                                    <i class=&quot;fal fa-map-marker-alt&quot;></i>
+                                    Venue:
+                                </span>
+Leduc Recreation Centre                            </p>
+">
+            <i class="fal fa-info-circle"></i>
+        </button>
+
+</td>
+
+
+<td class="d-availability text-center">
+        <span class="btn btn-sm btn-secondary disabled w-100">Online Check-in Unavailable</span>
+</td>
+
+                        </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+<!-- Participant Class Booking Modal -->
+<div class="modal fade" id="ParticipantClassBookingModal" tabindex="-1" aria-labelledby="ParticipantClassBookingModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="ParticipantClassBookingModalLabel">
+Select User                </h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body-no-margin d-none"></div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-center-cells table-bordered">
+                        <tbody>
+                            <tr>
+                                <td></td>
+                                <td>&nbsp;</td>
+                                <td>
+<form action="/Leduc/public/Booking/AddClassToBasket" method="post" name="modalform"><input id="category-guid" name="CategoryGUID" type="hidden" value="bc7e0d80-3a19-45f6-97af-7b663b8f39f3"><input id="class-start-date-time" name="StartDateTime" type="hidden" value=""><input id="class-guid" name="ClassGUID" type="hidden" value=""><input id="class-instance-guid" name="ClassInstanceGUID" type="hidden" value=""><input id="ParticipantGUID" name="ParticipantGUID" type="hidden" value="00000000-0000-0000-0000-000000000000">                                        <button type="submit" class="btn bg1 f1 float-end btn-class-book-text">Book</button>
+</form>                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+                    <script>
+                        // jump to results
+                        jQuery(document).ready(function () {
+                            $('html, body').animate({
+                                scrollTop: $("#JumpTo").offset().top
+                            }, 1000);
+                        });
+                    </script>
+            </div>
+        </div>    
+    </div>
+</div>
+<div class="modal fade" id="classListInfo" tabindex="-1" role="dialog" aria-labelledby="classListInfoLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="classListInfoLabel"></h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="image-holder"></div>
+                <p class="class-description card-text"></p>
+                <p class="card-text">
+                    <span class="class-label"><i class="fal fa-calendar-alt"></i>Date:</span>
+                    <span class="class-date"></span>
+                </p>
+                <p class="card-text">
+                    <span class="class-label"><i class="fal fa-stopwatch"></i>Time:</span>
+                    <span class="class-time"></span>
+                </p>
+                <p class="card-text">
+                    <span class="class-label"><i class="fal fa-hashtag"></i>Spaces:</span>
+                    <span class="class-spaces"></span>
+                </p>
+                <p class="card-text class-location"></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $("#classListInfo").on("show.bs.modal", function (event) {
+        var button = $(event.relatedTarget);
+
+        $("#classListInfo .modal-title").html(button.data("class-name"));
+        $("#classListInfo .image-holder").html(button.data("class-image"));
+        $("#classListInfo .class-description").html(button.data("class-description"));
+        $("#classListInfo .class-date").html(button.data("class-date"));
+        $("#classListInfo .class-time").html(button.data("class-time"));
+        $("#classListInfo .class-spaces").html(button.data("class-spaces"));
+        $("#classListInfo .class-staff").html(button.data("class-staff"));
+        $("#classListInfo .class-location").html(button.data("class-location"));
+        $("#classListInfo .class-venue").html(button.data("class-venue"));
+    });
+
+    $(document).ready(function() {
+        $("#ParticipantClassBookingModal").on("show.bs.modal", function(event) {
+            var button = $(event.relatedTarget);
+
+            //Update the forms in the modal with the search parameters.
+            $("#ParticipantClassBookingModal #class-guid").val(button.data("class-guid"));
+            $("#ParticipantClassBookingModal #class-start-date-time").val(button.data("class-start"));
+            $("#ParticipantClassBookingModal #class-instance-guid").val(button.data("class-instance-guid"));
+
+            $("#ParticipantClassBookingModal .btn-class-book-text").html(button.data("button-text"));
+        });
+
+        $("#MoreInfoModal").on("show.bs.modal", function(event) {
+            var button = $(event.relatedTarget);
+
+            $("#MoreInfoModal .modal-title").html(button.data("class-name"));
+            $("#MoreInfoModal .modal-body").html(button.data("class-description"));
+        });
+
+        $("#_ClassTimetableList").on("click", ".class-checkout-btn", function(event){
+            var button = $(event.currentTarget);
+
+            if (button.data("use-modal") === "False") {
+                //Stop the modal from showing up when book button is clicked.
+                event.stopPropagation();
+            }
+            else if (button.data("is-activity") === "True") {
+                $("#ParticipantClassBookingModal .modal-body-no-margin").removeClass("d-none");
+                $("#ParticipantClassBookingModal .modal-body").addClass("d-none");
+
+                //Ajax load the href which contains the activity url.
+                $("#ParticipantClassBookingModal .modal-body-no-margin").load(button.attr("href"));
+                $("#ParticipantClassBookingModal .modal-title").text("Select Tickets For " + button.data("class-name"));
+            }
+            else {
+                $("#ParticipantClassBookingModal .modal-body-no-margin").addClass("d-none");
+                $("#ParticipantClassBookingModal .modal-body").removeClass("d-none");
+                $("#ParticipantClassBookingModal .modal-title").text("Select User");
+            }
+        });
+    });
+</script> 
+        </div>
+    </div>
+</div>
+    
+
+
+<script>
+    window.explorer = {
+        explorerItemsInSession: 0,
+        getResultsUrl: "/Leduc/public/Category/GetExplorerResults",
+        addResultUrl: "/Leduc/public/Category/AddExplorerResult",
+        removeResultUrl: "/Leduc/public/Category/RemoveExplorerResult",
+        removeResultsUrl: "/Leduc/public/Category/RemoveAllExplorerResults",
+    };
+</script>
+
+<button class="btn d-none bg1 f1 d-print-none border" id="my-selections" data-bs-toggle="modal" data-bs-target="#my-selections-modal">My Selections (0)</button>
+
+<!-- My Selections Modal -->
+<div class="modal fade my-selections-modal" id="my-selections-modal" tabindex="-1" role="dialog" aria-labelledby="my-selections-modal" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Selected Activities</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered table-sm">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>Participant</th>
+                            <th>Activity</th>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Venue</th>
+                            <th>&nbsp;</th>
+                            <th>&nbsp;</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer d-print-none">
+                <button type="button" class="btn btn-secondary btn-print"><i class="fas fa-print" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-danger btn-remove-all-my-selections" data-bs-dismiss="modal">Remove All</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<footer class="mt-auto" id="Footer">
+    <div class="footer-top bg1 f1">
+        <div class="footer-container container container-mobile">
+            <div class="footer py-4 px-2">
+                <div class="subfooter">
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="text-center">
+                                <ul class="list-inline social mb-0">
+                                        <li class="list-inline-item social-fb"><a href="https://www.facebook.com/leducrecreationcentre" title="View Facebook Page" target="_blank"><i class="bg2 f2 fab fa-facebook-f"></i></a></li>
+                                                                            <li class="list-inline-item social-ig"><a href="https://www.instagram.com/leducrecreationcentre/?next=%2F" title="View Instagram Page" target="_blank"><i class="bg2 f2 fab fa-instagram"></i></a></li>
+                                                                                                                                            </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom bg2 f2">
+        <div class="footer-container container container-mobile">
+            <div class="footer py-4 px-2">
+                <div class="subfooter">
+                    <div class="row">
+                        <div class="col-sm-4 offset-sm-4">
+                            <div class="mb-3">
+
+<form action="/Leduc/public/Language/Switch?returnUrl=%2FLeduc%2Fpublic%2FCategory%2FClassList%3FCategoryGUID%3Dbc7e0d80-3a19-45f6-97af-7b663b8f39f3%26StartDate%3D2026-12-13%26Participant%3D00000000-0000-0000-0000-000000000000" method="get">        <div class="input-group inline-input-group">
+			<select name="language" class="form-control">
+				<option value="">Default</option>
+
+				    <option value="en" selected="selected">English</option>
+			</select>
+			<span class="input-group-btn">
+				<input type="submit" value="Go" class="btn btn-secondary">
+			</span>
+		</div>
+</form></div>
+                        </div>
+                        <div class="col-12">
+                            <div class="text-center">
+                                <ul class="list-inline">
+                                                                                                                <li class="list-inline-item contact"><a href="#!" class="f2" data-bs-toggle="modal" data-bs-target="#ContactModal" title="View Contact Us">Contact Us</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="col-sm-12">
+                            <p class="text-center">
+                                Copyright 2018 © intelligenz solutions™
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Terms Modal -->
+<div class="modal fade" id="TermsModal" tabindex="-1" aria-labelledby="TermsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="TermsModalLabel">Terms</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Privacy Modal -->
+<div class="modal fade" id="PrivacyModal" tabindex="-1" aria-labelledby="PrivacyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="PrivacyModalLabel">Privacy</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contact Modal -->
+<div class="modal fade" id="ContactModal" tabindex="-1" aria-labelledby="ContactModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ContactModalLabel">Contact Us</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                    <h5><i class="fal fa-envelope me-4"></i>Email Us</h5>
+                    <p class="mb-4">LRC@leduc.ca</p>
+                
+                    <h5><i class="fal fa-phone me-4"></i>Call Us</h5>
+                    <p class="mb-4">(780) 980-7120</p>
+                                    <h5><i class="fal fa-map-marker-alt me-4"></i>Find Us</h5>
+                    <div class="map-responsive"><iframe src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d4773.624364842757!2d-113.527494!3d53.257066!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x539ff9a61226a0a7%3A0xd6365bd3522f36f2!2sLeduc%20Recreation%20Centre!5e0!3m2!1sen!2sus!4v1726093361127!5m2!1sen!2sus" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+                <script></script>
+                <script type="text/javascript" src="/themes/Content/bootstrap/js/bootstrap.bundle.min.js"></script>
+                <script type="text/javascript" src="/themes/Content/css/SiteScripts.js"></script>
+            </div>
+        </div>
+    
+
+</body></html>
