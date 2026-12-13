@@ -172,64 +172,52 @@ def collect(ctx, today):
 OVAL_PAGE = "https://schedules.oval.ucalgary.ca/RecreationalSkating.aspx"
 OVAL = ("Olympic Oval (University of Calgary)", "2500 University Dr NW, Calgary", 51.0765, -114.1345)
 OVAL_DAYS = 21
-OVAL_JS = """() => {
-  const hdr = [...document.querySelectorAll('td, div, span')].filter(e => e.children.length === 0 &&
-      /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) - [A-Z][a-z]{2} \\d{1,2}$/.test(e.textContent.trim()))
-    .map(e => { const r = e.getBoundingClientRect(); return {t: e.textContent.trim(), x0: r.left, x1: r.right, y: r.top}; });
-  const apts = [...document.querySelectorAll('.dxscApt')].map(e => { const r = e.getBoundingClientRect();
-      return {t: e.innerText.trim(), x: (r.left + r.right) / 2, y: r.top}; });
-  return {hdr, apts};
-}"""
+# The schedule grid's appointments are in the page's script as
+#   new Date(y,m0,d,H,M,...),new Date(y,m0,d,H,M,...),<ms>,'<name>','<description>','<room>'
+# so they are read from there (with their real dates) rather than from where they are drawn.
+OVAL_APT = re.compile(r"new Date\((\d{4}),(\d{1,2}),(\d{1,2}),(\d{1,2}),(\d{1,2})[,\d]*\),new Date\((\d{4}),(\d{1,2}),(\d{1,2}),(\d{1,2}),(\d{1,2})[,\d]*\),\d+,'([^']*)','[^']*','([^']*)'")
 
 
-def oval_rows(data, today):
-    """Appointments placed in the right day column: the header cell above them whose column contains them."""
-    year_of = lambda mon: today.year + (1 if MON.index(mon) + 1 < today.month - 6 else 0)
-    rows = []
-    for a in data["apts"]:
-        lines = [l.strip() for l in a["t"].split("\n") if l.strip()]
-        if len(lines) < 2:
-            continue
-        name = lines[1]
-        cols = [h for h in data["hdr"] if h["x0"] - 2 <= a["x"] <= h["x1"] + 2 and h["y"] <= a["y"]]
-        if not cols:
-            continue
-        h = max(cols, key=lambda h: h["y"])
-        m = re.match(r"\w{3} - (\w{3}) (\d{1,2})", h["t"])
-        d = dt.date(year_of(m.group(1)), MON.index(m.group(1)) + 1, int(m.group(2)))
-        sp = span(lines[0].replace("Noon", "12:00 PM").replace("Midnight", "12:00 AM"))
-        if not sp or not (today <= d <= today + dt.timedelta(days=OVAL_DAYS)):
+def oval_rows(src, today):
+    rows = {}
+    for y, m0, d, h1, mi1, y2, m2, d2, h2, mi2, name, room in OVAL_APT.findall(src):
+        day = dt.date(int(y), int(m0) + 1, int(d))
+        a, b = int(h1) * 60 + int(mi1), int(h2) * 60 + int(mi2)
+        if (y2, m2, d2) != (y, m0, d):
+            b = 1440
+        sp = (a, b) if b > a else None
+        if not sp or not (today <= day <= today + dt.timedelta(days=OVAL_DAYS)):
             continue
         n = name.lower()
         if "stick" in n or "puck" in n:
             ty, se, ages, cost = "Stick & Puck", "Stick, Puck & Rings (hockey rink)", "All ages", "Oval admission ($7.25 adult)"
         elif "public" in n or "skat" in n:
-            mon_night = d.weekday() == 0 and sp[0] >= 17 * 60
+            mon_night = day.weekday() == 0 and sp[0] >= 17 * 60
             ty, se, ages = "Public Skate", ("Monday Night Toonie Skate (oval track)" if mon_night else "Public Skating (oval track)"), "All ages"
             cost = "$2" if mon_night else "$7.25 adult / $19.25 family"
         else:
             continue
-        rows.append({"date": d.isoformat(), "day": DAYS[d.weekday()], "start": sp[0], "end": sp[1], "type": ty, "session": se,
-                     "rink": OVAL[0], "city": "Calgary", "ages": ages, "cost": cost, "booking": "Drop-in; pay at the Oval front desk",
-                     "bk": "ovDrop", "notes": "", "address": OVAL[1], "priv": False,
-                     "link": "https://oval.ucalgary.ca/recreational-skating-running/skating"})
-    return rows
+        rows[(day, sp, ty)] = {"date": day.isoformat(), "day": DAYS[day.weekday()], "start": sp[0], "end": sp[1], "type": ty,
+                               "session": se, "rink": OVAL[0], "city": "Calgary", "ages": ages, "cost": cost,
+                               "booking": "Drop-in; pay at the Oval front desk", "bk": "ovDrop", "notes": "", "address": OVAL[1],
+                               "priv": False, "link": "https://oval.ucalgary.ca/recreational-skating-running/skating"}
+    return list(rows.values())
 
 
 def collect_oval(ctx, today):
     page = ctx.new_page()
     page.goto(OVAL_PAGE, wait_until="domcontentloaded", timeout=60000)
-    page.wait_for_timeout(6000)
-    data = page.evaluate(OVAL_JS)
+    page.wait_for_timeout(3000)
+    src = page.content()
+    page.close()
     if DEBUG:
         DEBUG.mkdir(parents=True, exist_ok=True)
-        (DEBUG / "oval.json").write_text(json.dumps(data, indent=0), encoding="utf-8")
-    page.close()
-    if not data["hdr"]:
-        raise RuntimeError("no day headers on the schedule")
-    rows = oval_rows(data, today)
-    last = max([dt.date.fromisoformat(h_date) for h_date in [r["date"] for r in rows]] + [today])
-    return rows, [{"rink": OVAL[0], "types": ["Public Skate", "Stick & Puck"], "from": today.isoformat(), "to": last.isoformat()}]
+        (DEBUG / "oval.html").write_text(src, encoding="utf-8")
+    rows = oval_rows(src, today)
+    if not rows:
+        raise RuntimeError("no public sessions found in the schedule")
+    last = max(r["date"] for r in rows)
+    return rows, [{"rink": OVAL[0], "types": ["Public Skate", "Stick & Puck"], "from": today.isoformat(), "to": last}]
 
 
 # ---------- Okotoks (dated sessions from the Town's arena drop-in list) ----------

@@ -11,9 +11,9 @@ def browse_to_list(page, browse_url):
     page.goto(browse_url, wait_until="domcontentloaded", timeout=60000)
     page.wait_for_timeout(1500)
     src = page.content()
-    m = re.search(r'href="([^"]*?/public/Category/ClassList\?CategoryGUID=[\w-]+)&amp;StartDate=\d{4}-\d{2}-\d{2}([^"]*)"', src)
+    m = re.search(r'href="([^"]*?/public/Category/ClassList\?CategoryGUID=[\w-]+)&amp;StartDate=\d{4}-\d{2}-\d{2}([^"]*)"', src, re.I)
     if not m:
-        raise RuntimeError(f"no day list link on {browse_url}")
+        raise RuntimeError(f"no day list link on {browse_url}: " + re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", src))[-600:])
     base = htmllib.unescape(m.group(1))
     if base.startswith("/"):
         base = re.match(r"https?://[^/]+", page.url).group(0) + base

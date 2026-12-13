@@ -2787,6 +2787,10 @@
   "scDrop": [
    "Drop-in with admission",
    "Accès libre avec l'entrée"
+  ],
+  "scFree": [
+   "Free · just show up",
+   "Gratuit · présentez-vous"
   ]
  },
  "area_name": "Edmonton area",

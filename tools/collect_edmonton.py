@@ -768,6 +768,7 @@ SC_PLACES = [  # words in the event's location -> (rink, address, lat, lon)
     ("olympiette", ("Strathcona Olympiette Centre", "Strathcona Olympiette Centre, Sherwood Park", 53.5560, -113.3010)),
     ("sherwood park arena", ("Sherwood Park Arena and Sports Centre", "2015 Oak St, Sherwood Park", 53.5535, -113.3065)),
     ("broadmoor", ("Broadmoor Arena", "2100 Oak St, Sherwood Park", 53.5545, -113.3060)),
+    ("moyer", ("Moyer Recreation Centre", "Moyer Recreation Centre, Sherwood Park", 53.5390, -113.2870)),
 ]
 SC_ADM = "Facility admission or Active Pass"
 
@@ -786,10 +787,11 @@ def sc_kind(title):
         return None                          # coached-style practice ice, not a drop-in skate
     if "figure" in t:
         return "Figure Skating", "Figure Skating", "All ages", "scDrop"
+    clean = re.sub(r"\s*[-–]\s*(free( skate)?|register on reconline)\s*$|\s+free$", "", title.strip(), flags=re.I).strip()
     if "senior" in t or "55+" in t or "adult" in t:
-        return "Adult Public Skate", title.strip(), "55+" if ("senior" in t or "55" in t) else "18+", "scDrop"
+        return "Adult Public Skate", clean, "55+" if ("senior" in t or "55" in t) else "18+", "scDrop"
     if "skat" in t:
-        return "Public Skate", title.strip(), "All ages", "scDrop"
+        return "Public Skate", clean, "All ages", "scDrop"
     return None
 
 
@@ -800,13 +802,22 @@ def sc_when(v):
 
 
 def collect_strathcona(ctx, cfg, today):
-    r = ctx.request.get(SC_FEED, timeout=45000)
-    if r.status != 200:
-        raise RuntimeError(f"calendar feed: HTTP {r.status}")
-    dump("strathcona.json", r.text())
-    events = r.json()
-    if isinstance(events, dict):
-        events = events.get("events") or events.get("items") or []
+    # The feed returns ~200 events (about 5 days) per call: ask for the 14 days a few days at a time.
+    events, seen = [], set()
+    for k in range(0, SC_DAYS, 4):
+        start = (today + dt.timedelta(days=k)).strftime("%Y%m%d")
+        r = ctx.request.get(f"{SC_FEED}?startdate={start}&days=4", timeout=45000)
+        if r.status != 200:
+            raise RuntimeError(f"calendar feed: HTTP {r.status}")
+        dump(f"strathcona_{start}.json", r.text())
+        got = r.json()
+        if isinstance(got, dict):
+            got = got.get("events") or got.get("items") or []
+        for ev in got:
+            key = (ev.get("eventID"), ev.get("startDateTime"))
+            if key not in seen:
+                seen.add(key)
+                events.append(ev)
     last = today + dt.timedelta(days=SC_DAYS - 1)
     rows, unknown = {}, set()
     for ev in events:
@@ -828,11 +839,16 @@ def collect_strathcona(ctx, cfg, today):
         if ev.get("canceled") or re.search(r"\bcancel", title, re.I):
             continue
         ty, se, ages, bk = k
+        free = bool(re.search(r"\bfree\b", title, re.I))
+        if free and bk != "scBook":
+            bk = "scFree"
+        if "leisure pond" in title.lower():
+            se = "Leisure Pond Skating"
         rows[(d, a, b, place[0], ty, se)] = {
             "date": d.isoformat(), "day": DAYS[d.weekday()], "start": a, "end": b, "type": ty, "session": se,
-            "rink": place[0], "city": "Sherwood Park", "ages": ages, "cost": SC_ADM,
+            "rink": place[0], "city": "Sherwood Park", "ages": ages, "cost": "Free" if free else SC_ADM,
             "booking": ("Pre-book a time slot online (RecOnline), opens 7 a.m. up to 5 days ahead" if bk == "scBook"
-                        else "Drop-in with admission"), "bk": bk, "notes": "", "address": place[1],
+                        else "Free drop-in" if bk == "scFree" else "Drop-in with admission"), "bk": bk, "notes": "", "address": place[1],
             "priv": False, "link": ""}
         cfg["rinks"].setdefault(place[0], [place[2], place[3]])
     if unknown:
