@@ -205,6 +205,9 @@ def oval_rows(src, today):
 
 def collect_oval(ctx, today):
     page = ctx.new_page()
+    # Loading the hockey-ice schedule first gives the session the 4-weeks-per-page view (2 weeks otherwise).
+    page.goto(OVAL_PAGE.replace("RecreationalSkating", "HockeyIce"), wait_until="domcontentloaded", timeout=60000)
+    page.wait_for_timeout(8000)
     page.goto(OVAL_PAGE, wait_until="domcontentloaded", timeout=60000)
     # The grid fills in over a few seconds (first two weeks, then the rest): wait until the data stops growing.
     src, n = page.content(), -1
