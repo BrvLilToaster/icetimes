@@ -9,8 +9,7 @@
  "description": "Every City of Calgary drop-in public skate, sticks pucks & rings, 50+ skate and adult shinny time in one search. Free.",
  "og_title": "Open Ice Finder – drop-in ice times across Calgary",
  "city_links": {
-  "Calgary": "https://www.calgary.ca/parks-rec-programs/drop-in-schedules/skating.html",
-  "Okotoks": "https://recreation.okotoks.ca/TWNOKO/public/category/browse/SKATESHINNYSCHEDULE"
+  "Calgary": "https://www.calgary.ca/parks-rec-programs/drop-in-schedules/skating.html"
  },
  "hockey_link": "https://www.calgary.ca/parks-rec-programs/drop-in-schedules/hockey-and-sledge-shinny.html",
  "book_hockey": "https://liveandplay.calgary.ca/REGPROG/public/category/browse/Shinny",
@@ -3726,23 +3725,6 @@
   "ovDrop": [
    "Drop-in · pay at the Oval",
    "Accès libre · payez à l'Oval"
-  ],
-  "okDrop": [
-   "Drop-in with admission",
-   "Accès libre avec l'entrée"
-  ],
-  "okFree": [
-   "Free · just show up",
-   "Gratuit · présentez-vous"
   ]
- },
- "book_links": {
-  "Okotoks": "https://recreation.okotoks.ca/TWNOKO/public/category/browse/SKATESHINNYSCHEDULE"
- },
- "town_how": {
-  "Okotoks": {
-   "hockey": "Shinny at the Okotoks arenas: drop in with Okotoks Recreation Centre admission or a pass; check the Town's skate & shinny list for times.",
-   "skate": "Public skates at the Okotoks arenas are drop-in with admission or a pass; the Town's list shows any free (sponsored) skates."
-  }
  }
 }

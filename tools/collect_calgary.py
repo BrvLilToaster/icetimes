@@ -15,7 +15,6 @@ Source
 
   Olympic Oval (University of Calgary): the public Recreational Skating schedule (public skating on the oval
     track, stick, puck & rings on the hockey rink), read from the schedule grid by column.
-  Okotoks: the Town's arena drop-in list (skate & shinny), one page per day.
   A source that fails keeps the sessions its last good run found.
 
 Run:  python3 tools/collect_calgary.py      (needs: pip install playwright; playwright install chromium)
@@ -207,8 +206,15 @@ def oval_rows(src, today):
 def collect_oval(ctx, today):
     page = ctx.new_page()
     page.goto(OVAL_PAGE, wait_until="domcontentloaded", timeout=60000)
-    page.wait_for_timeout(3000)
-    src = page.content()
+    # The grid fills in over a few seconds (first two weeks, then the rest): wait until the data stops growing.
+    src, n = page.content(), -1
+    for _ in range(8):
+        page.wait_for_timeout(2500)
+        src = page.content()
+        k = len(OVAL_APT.findall(src))
+        if k == n and k > 0:
+            break
+        n = k
     page.close()
     if DEBUG:
         DEBUG.mkdir(parents=True, exist_ok=True)
@@ -218,68 +224,6 @@ def collect_oval(ctx, today):
         raise RuntimeError("no public sessions found in the schedule")
     last = max(r["date"] for r in rows)
     return rows, [{"rink": OVAL[0], "types": ["Public Skate", "Stick & Puck"], "from": today.isoformat(), "to": last}]
-
-
-# ---------- Okotoks (dated sessions from the Town's arena drop-in list) ----------
-
-OK_BROWSE = "https://recreation.okotoks.ca/TWNOKO/public/category/browse/SKATESHINNYSCHEDULE"
-OK_DAYS = 14
-OK_ADM = "Okotoks Recreation Centre drop-in admission or pass"
-OK_PLACES = [("pason", ("Pason Centennial Arena", "Pason Centennial Arena, Okotoks", 50.7268, -113.9760)),
-             ("centennial", ("Pason Centennial Arena", "Pason Centennial Arena, Okotoks", 50.7268, -113.9760)),
-             ("piper", ("Piper Arena (Okotoks Recreation Centre)", "99 Okotoks Dr, Okotoks", 50.7213, -113.9662)),
-             ("viking", ("Viking Rentals Centre", "Viking Rentals Centre, Okotoks", 50.7380, -113.9550)),
-             ("arena", ("Okotoks Recreation Centre", "99 Okotoks Dr, Okotoks", 50.7213, -113.9662)),
-             ("rink", ("Okotoks Recreation Centre", "99 Okotoks Dr, Okotoks", 50.7213, -113.9662))]
-
-
-def ok_kind(name):
-    n = name.lower()
-    if "shinny" in n or "hockey" in n:
-        ages = "18+" if "adult" in n else ("50+" if "50" in n else ("Youth" if "youth" in n else ""))
-        return "Drop-in Hockey", name, ages
-    if "stick" in n:
-        return "Stick & Puck", name, ""
-    if "parent" in n or "tot" in n or "family" in n and "puck" in n:
-        return "Family Skate", name, "Preschool with an adult"
-    if "senior" in n or "50+" in n or "55+" in n or "adult" in n and "skat" in n:
-        return "Adult Public Skate", name, "Adults"
-    if "skat" in n:
-        return "Public Skate", name, "All ages"
-    return None
-
-
-def collect_okotoks(ctx, cfg, today):
-    import cosa
-    page = ctx.new_page()
-    tpl = cosa.browse_to_list(page, OK_BROWSE)
-    dumpf = (lambda n, t: (DEBUG.mkdir(parents=True, exist_ok=True), (DEBUG / f"okotoks_{n}").write_text(t, encoding="utf-8"))) if DEBUG else None
-    got = cosa.collect_days(page, tpl, today, OK_DAYS, dump=dumpf)
-    page.close()
-    rows, unknown = {}, set()
-    for d, items in got.items():
-        for name, a, b, loc, avail in items:
-            k = ok_kind(name)
-            if not k:
-                continue
-            place = next((p for w, p in OK_PLACES if w in f"{loc} {name}".lower()), None)
-            if not place:
-                unknown.add(loc)
-                continue
-            ty, se, ages = k
-            free = "free" in name.lower()
-            rows[(d, a, b, place[0], ty, se)] = {
-                "date": d.isoformat(), "day": DAYS[d.weekday()], "start": a, "end": b, "type": ty, "session": se,
-                "rink": place[0], "city": "Okotoks", "ages": ages, "cost": "Free" if free else OK_ADM,
-                "booking": "Drop-in; check the Town's list for any spots to book", "bk": "okFree" if free else "okDrop",
-                "notes": "", "address": place[1], "priv": False, "link": OK_BROWSE, **({"full": True} if avail == "full" else {})}
-            cfg["rinks"].setdefault(place[0], [place[2], place[3]])
-    if unknown:
-        print(f"  Okotoks: locations not matched, skipped: {sorted(unknown)}", file=sys.stderr)
-    out = list(rows.values())
-    last = (today + dt.timedelta(days=OK_DAYS - 1)).isoformat()
-    types = ["Public Skate", "Adult Public Skate", "Family Skate", "Stick & Puck", "Drop-in Hockey"]
-    return out, [{"rink": rk, "types": types, "from": today.isoformat(), "to": last} for rk in sorted({r["rink"] for r in out})]
 
 
 def holiday_window(today):
@@ -320,9 +264,7 @@ def main():
             r_, c_ = keep_old(lambda r: r["rink"] in city_rinks)
             live_rows += r_; cover += c_
             print(f"City of Calgary: FAILED ({e}); kept {len(r_)} sessions from the last good run", file=sys.stderr)
-        for name, fn, pick in [("Olympic Oval", lambda: collect_oval(ctx, today), lambda r: r["rink"] == OVAL[0]),
-                               ("Okotoks", lambda: collect_okotoks(ctx, cfg, today),
-                                lambda r: r.get("city") == "Okotoks" or any(r["rink"] == p_[1][0] for p_ in OK_PLACES))]:
+        for name, fn, pick in [("Olympic Oval", lambda: collect_oval(ctx, today), lambda r: r["rink"] == OVAL[0])]:
             try:
                 rows, c = fn()
                 live_rows += rows; cover += c
@@ -333,7 +275,7 @@ def main():
                 live_rows += r_; cover += c_
                 print(f"{name}: FAILED ({e}); kept {len(r_)} sessions from the last good run", file=sys.stderr)
         b.close()
-    if len(failed) == 3:
+    if len(failed) == 2:
         print("Nothing collected; leaving the Calgary page unchanged.", file=sys.stderr)
         sys.exit(1)
     cfg["rinks"].setdefault(OVAL[0], [OVAL[2], OVAL[3]])
