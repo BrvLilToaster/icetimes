@@ -16,6 +16,7 @@ jobs:
           pip install -q playwright==1.49.1 pdfplumber==0.11.4
           python -m playwright install --with-deps chromium
       - name: Calgary collector (test)
+        if: false
         continue-on-error: true
         env:
           COLLECT_DEBUG: debug
