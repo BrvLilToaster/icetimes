@@ -1,0 +1,33 @@
+name: Test Alberta collectors (temporary)
+on:
+  push:
+    branches: [alberta-dec]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -q playwright==1.49.1 pdfplumber==0.11.4
+          python -m playwright install --with-deps chromium
+      - name: Calgary
+        continue-on-error: true
+        env:
+          COLLECT_DEBUG: debug
+        run: python3 tools/collect_calgary.py
+      - name: Edmonton
+        continue-on-error: true
+        env:
+          COLLECT_DEBUG: debug
+        run: python3 tools/collect_edmonton.py
+      - name: Save results to a side branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f debug tools/regions
+          git commit -q -m "collector test results" && git push -q -f origin HEAD:refs/heads/alberta-dec-results
