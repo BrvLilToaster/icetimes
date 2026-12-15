@@ -1212,7 +1212,7 @@
  "how_hockey": "Book a player or goalie spot online up to 7 days ahead (from 5:30 am); the booking doesn't include admission, so pay drop-in admission or show a pass at the door.",
  "how_skate": "Just show up and pay drop-in admission. Some sessions let you reserve a spot online up to 7 days ahead (from 5:30 am).",
  "live": {
-  "checked": "2026-12-15T03:03",
+  "checked": "2026-12-15T15:01",
   "cover": [
    {
     "rink": "Ed Whalen Arena (Southland)",
@@ -1223,7 +1223,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-15",
-    "to": "2027-01-04"
+    "to": "2027-01-05"
    },
    {
     "rink": "George Blundun Arena",
@@ -1234,7 +1234,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-15",
-    "to": "2027-01-04"
+    "to": "2027-01-05"
    },
    {
     "rink": "Henry Viney Arena",
@@ -1245,7 +1245,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-15",
-    "to": "2027-01-04"
+    "to": "2027-01-05"
    },
    {
     "rink": "Jimmie Condon Arena",
@@ -1256,7 +1256,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-15",
-    "to": "2027-01-04"
+    "to": "2027-01-05"
    },
    {
     "rink": "Joseph Kryczka Arena (Southland)",
@@ -1267,7 +1267,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-15",
-    "to": "2027-01-04"
+    "to": "2027-01-05"
    },
    {
     "rink": "Murray Copot Arena",
@@ -1278,7 +1278,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-15",
-    "to": "2027-01-04"
+    "to": "2027-01-05"
    },
    {
     "rink": "Optimist Arena",
@@ -1289,7 +1289,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-15",
-    "to": "2027-01-04"
+    "to": "2027-01-05"
    },
    {
     "rink": "Rose Kohn Arena",
@@ -1300,7 +1300,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-15",
-    "to": "2027-01-04"
+    "to": "2027-01-05"
    },
    {
     "rink": "Stew Hendry Arena",
@@ -1311,7 +1311,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-15",
-    "to": "2027-01-04"
+    "to": "2027-01-05"
    },
    {
     "rink": "Village Square (Wally Kozak Arena)",
@@ -1322,7 +1322,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-15",
-    "to": "2027-01-04"
+    "to": "2027-01-05"
    },
    {
     "rink": "Olympic Oval (University of Calgary)",
@@ -4239,6 +4239,57 @@
    {
     "date": "2027-01-05",
     "day": "Tue",
+    "start": 570,
+    "end": 660,
+    "type": "Public Skate",
+    "session": "Public Skate",
+    "rink": "Ed Whalen Arena (Southland)",
+    "city": "Calgary",
+    "ages": "All ages",
+    "cost": "$6.30 adult / $4.50 senior / $3.20 youth",
+    "booking": "Drop-in; some spots can be reserved online up to 7 days ahead",
+    "notes": "",
+    "address": "2000 Southland Dr SW, Calgary",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2027-01-05",
+    "day": "Tue",
+    "start": 600,
+    "end": 690,
+    "type": "Adult Public Skate",
+    "session": "50+ Leisure Skate",
+    "rink": "Jimmie Condon Arena",
+    "city": "Calgary",
+    "ages": "50+",
+    "cost": "$4.50 senior / $6.30 adult",
+    "booking": "Drop-in; some spots can be reserved online up to 7 days ahead",
+    "notes": "",
+    "address": "502 Heritage Dr SW, Calgary",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2027-01-05",
+    "day": "Tue",
+    "start": 720,
+    "end": 810,
+    "type": "Stick & Puck",
+    "session": "Sticks, Pucks and Rings",
+    "rink": "Ed Whalen Arena (Southland)",
+    "city": "Calgary",
+    "ages": "",
+    "cost": "$6.30 adult / $4.50 senior / $3.20 youth",
+    "booking": "Drop-in; some spots can be reserved online up to 7 days ahead",
+    "notes": "",
+    "address": "2000 Southland Dr SW, Calgary",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2027-01-05",
+    "day": "Tue",
     "start": 720,
     "end": 780,
     "type": "Public Skate",
@@ -4271,6 +4322,40 @@
     "address": "2500 University Dr NW, Calgary",
     "priv": false,
     "link": "https://oval.ucalgary.ca/recreational-skating-running/skating"
+   },
+   {
+    "date": "2027-01-05",
+    "day": "Tue",
+    "start": 915,
+    "end": 975,
+    "type": "Public Skate",
+    "session": "Public Skate",
+    "rink": "Murray Copot Arena",
+    "city": "Calgary",
+    "ages": "All ages",
+    "cost": "$6.30 adult / $4.50 senior / $3.20 youth",
+    "booking": "Drop-in; some spots can be reserved online up to 7 days ahead",
+    "notes": "",
+    "address": "6727 Centre St NW, Calgary",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2027-01-05",
+    "day": "Tue",
+    "start": 975,
+    "end": 1065,
+    "type": "Public Skate",
+    "session": "Public Skate",
+    "rink": "Ed Whalen Arena (Southland)",
+    "city": "Calgary",
+    "ages": "All ages",
+    "cost": "$6.30 adult / $4.50 senior / $3.20 youth",
+    "booking": "Drop-in; some spots can be reserved online up to 7 days ahead",
+    "notes": "",
+    "address": "2000 Southland Dr SW, Calgary",
+    "priv": false,
+    "link": ""
    }
   ]
  },
