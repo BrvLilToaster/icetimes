@@ -2839,7 +2839,7 @@
  },
  "area_name": "Edmonton area",
  "live": {
-  "checked": "2026-12-16T06:59",
+  "checked": "2026-12-16T14:31",
   "cover": [
    {
     "rink": "Alexandra Arena",
@@ -2930,8 +2930,8 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-15",
-    "to": "2026-12-28"
+    "from": "2026-12-16",
+    "to": "2026-12-29"
    },
    {
     "rink": "Leisure Ice (Servus Place)",
@@ -2942,8 +2942,8 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-15",
-    "to": "2026-12-28"
+    "from": "2026-12-16",
+    "to": "2026-12-29"
    },
    {
     "rink": "Mark Messier Arena (Servus Place)",
@@ -2954,8 +2954,8 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-15",
-    "to": "2026-12-28"
+    "from": "2026-12-16",
+    "to": "2026-12-29"
    },
    {
     "rink": "Performance Arena (Servus Place)",
@@ -2966,8 +2966,8 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-15",
-    "to": "2026-12-28"
+    "from": "2026-12-16",
+    "to": "2026-12-29"
    },
    {
     "rink": "Troy Murray Arena (Servus Place)",
@@ -2978,8 +2978,8 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-15",
-    "to": "2026-12-28"
+    "from": "2026-12-16",
+    "to": "2026-12-29"
    },
    {
     "rink": "Ardrossan Recreation Complex",
@@ -5404,24 +5404,6 @@
    {
     "date": "2026-12-22",
     "day": "Tue",
-    "start": 660,
-    "end": 780,
-    "type": "Stick & Puck",
-    "session": "Stick & Puck",
-    "rink": "Beaumont Sport & Recreation Centre",
-    "city": "Beaumont",
-    "ages": "All ages",
-    "cost": "BSRC/KNRRC daily admission or membership",
-    "booking": "Drop-in; check in at Guest Services",
-    "bk": "bmDrop",
-    "notes": "",
-    "address": "5001 Rue Eaglemont, Beaumont",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-22",
-    "day": "Tue",
     "start": 690,
     "end": 750,
     "type": "Drop-in Hockey",
@@ -5596,24 +5578,6 @@
     "bk": "saDrop",
     "notes": "",
     "address": "400 Campbell Rd, St. Albert",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-22",
-    "day": "Tue",
-    "start": 900,
-    "end": 975,
-    "type": "Public Skate",
-    "session": "Public Skate",
-    "rink": "Beaumont Sport & Recreation Centre",
-    "city": "Beaumont",
-    "ages": "All ages",
-    "cost": "BSRC/KNRRC daily admission or membership",
-    "booking": "Drop-in; check in at Guest Services",
-    "bk": "bmDrop",
-    "notes": "",
-    "address": "5001 Rue Eaglemont, Beaumont",
     "priv": false,
     "link": ""
    },
@@ -6844,6 +6808,24 @@
    {
     "date": "2026-12-29",
     "day": "Tue",
+    "start": 480,
+    "end": 1260,
+    "type": "Public Skate",
+    "session": "Leisure Ice (open skating)",
+    "rink": "Leisure Ice (Servus Place)",
+    "city": "St. Albert",
+    "ages": "All ages",
+    "cost": "Servus Place drop-in admission or membership",
+    "booking": "Drop-in; no need to book",
+    "bk": "saDrop",
+    "notes": "",
+    "address": "400 Campbell Rd, St. Albert",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2026-12-29",
+    "day": "Tue",
     "start": 540,
     "end": 690,
     "type": "Stick & Puck",
@@ -6856,6 +6838,24 @@
     "bk": "scBook",
     "notes": "",
     "address": "2000 Premier Way, Sherwood Park",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2026-12-29",
+    "day": "Tue",
+    "start": 570,
+    "end": 660,
+    "type": "Drop-in Hockey",
+    "session": "60+ Hockey",
+    "rink": "Troy Murray Arena (Servus Place)",
+    "city": "St. Albert",
+    "ages": "60+",
+    "cost": "Servus Place drop-in admission or membership",
+    "booking": "Book a player or goalie spot online (up to 7 days ahead)",
+    "bk": "saBook",
+    "notes": "Goalies book a separate goalie spot",
+    "address": "400 Campbell Rd, St. Albert",
     "priv": false,
     "link": ""
    },
@@ -6892,6 +6892,24 @@
     "bk": "scBook",
     "notes": "",
     "address": "199 Georgian Way, Sherwood Park",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2026-12-29",
+    "day": "Tue",
+    "start": 675,
+    "end": 765,
+    "type": "Drop-in Hockey",
+    "session": "70+ Hockey",
+    "rink": "Troy Murray Arena (Servus Place)",
+    "city": "St. Albert",
+    "ages": "70+",
+    "cost": "Servus Place drop-in admission or membership",
+    "booking": "Book a player or goalie spot online (up to 7 days ahead)",
+    "bk": "saBook",
+    "notes": "Goalies book a separate goalie spot",
+    "address": "400 Campbell Rd, St. Albert",
     "priv": false,
     "link": ""
    },
