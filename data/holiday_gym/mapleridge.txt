@@ -1,0 +1,12 @@
+# Maple Ridge: no holiday gym schedule posted; regular fall schedule runs to Dec 31. Facility holiday hours
+# (mapleridge.ca Holiday Hours & Value Days) — sessions outside these hours are hidden on those dates.
+@hours Maple Ridge Leisure Centre|1224|06:00|15:00
+@hours Maple Ridge Leisure Centre|1225|00:00|00:00
+@hours Maple Ridge Leisure Centre|1226|12:00|20:00
+@hours Maple Ridge Leisure Centre|1231|06:00|15:00
+@hours Maple Ridge Leisure Centre|0101|12:00|20:00
+@hours Albion Community Centre|1224|09:00|14:00
+@hours Albion Community Centre|1225|00:00|00:00
+@hours Albion Community Centre|1226|12:00|16:00
+@hours Albion Community Centre|1231|09:00|14:00
+@hours Albion Community Centre|0101|12:00|16:00

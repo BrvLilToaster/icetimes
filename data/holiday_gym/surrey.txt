@@ -1,0 +1,242 @@
+# Surrey winter break gym drop-ins (2026-Winter-Holiday-Gym-Drop-in-Schedule.pdf). venue|dates (MMDD)|start|end|name
+# The PDF covers "Dec 19 - Jan 3, all gymnasiums" (no sessions listed for Dec 19-20); gyms not in it have no drop-ins then. (Fleetwood and Newton Seniors table tennis is not in a gym, so left on its regular schedule.)
+@cover Bridgeview Community Centre|1219|0103
+@cover Coyote Creek Elementary School|1219|0103
+@cover Princess Margaret Secondary School|1219|0103
+# columns: Mon Dec21&28, Tue Dec22&29, Wed Dec23&30, Thu Dec24&31, Fri Dec25&Jan1 closed, Sat Dec26&Jan2, Sun Dec27&Jan3
+@cover Chuck Bailey Recreation Centre|1219|0103
+@cover Cloverdale Recreation Centre|1219|0103
+Chuck Bailey Recreation Centre|1222|18:30|20:00|Badminton Adult
+Chuck Bailey Recreation Centre|1223,1230|08:15|09:45|Badminton 13+
+Chuck Bailey Recreation Centre|1224,1231|08:30|10:00|Badminton 13+
+Chuck Bailey Recreation Centre|0102|13:15|14:45|Badminton 13+
+Chuck Bailey Recreation Centre|1227,0103|11:00|12:30|Badminton 13+
+Chuck Bailey Recreation Centre|0102|11:00|12:30|Badminton Family
+Chuck Bailey Recreation Centre|1221|18:30|20:00|Basketball Adult
+Chuck Bailey Recreation Centre|0102|09:00|10:30|Basketball Adult
+Chuck Bailey Recreation Centre|1227,0103|09:00|10:30|Basketball Adult
+Chuck Bailey Recreation Centre|1221,1228|12:00|13:30|Basketball 13+
+Chuck Bailey Recreation Centre|1222,1229|08:15|09:45|Basketball 13+
+Chuck Bailey Recreation Centre|1223|13:00|14:30|Basketball 13+
+Chuck Bailey Recreation Centre|1224|10:30|12:00|Basketball 13+
+Chuck Bailey Recreation Centre|1221|16:00|17:30|Indoor Soccer 13+
+Chuck Bailey Recreation Centre|1221,1228|08:15|09:45|Pickleball Adult
+Chuck Bailey Recreation Centre|1223,1230|10:15|12:15|Pickleball Seniors
+Chuck Bailey Recreation Centre|1222,1229,1224,1231|12:30|14:30|Table Tennis Seniors
+Chuck Bailey Recreation Centre|1221,1228|14:00|15:30|Volleyball 13+
+Chuck Bailey Recreation Centre|1227,0103|13:00|14:30|Volleyball Family
+Cloverdale Recreation Centre|1223,1230|06:15|07:45|Badminton 13+
+Cloverdale Recreation Centre|1221,1228|18:30|20:00|Badminton Adult
+Cloverdale Recreation Centre|1222,1229|20:15|21:45|Badminton Adult
+Cloverdale Recreation Centre|1223,1230|09:00|10:30|Badminton Adult
+Cloverdale Recreation Centre|1223,1230|19:30|21:00|Badminton Adult
+Cloverdale Recreation Centre|0102|09:00|10:30|Badminton Adult
+Cloverdale Recreation Centre|1221,1228|16:45|18:15|Badminton Family
+Cloverdale Recreation Centre|0102|10:45|12:15|Badminton Family
+Cloverdale Recreation Centre|1221,1228|20:00|21:30|Basketball 13+
+Cloverdale Recreation Centre|1221,1228|20:15|21:45|Basketball Adult
+Cloverdale Recreation Centre|1227,0103|07:00|08:30|Basketball Adult
+Cloverdale Recreation Centre|1221,1228|16:45|18:15|Basketball Family
+Cloverdale Recreation Centre|0102|07:15|08:45|Basketball Family
+Cloverdale Recreation Centre|1227,0103|07:00|08:30|Basketball Family
+Cloverdale Recreation Centre|1221,1228|18:15|19:45|Pickleball 13+
+Cloverdale Recreation Centre|1223,1230|20:00|21:30|Pickleball 13+
+Cloverdale Recreation Centre|0102|07:15|08:45|Pickleball 13+
+Cloverdale Recreation Centre|1221,1228|09:00|10:30|Pickleball Adult
+Cloverdale Recreation Centre|1222,1229|08:30|10:00|Pickleball Adult
+Cloverdale Recreation Centre|1223,1230|07:15|08:45|Pickleball Adult
+Cloverdale Recreation Centre|1221,1228|12:00|14:00|Pickleball Seniors
+Cloverdale Recreation Centre|1223,1230|11:00|13:00|Pickleball Seniors
+Cloverdale Recreation Centre|1224,1231|10:30|12:30|Pickleball Seniors
+Cloverdale Recreation Centre|1224,1231|13:00|14:30|Table Tennis 13+
+Cloverdale Recreation Centre|1222,1229|13:00|15:00|Table Tennis Seniors
+Cloverdale Recreation Centre|1222,1229|20:15|21:45|Volleyball Adult
+Cloverdale Recreation Centre|1222,1229|10:45|12:15|Walking Soccer Adult
+# Guildford: Fri = Jan 1 only (Dec 25 closed); Sat = Dec 26 & Jan 2; Sun = Dec 27 & Jan 3
+@cover Guildford Recreation Centre|1219|0103
+Guildford Recreation Centre|1221|06:30|08:00|Badminton 13+
+Guildford Recreation Centre|1221,1228|12:15|14:15|Badminton 13+
+Guildford Recreation Centre|1222|06:30|08:00|Badminton 13+
+Guildford Recreation Centre|1222|15:30|17:00|Badminton 13+
+Guildford Recreation Centre|1223|06:30|08:00|Badminton 13+
+Guildford Recreation Centre|1223,1230|11:45|13:15|Badminton 13+
+Guildford Recreation Centre|1223,1230|13:30|15:00|Badminton 13+
+Guildford Recreation Centre|1224|12:00|14:00|Badminton 13+
+Guildford Recreation Centre|1231|12:30|14:30|Badminton 13+
+Guildford Recreation Centre|0102|06:30|08:00|Badminton 13+
+Guildford Recreation Centre|0103|06:30|08:00|Badminton 13+
+Guildford Recreation Centre|1222|19:00|20:30|Badminton Adult
+Guildford Recreation Centre|1229|18:00|19:30|Badminton Adult
+Guildford Recreation Centre|0102|18:00|19:30|Badminton Adult
+Guildford Recreation Centre|1227,0103|08:30|10:00|Badminton Adult
+Guildford Recreation Centre|1227,0103|14:00|15:30|Badminton Adult
+Guildford Recreation Centre|1223|15:15|16:45|Badminton Family
+Guildford Recreation Centre|0102|15:30|17:30|Badminton Family
+Guildford Recreation Centre|1227,0103|10:15|11:45|Badminton Family
+Guildford Recreation Centre|1221,1228,1222,1229,1223,1230,1224,1231|08:15|09:45|Badminton Seniors
+Guildford Recreation Centre|1221,1228,1222,1229,1223,1230,1224,1231|10:00|11:30|Badminton Seniors
+Guildford Recreation Centre|1222|17:15|18:45|Badminton Youth
+Guildford Recreation Centre|1229|15:30|17:30|Badminton Youth
+Guildford Recreation Centre|1227,0103|12:30|13:30|Badminton Youth
+Guildford Recreation Centre|1221|06:30|08:00|Basketball 13+
+Guildford Recreation Centre|1221|15:15|16:45|Basketball 13+
+Guildford Recreation Centre|1222|06:30|08:00|Basketball 13+
+Guildford Recreation Centre|1222,1229|15:15|16:45|Basketball 13+
+Guildford Recreation Centre|1223|06:30|08:00|Basketball 13+
+Guildford Recreation Centre|0101|12:15|13:45|Basketball 13+
+Guildford Recreation Centre|1226,0102|12:45|14:45|Basketball 13+
+Guildford Recreation Centre|0102|06:30|08:00|Basketball 13+
+Guildford Recreation Centre|1227,0103|10:30|12:00|Basketball 13+
+Guildford Recreation Centre|1227,0103|12:15|13:45|Basketball 13+
+Guildford Recreation Centre|0103|06:30|08:00|Basketball 13+
+Guildford Recreation Centre|1221|18:45|20:15|Basketball Adult
+Guildford Recreation Centre|1228|17:30|19:00|Basketball Adult
+Guildford Recreation Centre|1222|18:30|20:30|Basketball Adult
+Guildford Recreation Centre|1229|18:00|19:30|Basketball Adult
+Guildford Recreation Centre|1230|17:45|19:15|Basketball Adult
+Guildford Recreation Centre|1226,0102|08:15|10:15|Basketball Adult
+Guildford Recreation Centre|0102|15:15|17:15|Basketball Adult
+Guildford Recreation Centre|1227,0103|14:15|15:45|Basketball Adult
+Guildford Recreation Centre|1221|17:00|18:30|Basketball Youth
+Guildford Recreation Centre|1228|15:15|17:15|Basketball Youth
+Guildford Recreation Centre|1230|15:15|17:15|Basketball Youth
+Guildford Recreation Centre|0101|14:00|15:30|Basketball Youth
+Guildford Recreation Centre|1226,0102|10:30|12:30|Basketball Youth
+Guildford Recreation Centre|1227,0103|08:30|10:00|Basketball Youth
+Guildford Recreation Centre|1222,1229|12:30|14:30|Gym Hockey Adult
+Guildford Recreation Centre|1222,1229|16:15|17:45|Pickleball 13+
+Guildford Recreation Centre|1221,1228,1222,1229,1224,1231|11:45|13:15|Pickleball Seniors
+Guildford Recreation Centre|1221,1228,1222,1229,1224,1231|13:30|15:00|Pickleball Seniors
+Guildford Recreation Centre|0101|13:30|15:00|Pickleball Seniors
+Guildford Recreation Centre|1222,1229|11:00|12:30|Table Tennis 13+
+Guildford Recreation Centre|1227,0103|16:45|18:15|Table Tennis 13+
+Guildford Recreation Centre|1222,1229|09:00|11:00|Table Tennis Seniors
+Guildford Recreation Centre|1227,0103|15:00|16:30|Table Tennis Seniors
+Guildford Recreation Centre|1221,1228|15:30|17:30|Volleyball 13+
+Guildford Recreation Centre|1223|14:00|14:30|Volleyball 13+
+Guildford Recreation Centre|1227,0103|16:00|17:30|Volleyball 13+
+Guildford Recreation Centre|1221|17:45|19:45|Volleyball Adult
+Guildford Recreation Centre|1228|17:45|19:15|Volleyball Adult
+Guildford Recreation Centre|1223|19:00|20:30|Volleyball Adult
+Guildford Recreation Centre|1230|18:00|19:30|Volleyball Adult
+Guildford Recreation Centre|1227,0103|18:00|19:30|Volleyball Adult
+Guildford Recreation Centre|1223|17:15|18:45|Volleyball Youth
+Guildford Recreation Centre|1230|15:30|17:30|Volleyball Youth
+# Fraser Heights: Fri closed both; Sat = Jan 2 only (Dec 26 closed); Sun = Dec 27 & Jan 3
+@cover Fraser Heights Recreation Centre|1219|0103
+Fraser Heights Recreation Centre|1231|12:30|14:30|Badminton 13+
+Fraser Heights Recreation Centre|1221,1228|12:45|14:15|Badminton Adult
+Fraser Heights Recreation Centre|1221,1228|18:15|19:45|Badminton Adult
+Fraser Heights Recreation Centre|1223,1230|18:15|19:45|Badminton Adult
+Fraser Heights Recreation Centre|0102|10:00|11:30|Badminton Adult
+Fraser Heights Recreation Centre|1227,0103|10:00|11:30|Badminton Adult
+Fraser Heights Recreation Centre|1222,1229|16:00|17:30|Badminton Youth
+Fraser Heights Recreation Centre|1223,1230|15:30|17:30|Badminton Youth
+Fraser Heights Recreation Centre|0102|08:15|09:45|Badminton Youth
+Fraser Heights Recreation Centre|1221,1228|14:45|16:15|Badminton Family
+Fraser Heights Recreation Centre|1227,0103|08:15|09:45|Badminton Family
+Fraser Heights Recreation Centre|1222,1229|15:30|17:30|Basketball 13+
+Fraser Heights Recreation Centre|1224|09:00|11:00|Basketball 13+
+Fraser Heights Recreation Centre|0102|11:45|13:45|Basketball 13+
+Fraser Heights Recreation Centre|1222,1229|18:15|19:45|Basketball Adult
+Fraser Heights Recreation Centre|0102|14:30|16:30|Basketball Adult
+Fraser Heights Recreation Centre|1227,0103|13:30|15:00|Basketball Adult
+Fraser Heights Recreation Centre|1223,1230|16:30|18:00|Basketball Family
+Fraser Heights Recreation Centre|1227,0103|15:15|16:45|Basketball Family
+Fraser Heights Recreation Centre|1221,1228|15:00|17:00|Basketball Youth
+Fraser Heights Recreation Centre|1223,1230|14:45|16:15|Basketball Youth
+Fraser Heights Recreation Centre|1222,1229|13:00|15:00|Pickleball Adult
+Fraser Heights Recreation Centre|1223,1230|12:30|14:30|Pickleball Adult
+Fraser Heights Recreation Centre|1227,0103|11:45|13:15|Pickleball Adult
+Fraser Heights Recreation Centre|1221,1228|16:30|18:00|Pickleball Family
+Fraser Heights Recreation Centre|1221,1228|18:00|19:30|Table Tennis 13+
+Fraser Heights Recreation Centre|1222,1229|18:00|19:30|Volleyball Adult
+Fraser Heights Recreation Centre|0102|12:00|14:00|Volleyball Adult
+# Newton: Fri = Jan 1 only; Sat = Dec 26 & Jan 2; Sun = Dec 27 & Jan 3
+@cover Newton Recreation Centre|1219|0103
+Newton Recreation Centre|1221,1228|10:15|11:45|Badminton 13+
+Newton Recreation Centre|1221,1228|16:00|18:00|Badminton 13+
+Newton Recreation Centre|1221,1228|18:30|20:00|Badminton 13+
+Newton Recreation Centre|1222|06:30|08:00|Badminton 13+
+Newton Recreation Centre|1223|19:00|21:00|Badminton 13+
+Newton Recreation Centre|1223,1230|08:15|09:45|Badminton 13+
+Newton Recreation Centre|1230|18:00|20:00|Badminton 13+
+Newton Recreation Centre|1224,1231|14:15|15:45|Badminton 13+
+Newton Recreation Centre|0102|10:00|11:30|Badminton 13+
+Newton Recreation Centre|1227,0103|13:15|15:15|Badminton 13+
+Newton Recreation Centre|0102|08:15|09:45|Badminton Family
+Newton Recreation Centre|1227,0103|15:45|17:45|Badminton Family
+Newton Recreation Centre|1224,1231|10:30|12:00|Badminton Seniors
+Newton Recreation Centre|1221|06:30|08:00|Basketball 13+
+Newton Recreation Centre|1221,1228|12:00|14:00|Basketball 13+
+Newton Recreation Centre|1221,1228|14:15|15:45|Basketball 13+
+Newton Recreation Centre|1222,1229|10:45|12:15|Basketball 13+
+Newton Recreation Centre|1222,1229|14:15|15:45|Basketball 13+
+Newton Recreation Centre|1223|06:30|08:00|Basketball 13+
+Newton Recreation Centre|1223,1230|14:15|15:45|Basketball 13+
+Newton Recreation Centre|1223,1230|16:00|17:30|Basketball 13+
+Newton Recreation Centre|1224,1231|12:15|13:45|Basketball 13+
+Newton Recreation Centre|0101|14:15|15:45|Basketball 13+
+Newton Recreation Centre|1226,0102|14:00|15:30|Basketball 13+
+Newton Recreation Centre|1227,0103|10:45|12:45|Basketball 13+
+Newton Recreation Centre|1227,0103|18:00|19:30|Basketball 13+
+Newton Recreation Centre|1226,0102|12:00|13:30|Basketball Family
+Newton Recreation Centre|1227,0103|08:15|10:15|Basketball Family
+Newton Recreation Centre|1221,1228|08:30|10:00|Pickleball 13+
+Newton Recreation Centre|1222,1229|12:30|14:00|Pickleball 13+
+Newton Recreation Centre|1224,1231|08:30|10:00|Pickleball 13+
+Newton Recreation Centre|1222,1229|08:30|10:30|Pickleball Seniors
+Newton Recreation Centre|1223,1230|10:00|12:00|Pickleball Seniors
+Newton Recreation Centre|0101|12:30|14:00|Pickleball Seniors
+Newton Recreation Centre|1222|19:15|20:45|Volleyball 13+
+# South Surrey: Fri closed; Sat = Jan 2 only; Sun = Dec 27 & Jan 3
+@cover South Surrey Recreation & Arts Centre|1219|0103
+South Surrey Recreation & Arts Centre|0102|08:00|09:30|Badminton 13+
+South Surrey Recreation & Arts Centre|1227,0103|08:15|10:15|Badminton 13+
+South Surrey Recreation & Arts Centre|1222,1229|19:15|20:45|Badminton Adult
+South Surrey Recreation & Arts Centre|1222,1229|17:30|19:00|Badminton Family
+South Surrey Recreation & Arts Centre|0102|13:00|14:30|Badminton Family
+South Surrey Recreation & Arts Centre|1222,1229|15:45|17:15|Badminton Youth
+South Surrey Recreation & Arts Centre|1227,0103|14:30|16:00|Badminton Youth
+South Surrey Recreation & Arts Centre|1221,1228|08:00|10:00|Badminton Seniors
+South Surrey Recreation & Arts Centre|1222,1229|07:30|09:30|Badminton Seniors
+South Surrey Recreation & Arts Centre|1223,1230|11:30|13:00|Badminton Seniors
+South Surrey Recreation & Arts Centre|1224,1231|08:00|10:00|Badminton Seniors
+South Surrey Recreation & Arts Centre|1223,1230|15:30|17:00|Basketball 13+
+South Surrey Recreation & Arts Centre|0102|10:30|12:00|Basketball 13+
+South Surrey Recreation & Arts Centre|1227,0103|12:30|14:00|Basketball 13+
+South Surrey Recreation & Arts Centre|1223,1230|19:00|20:30|Basketball Adult
+South Surrey Recreation & Arts Centre|1221,1228|15:15|16:45|Basketball Family
+South Surrey Recreation & Arts Centre|1223,1230|17:15|18:45|Basketball Family
+South Surrey Recreation & Arts Centre|1227,0103|10:45|12:15|Basketball Family
+South Surrey Recreation & Arts Centre|1223,1230|06:30|08:00|Pickleball 13+
+South Surrey Recreation & Arts Centre|1224,1231|13:00|14:30|Pickleball Adult
+South Surrey Recreation & Arts Centre|0102|08:30|10:00|Pickleball Adult
+South Surrey Recreation & Arts Centre|1227,0103|16:15|17:45|Pickleball Adult
+South Surrey Recreation & Arts Centre|0102|14:45|16:15|Pickleball Family
+South Surrey Recreation & Arts Centre|1221,1228|12:30|14:30|Pickleball Seniors
+South Surrey Recreation & Arts Centre|1223,1230|13:15|15:15|Pickleball Seniors
+South Surrey Recreation & Arts Centre|1224,1231|10:15|11:45|Pickleball Seniors
+South Surrey Recreation & Arts Centre|0102|12:15|14:15|Table Tennis 13+
+South Surrey Recreation & Arts Centre|1222,1229|12:00|14:00|Table Tennis Seniors
+South Surrey Recreation & Arts Centre|1221,1228|19:00|20:30|Volleyball Adult
+South Surrey Recreation & Arts Centre|1221,1228|17:15|18:45|Volleyball Youth
+# Clayton: Fri closed; Sat = Jan 2 only; Sun = Dec 27 & Jan 3
+@cover Clayton Community Centre|1219|0103
+Clayton Community Centre|1223,1230|12:45|14:15|Badminton 13+
+Clayton Community Centre|1224,1231|11:45|13:15|Badminton 13+
+Clayton Community Centre|1227,0103|10:45|12:15|Badminton Adult
+Clayton Community Centre|0102|08:00|09:30|Badminton Family
+Clayton Community Centre|1227,0103|09:00|10:30|Badminton Family
+Clayton Community Centre|1222,1229|19:15|20:45|Basketball Adult
+Clayton Community Centre|1221,1228|13:30|15:30|Basketball Family
+Clayton Community Centre|1222,1229|15:00|16:30|Basketball Family
+Clayton Community Centre|1227,0103|13:00|14:30|Basketball Family
+Clayton Community Centre|1223,1230|14:30|17:00|Basketball Youth
+Clayton Community Centre|1221,1228|19:15|20:45|Indoor Soccer Adult
+Clayton Community Centre|1223,1230|19:15|20:45|Indoor Soccer Adult
+Clayton Community Centre|1221,1228|07:15|08:45|Pickleball 13+
+Clayton Community Centre|1227,0103|07:15|08:45|Pickleball 13+
+Clayton Community Centre|0102|09:45|11:15|Table Tennis Family
+Clayton Community Centre|1227,0103|15:00|16:30|Volleyball 13+
+Clayton Community Centre|1227,0103|13:00|14:30|Volleyball Family
