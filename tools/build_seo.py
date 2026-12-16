@@ -364,6 +364,55 @@ document.querySelectorAll('.fsday').forEach(function(d){var t=d.nextElementSibli
 b.forEach(function(x){x.onclick=function(){go(x.dataset.fsg)}});})();</script>"""
 
 
+def skate_body(rs, base, nr, nc, when, more):
+    """The public skating page: answers "public skating <city>", "<city> skating schedule", "toonie skate", "public skating near me"."""
+    def first_cost(c):
+        m = re.search(r"\$(\d+(?:\.\d\d)?)", c or "")
+        return float(m.group(1)) if m else None
+    pub = sorted(x for x in (first_cost(r["cost"]) for r in base if not r.get("priv")) if x)
+    cheap = sum(1 for r in rs if re.search(r"\$2\b|toonie|free", (r["session"] + " " + (r.get("cost") or "")).lower()))
+    by = defaultdict(list)
+    for r in rs:
+        by[r["city"]].append(r)
+    for r in base:
+        by.setdefault(r["city"], [])
+    top = ", ".join(f"{c} ({len(by[c])})" for c in sorted(by, key=lambda c: (-len(by[c]), c))[:4] if by[c])
+    sections = []
+    for c in sorted(by):
+        rinks = sorted({r["rink"] for r in base if r["city"] == c})
+        n = len(by[c])
+        links = ", ".join(f'<a href="/places/{slug(rk)}/">{e(rk)}</a>' for rk in rinks)
+        sections.append(f'<h3>Public skating in {e(c)}</h3><p>{n} public skate{"s" if n != 1 else ""} in the next 7 days at {links}. '
+                        f'<a href="/{slug(c)}/">{e(c)} skating schedule →</a></p>')
+    faq = [
+        ("Where can I go public skating in Vancouver and the Lower Mainland?",
+         f"There are {len(rs)} public skating sessions in the next 7 days at {nr} rinks in {nc} cities. The most are in {top}. "
+         "Every city runs public skates at its community rinks, and Richmond's Olympic Oval and private rinks such as Canlan run them too."),
+        ("How much does public skating cost?",
+         (f"At city rinks a public skate usually costs {('$%.0f' % pub[0]) if pub else ''}–{('$%.0f' % pub[-1]) if pub else ''}, depending on the rink and session; kids, youth and seniors usually pay less. "
+          "Skate rentals are extra where offered. Each session on this page lists its own price.") +
+         (f" This week {cheap} sessions are $2, toonie or free skates." if cheap else "")),
+        ("Do I need to book public skating ahead?",
+         "Many rinks let you walk in and pay at the door, but popular weekend and holiday skates can sell out, and some cities ask you to reserve online. "
+         "See How to book for each city."),
+        ("Can I rent skates and helmets?",
+         "Most city rinks rent skates; a few, such as New Westminster's Queen's Park Arena, don't. Helmets are recommended, and some rinks require them for children. Check the session notes."),
+        ("Is public skating on over the holidays?",
+         "Yes. Most cities run extra public skates over winter break, often with different times, and some rinks close on statutory holidays. This page shows the holiday times where cities have posted them."),
+    ]
+    faq_html = "".join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in faq).replace("See How to book", 'See <a href="/how-to-book/">How to book</a>')
+    faq_ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}, ensure_ascii=False)
+    return (f'<p class="lead">Every public skating session at city and private rinks across Vancouver and the Lower Mainland, in one list: '
+            f'<b>{len(rs)} public skates</b> in the next 7 days at {nr} rinks in {nc} cities, including $2 and toonie skates, holiday skates and the Richmond Olympic Oval. '
+            f'{when}, checked against official booking pages three times a day.</p>'
+            f'<a class="cta" href="/?type=Public%20Skate&amp;week=1">Find public skating near you →</a>'
+            f'<h2>Public skating times for the next 7 days</h2>{schedule_tables(rs, True)}'
+            f'<h2>Public skating by city</h2>{"".join(sections)}'
+            f'<h2>Public skating FAQ</h2>{faq_html}{more}'
+            f'<script type="application/ld+json">{faq_ld}</script>')
+
+
 def hockey_body(rs, base, nr, nc, when, more):
     """The drop-in hockey page: what people search for ("drop in hockey vancouver", "...surrey", "shinny near me") answered in plain text."""
     def first_cost(c):
@@ -603,6 +652,8 @@ ALIASES = {
     "Planet Ice Maple Ridge": ["Planet Ice"], "Minoru Arenas": ["Minoru Arena"],
     "Centennial Arena": ["White Rock Centennial Arena", "Centennial Park Leisure Centre"],
     "West Vancouver Ice Arena": ["West Van Ice Arena", "West Vancouver Arena"],
+    "Abbotsford Recreation Centre": ["ARC", "Abbotsford Rec Centre"], "Moody Park Arena": ["Moody Park"],
+    "Sardis Sports Complex": ["Sardis Arena"], "Queen's Park Arena": ["Queen's Park Arena New West"],
 }   # a sport-by-city page needs at least this many weekly sessions
 
 
@@ -705,6 +756,23 @@ def build_places_and_sports(snap, ice, when):
         title = f"{name} {sched}: {', '.join(short[:3])} Times | Open Ice Finder"
         if len(title) > 95:
             title = f"{name} {sched}: {', '.join(short[:2])} Times | Open Ice Finder"
+        if has_ice:
+            # Search Console shows people type "<rink> public skating schedule" / "<rink> stick and puck"
+            rt = set(v["rinktypes"])
+            if rt & {"Public Skate", "Family Skate", "Adult Public Skate", "Youth Skate"}:
+                lead, rest = "Public Skating Schedule", [x for x in ("Stick & Puck", "Hockey", "Figure Skating") if x in short]
+            elif "Stick & Puck" in rt:
+                lead, rest = "Stick and Puck Schedule", [x for x in ("Hockey", "Figure Skating") if x in short]
+            elif "Drop-in Hockey" in rt:
+                lead, rest = "Drop-in Hockey Schedule", [x for x in ("Figure Skating",) if x in short]
+            else:
+                lead, rest = "Figure Skating Schedule", []
+            rest = [("Drop-in Hockey" if x == "Hockey" else x) for x in rest]
+            title = f"{name} {lead}" + (f" & {' & '.join(rest[:2])} Times" if rest else "") + " This Week | Open Ice Finder"
+            if len(title) > 100:
+                title = f"{name} {lead}" + (f" & {rest[0]} Times" if rest else "") + " This Week | Open Ice Finder"
+            if len(title) > 100:
+                title = f"{name} {lead} This Week | Open Ice Finder"
         aka = ALIASES.get(name, [])
         nick = next((a for a in aka if a.lower() not in name.lower()), "")
         desc = (f"{name}{f' ({nick})' if nick else ''}, {v['city']}: drop-in schedule for the next 7 days, {n_ice + n_gym} sessions including {kind_txt}. "
@@ -882,7 +950,11 @@ def main():
         h1 = f"{noun} in Vancouver & the Lower Mainland"
         bycity = {c: sum(r["city"] == c for r in rs) for c in {r["city"] for r in base}}
         citylist = " ".join(f'<li><a href="/{slug(c)}/">{e(c)}</a> <span class="muted">({n})</span></li>' for c, n in sorted(bycity.items()))
-        if t == "Drop-in Hockey":
+        if t == "Public Skate":
+            title = "Public Skating Vancouver & Lower Mainland – Skating Schedules & Times This Week | Open Ice Finder"
+            h1 = "Public skating in Vancouver & the Lower Mainland"
+            body = skate_body(rs, base, nr, nc, when, more)
+        elif t == "Drop-in Hockey":
             title = "Drop-in Hockey Vancouver & Lower Mainland – Shinny Times This Week | Open Ice Finder"
             h1 = "Drop-in hockey in Vancouver & the Lower Mainland"
             body = hockey_body(rs, base, nr, nc, when, more)
