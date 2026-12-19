@@ -2,7 +2,7 @@
  "slug": "edmonton",
  "region": "Edmonton",
  "province": "AB",
- "checked": "Dec 18, 2026",
+ "checked": "Dec 19, 2026",
  "schedule_note": "City of Edmonton fall drop-in schedule (Aug 31 – Dec 31, 2026)",
  "title": "Drop-in Shinny, Free Public Skating & Older Adult Skate Times – Edmonton | Open Ice Finder",
  "title_fr": "Hockey libre et patin libre gratuit – Edmonton | Open Ice Finder",
@@ -1236,57 +1236,6 @@
    "address": "2704 17 St NW, Edmonton",
    "priv": false,
    "link": ""
-  },
-  {
-   "day": "Fri",
-   "start": 405,
-   "end": 495,
-   "type": "Public Skate",
-   "session": "Early Skate",
-   "rink": "Downtown Community Arena",
-   "city": "Edmonton",
-   "ages": "All ages",
-   "cost": "Free",
-   "booking": "Free drop-in, no wristband",
-   "notes": "Free skate & helmet rentals",
-   "address": "10214 104 Ave NW, Edmonton",
-   "priv": false,
-   "link": "",
-   "date": "2026-12-18"
-  },
-  {
-   "day": "Fri",
-   "start": 810,
-   "end": 870,
-   "type": "Family Skate",
-   "session": "Parents & Tots / toddler sticks & pucks",
-   "rink": "Downtown Community Arena",
-   "city": "Edmonton",
-   "ages": "Ages 0–6 with an adult",
-   "cost": "Free",
-   "booking": "Free drop-in, no wristband",
-   "notes": "Free skate & helmet rentals",
-   "address": "10214 104 Ave NW, Edmonton",
-   "priv": false,
-   "link": "",
-   "date": "2026-12-18"
-  },
-  {
-   "day": "Fri",
-   "start": 885,
-   "end": 945,
-   "type": "Adult Public Skate",
-   "session": "Older Adult Skate",
-   "rink": "Downtown Community Arena",
-   "city": "Edmonton",
-   "ages": "55+",
-   "cost": "Free",
-   "booking": "Free drop-in, no wristband",
-   "notes": "Free skate & helmet rentals",
-   "address": "10214 104 Ave NW, Edmonton",
-   "priv": false,
-   "link": "",
-   "date": "2026-12-18"
   },
   {
    "day": "Sat",
@@ -2805,7 +2754,7 @@
  },
  "area_name": "Edmonton area",
  "live": {
-  "checked": "2026-12-18T16:30",
+  "checked": "2026-12-19T01:02",
   "cover": [
    {
     "rink": "Alexandra Arena",
@@ -2816,8 +2765,8 @@
      "Public Skate",
      "Stick & Puck"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-24"
+    "from": "2026-12-19",
+    "to": "2026-12-25"
    },
    {
     "rink": "Aspen Custom Trailers Arena",
@@ -2828,8 +2777,8 @@
      "Public Skate",
      "Stick & Puck"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-24"
+    "from": "2026-12-19",
+    "to": "2026-12-25"
    },
    {
     "rink": "Chemco Arena",
@@ -2840,8 +2789,8 @@
      "Public Skate",
      "Stick & Puck"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-24"
+    "from": "2026-12-19",
+    "to": "2026-12-25"
    },
    {
     "rink": "Leduc Recreation Centre",
@@ -2852,8 +2801,8 @@
      "Public Skate",
      "Stick & Puck"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-24"
+    "from": "2026-12-19",
+    "to": "2026-12-25"
    },
    {
     "rink": "Wilhauk Beef Jerky Arena",
@@ -2864,8 +2813,8 @@
      "Public Skate",
      "Stick & Puck"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-24"
+    "from": "2026-12-19",
+    "to": "2026-12-25"
    },
    {
     "rink": "Ken Nichol Regional Recreation Centre",
@@ -2874,8 +2823,8 @@
      "Drop-in Hockey",
      "Stick & Puck"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-24"
+    "from": "2026-12-19",
+    "to": "2026-12-25"
    },
    {
     "rink": "Beaumont Sport & Recreation Centre",
@@ -2884,8 +2833,8 @@
      "Drop-in Hockey",
      "Stick & Puck"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-24"
+    "from": "2026-12-19",
+    "to": "2026-12-25"
    },
    {
     "rink": "Kinex Arena",
@@ -2896,8 +2845,8 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-31"
+    "from": "2026-12-19",
+    "to": "2027-01-01"
    },
    {
     "rink": "Leisure Ice (Servus Place)",
@@ -2908,8 +2857,8 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-31"
+    "from": "2026-12-19",
+    "to": "2027-01-01"
    },
    {
     "rink": "Mark Messier Arena (Servus Place)",
@@ -2920,8 +2869,8 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-31"
+    "from": "2026-12-19",
+    "to": "2027-01-01"
    },
    {
     "rink": "Performance Arena (Servus Place)",
@@ -2932,8 +2881,8 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-31"
+    "from": "2026-12-19",
+    "to": "2027-01-01"
    },
    {
     "rink": "Troy Murray Arena (Servus Place)",
@@ -2944,8 +2893,8 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-31"
+    "from": "2026-12-19",
+    "to": "2027-01-01"
    },
    {
     "rink": "Ardrossan Recreation Complex",
@@ -2957,8 +2906,8 @@
      "Drop-in Hockey",
      "Figure Skating"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-31"
+    "from": "2026-12-19",
+    "to": "2027-01-01"
    },
    {
     "rink": "Broadmoor Arena",
@@ -2970,8 +2919,8 @@
      "Drop-in Hockey",
      "Figure Skating"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-31"
+    "from": "2026-12-19",
+    "to": "2027-01-01"
    },
    {
     "rink": "Glen Allan Recreation Complex",
@@ -2983,8 +2932,8 @@
      "Drop-in Hockey",
      "Figure Skating"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-31"
+    "from": "2026-12-19",
+    "to": "2027-01-01"
    },
    {
     "rink": "Millennium Place",
@@ -2996,8 +2945,8 @@
      "Drop-in Hockey",
      "Figure Skating"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-31"
+    "from": "2026-12-19",
+    "to": "2027-01-01"
    },
    {
     "rink": "Moyer Recreation Centre",
@@ -3009,8 +2958,8 @@
      "Drop-in Hockey",
      "Figure Skating"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-31"
+    "from": "2026-12-19",
+    "to": "2027-01-01"
    },
    {
     "rink": "Strathcona Olympiette Centre",
@@ -3022,425 +2971,11 @@
      "Drop-in Hockey",
      "Figure Skating"
     ],
-    "from": "2026-12-18",
-    "to": "2026-12-31"
+    "from": "2026-12-19",
+    "to": "2027-01-01"
    }
   ],
   "rows": [
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 345,
-    "end": 450,
-    "type": "Drop-in Hockey",
-    "session": "Shinny Hockey",
-    "rink": "Millennium Place",
-    "city": "Sherwood Park",
-    "ages": "15+",
-    "cost": "Facility admission or Active Pass",
-    "booking": "Pre-book a time slot online (RecOnline), opens 7 a.m. up to 5 days ahead",
-    "bk": "scBook",
-    "notes": "",
-    "address": "2000 Premier Way, Sherwood Park",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 360,
-    "end": 480,
-    "type": "Drop-in Hockey",
-    "session": "Shinny Hockey",
-    "rink": "Ardrossan Recreation Complex",
-    "city": "Sherwood Park",
-    "ages": "15+",
-    "cost": "Facility admission or Active Pass",
-    "booking": "Pre-book a time slot online (RecOnline), opens 7 a.m. up to 5 days ahead",
-    "bk": "scBook",
-    "notes": "",
-    "address": "53360 Range Rd 214, Ardrossan",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 480,
-    "end": 1260,
-    "type": "Public Skate",
-    "session": "Leisure Ice (open skating)",
-    "rink": "Leisure Ice (Servus Place)",
-    "city": "St. Albert",
-    "ages": "All ages",
-    "cost": "Servus Place drop-in admission or membership",
-    "booking": "Drop-in; no need to book",
-    "bk": "saDrop",
-    "notes": "",
-    "address": "400 Campbell Rd, St. Albert",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 495,
-    "end": 585,
-    "type": "Figure Skating",
-    "session": "Figure Skating",
-    "rink": "Glen Allan Recreation Complex",
-    "city": "Sherwood Park",
-    "ages": "All ages",
-    "cost": "Facility admission or Active Pass",
-    "booking": "Drop-in with admission",
-    "bk": "scDrop",
-    "notes": "",
-    "address": "199 Georgian Way, Sherwood Park",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 540,
-    "end": 1260,
-    "type": "Public Skate",
-    "session": "Leisure Pond Skating",
-    "rink": "Millennium Place",
-    "city": "Sherwood Park",
-    "ages": "All ages",
-    "cost": "Facility admission or Active Pass",
-    "booking": "Drop-in with admission",
-    "bk": "scDrop",
-    "notes": "",
-    "address": "2000 Premier Way, Sherwood Park",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 570,
-    "end": 660,
-    "type": "Drop-in Hockey",
-    "session": "50+ Hockey",
-    "rink": "Performance Arena (Servus Place)",
-    "city": "St. Albert",
-    "ages": "50+",
-    "cost": "Servus Place drop-in admission or membership",
-    "booking": "Book a player or goalie spot online (up to 7 days ahead)",
-    "bk": "saBook",
-    "notes": "Goalies book a separate goalie spot",
-    "address": "400 Campbell Rd, St. Albert",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 615,
-    "end": 735,
-    "type": "Family Skate",
-    "session": "Puck and Play",
-    "rink": "Glen Allan Recreation Complex",
-    "city": "Sherwood Park",
-    "ages": "Up to 5 with an adult",
-    "cost": "Facility admission or Active Pass",
-    "booking": "Drop-in with admission",
-    "bk": "scDrop",
-    "notes": "",
-    "address": "199 Georgian Way, Sherwood Park",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 630,
-    "end": 690,
-    "type": "Adult Public Skate",
-    "session": "Adult Skate",
-    "rink": "Chemco Arena",
-    "city": "Leduc",
-    "ages": "18+",
-    "cost": "$9.75 adult drop-in admission (free with LRC membership)",
-    "booking": "Drop-in with admission",
-    "bk": "ldDrop",
-    "notes": "",
-    "address": "4330 Black Gold Dr, Leduc",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 660,
-    "end": 780,
-    "type": "Drop-in Hockey",
-    "session": "Shinny Hockey",
-    "rink": "Ardrossan Recreation Complex",
-    "city": "Sherwood Park",
-    "ages": "15+",
-    "cost": "Facility admission or Active Pass",
-    "booking": "Pre-book a time slot online (RecOnline), opens 7 a.m. up to 5 days ahead",
-    "bk": "scBook",
-    "notes": "",
-    "address": "53360 Range Rd 214, Ardrossan",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 660,
-    "end": 780,
-    "type": "Public Skate",
-    "session": "Public Skate",
-    "rink": "Beaumont Sport & Recreation Centre",
-    "city": "Beaumont",
-    "ages": "All ages",
-    "cost": "BSRC/KNRRC daily admission or membership",
-    "booking": "Drop-in; check in at Guest Services",
-    "bk": "bmDrop",
-    "notes": "",
-    "address": "5001 Rue Eaglemont, Beaumont",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 675,
-    "end": 765,
-    "type": "Drop-in Hockey",
-    "session": "16+ Hockey",
-    "rink": "Troy Murray Arena (Servus Place)",
-    "city": "St. Albert",
-    "ages": "16+",
-    "cost": "Servus Place drop-in admission or membership",
-    "booking": "Book a player or goalie spot online (up to 7 days ahead)",
-    "bk": "saBook",
-    "notes": "Goalies book a separate goalie spot",
-    "address": "400 Campbell Rd, St. Albert",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 690,
-    "end": 750,
-    "type": "Drop-in Hockey",
-    "session": "Shinny Hockey",
-    "rink": "Millennium Place",
-    "city": "Sherwood Park",
-    "ages": "15+",
-    "cost": "Facility admission or Active Pass",
-    "booking": "Pre-book a time slot online (RecOnline), opens 7 a.m. up to 5 days ahead",
-    "bk": "scBook",
-    "notes": "",
-    "address": "2000 Premier Way, Sherwood Park",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 705,
-    "end": 795,
-    "type": "Drop-in Hockey",
-    "session": "Adult Shinny",
-    "rink": "Chemco Arena",
-    "city": "Leduc",
-    "ages": "18+",
-    "cost": "$9.75 adult drop-in admission (free with LRC membership)",
-    "booking": "Pre-book 73 hours ahead in the Live Leduc app or by phone",
-    "bk": "ldBook",
-    "notes": "",
-    "address": "4330 Black Gold Dr, Leduc",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 720,
-    "end": 780,
-    "type": "Drop-in Hockey",
-    "session": "Adult Shinny (Arena 2)",
-    "rink": "Ken Nichol Regional Recreation Centre",
-    "city": "Beaumont",
-    "ages": "18+",
-    "cost": "BSRC/KNRRC daily admission or membership",
-    "booking": "Drop-in; check in at Guest Services",
-    "bk": "bmDrop",
-    "notes": "",
-    "address": "5303 50 St, Beaumont",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 720,
-    "end": 780,
-    "type": "Stick & Puck",
-    "session": "Adult Stick & Puck",
-    "rink": "Wilhauk Beef Jerky Arena",
-    "city": "Leduc",
-    "ages": "18+",
-    "cost": "$9.75 adult drop-in admission (free with LRC membership)",
-    "booking": "Pre-book 73 hours ahead in the Live Leduc app or by phone",
-    "bk": "ldBook",
-    "notes": "",
-    "address": "4330 Black Gold Dr, Leduc",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 795,
-    "end": 870,
-    "type": "Public Skate",
-    "session": "Recreational Skate (All ages)",
-    "rink": "Ardrossan Recreation Complex",
-    "city": "Sherwood Park",
-    "ages": "All ages",
-    "cost": "Facility admission or Active Pass",
-    "booking": "Drop-in with admission",
-    "bk": "scDrop",
-    "notes": "",
-    "address": "53360 Range Rd 214, Ardrossan",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 810,
-    "end": 930,
-    "type": "Public Skate",
-    "session": "Public Skate",
-    "rink": "Chemco Arena",
-    "city": "Leduc",
-    "ages": "All ages",
-    "cost": "$9.75 adult drop-in admission (free with LRC membership)",
-    "booking": "Drop-in with admission",
-    "bk": "ldDrop",
-    "notes": "",
-    "address": "4330 Black Gold Dr, Leduc",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 885,
-    "end": 975,
-    "type": "Stick & Puck",
-    "session": "Stick and Skate",
-    "rink": "Ardrossan Recreation Complex",
-    "city": "Sherwood Park",
-    "ages": "All ages",
-    "cost": "Facility admission or Active Pass",
-    "booking": "Pre-book a time slot online (RecOnline), opens 7 a.m. up to 5 days ahead",
-    "bk": "scBook",
-    "notes": "",
-    "address": "53360 Range Rd 214, Ardrossan",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 1020,
-    "end": 1080,
-    "type": "Stick & Puck",
-    "session": "Stick & Puck (Arena 2)",
-    "rink": "Ken Nichol Regional Recreation Centre",
-    "city": "Beaumont",
-    "ages": "All ages",
-    "cost": "BSRC/KNRRC daily admission or membership",
-    "booking": "Drop-in; check in at Guest Services",
-    "bk": "bmDrop",
-    "notes": "",
-    "address": "5303 50 St, Beaumont",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 1050,
-    "end": 1155,
-    "type": "Stick & Puck",
-    "session": "Stick and Skate",
-    "rink": "Millennium Place",
-    "city": "Sherwood Park",
-    "ages": "All ages",
-    "cost": "Facility admission or Active Pass",
-    "booking": "Pre-book a time slot online (RecOnline), opens 7 a.m. up to 5 days ahead",
-    "bk": "scBook",
-    "notes": "",
-    "address": "2000 Premier Way, Sherwood Park",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 1140,
-    "end": 1230,
-    "type": "Public Skate",
-    "session": "Public Skate",
-    "rink": "Chemco Arena",
-    "city": "Leduc",
-    "ages": "All ages",
-    "cost": "$9.75 adult drop-in admission (free with LRC membership)",
-    "booking": "Drop-in with admission",
-    "bk": "ldDrop",
-    "notes": "",
-    "address": "4330 Black Gold Dr, Leduc",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 1185,
-    "end": 1260,
-    "type": "Public Skate",
-    "session": "Recreational skating",
-    "rink": "Millennium Place",
-    "city": "Sherwood Park",
-    "ages": "All ages",
-    "cost": "Facility admission or Active Pass",
-    "booking": "Drop-in with admission",
-    "bk": "scDrop",
-    "notes": "",
-    "address": "2000 Premier Way, Sherwood Park",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-18",
-    "day": "Fri",
-    "start": 1260,
-    "end": 1320,
-    "type": "Drop-in Hockey",
-    "session": "Adult Shinny",
-    "rink": "Chemco Arena",
-    "city": "Leduc",
-    "ages": "18+",
-    "cost": "$9.75 adult drop-in admission (free with LRC membership)",
-    "booking": "Pre-book 73 hours ahead in the Live Leduc app or by phone",
-    "bk": "ldBook",
-    "notes": "",
-    "address": "4330 Black Gold Dr, Leduc",
-    "priv": false,
-    "link": ""
-   },
    {
     "date": "2026-12-19",
     "day": "Sat",
@@ -6876,6 +6411,42 @@
     "bk": "saDrop",
     "notes": "",
     "address": "400 Campbell Rd, St. Albert",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2027-01-01",
+    "day": "Fri",
+    "start": 540,
+    "end": 1260,
+    "type": "Public Skate",
+    "session": "Leisure Pond Skating",
+    "rink": "Millennium Place",
+    "city": "Sherwood Park",
+    "ages": "All ages",
+    "cost": "Facility admission or Active Pass",
+    "booking": "Drop-in with admission",
+    "bk": "scDrop",
+    "notes": "",
+    "address": "2000 Premier Way, Sherwood Park",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2027-01-01",
+    "day": "Fri",
+    "start": 720,
+    "end": 1020,
+    "type": "Public Skate",
+    "session": "Recreational skating",
+    "rink": "Millennium Place",
+    "city": "Sherwood Park",
+    "ages": "All ages",
+    "cost": "Facility admission or Active Pass",
+    "booking": "Drop-in with admission",
+    "bk": "scDrop",
+    "notes": "",
+    "address": "2000 Premier Way, Sherwood Park",
     "priv": false,
     "link": ""
    }
