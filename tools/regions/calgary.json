@@ -1212,7 +1212,7 @@
  "how_hockey": "Book a player or goalie spot online up to 7 days ahead (from 5:30 am); the booking doesn't include admission, so pay drop-in admission or show a pass at the door.",
  "how_skate": "Just show up and pay drop-in admission. Some sessions let you reserve a spot online up to 7 days ahead (from 5:30 am).",
  "live": {
-  "checked": "2026-12-19T01:04",
+  "checked": "2026-12-19T10:09",
   "cover": [
    {
     "rink": "Ed Whalen Arena (Southland)",
@@ -1223,7 +1223,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-19",
-    "to": "2027-01-08"
+    "to": "2027-01-09"
    },
    {
     "rink": "George Blundun Arena",
@@ -1234,7 +1234,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-19",
-    "to": "2027-01-08"
+    "to": "2027-01-09"
    },
    {
     "rink": "Henry Viney Arena",
@@ -1245,7 +1245,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-19",
-    "to": "2027-01-08"
+    "to": "2027-01-09"
    },
    {
     "rink": "Jimmie Condon Arena",
@@ -1256,7 +1256,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-19",
-    "to": "2027-01-08"
+    "to": "2027-01-09"
    },
    {
     "rink": "Joseph Kryczka Arena (Southland)",
@@ -1267,7 +1267,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-19",
-    "to": "2027-01-08"
+    "to": "2027-01-09"
    },
    {
     "rink": "Murray Copot Arena",
@@ -1278,7 +1278,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-19",
-    "to": "2027-01-08"
+    "to": "2027-01-09"
    },
    {
     "rink": "Optimist Arena",
@@ -1289,7 +1289,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-19",
-    "to": "2027-01-08"
+    "to": "2027-01-09"
    },
    {
     "rink": "Rose Kohn Arena",
@@ -1300,7 +1300,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-19",
-    "to": "2027-01-08"
+    "to": "2027-01-09"
    },
    {
     "rink": "Stew Hendry Arena",
@@ -1311,7 +1311,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-19",
-    "to": "2027-01-08"
+    "to": "2027-01-09"
    },
    {
     "rink": "Village Square (Wally Kozak Arena)",
@@ -1322,7 +1322,7 @@
      "Drop-in Hockey"
     ],
     "from": "2026-12-19",
-    "to": "2027-01-08"
+    "to": "2027-01-09"
    },
    {
     "rink": "Olympic Oval (University of Calgary)",
@@ -4160,6 +4160,23 @@
     "cost": "$6.30 adult / $4.50 senior / $3.20 youth",
     "booking": "Drop-in; some spots can be reserved online up to 7 days ahead",
     "notes": "",
+    "address": "502 Heritage Dr SW, Calgary",
+    "priv": false,
+    "link": ""
+   },
+   {
+    "date": "2027-01-09",
+    "day": "Sat",
+    "start": 1320,
+    "end": 1380,
+    "type": "Drop-in Hockey",
+    "session": "Adult Hockey (Shinny) – players & goalies",
+    "rink": "Rose Kohn Arena",
+    "city": "Calgary",
+    "ages": "18+",
+    "cost": "$6.30 adult admission at the door",
+    "booking": "Book a player or goalie spot online up to 7 days ahead; admission paid at the door",
+    "notes": "Goalies book a separate goalie spot",
     "address": "502 Heritage Dr SW, Calgary",
     "priv": false,
     "link": ""
