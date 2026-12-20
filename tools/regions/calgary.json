@@ -2,7 +2,7 @@
  "slug": "calgary",
  "region": "Calgary",
  "province": "AB",
- "checked": "Dec 19, 2026",
+ "checked": "Dec 20, 2026",
  "schedule_note": "City of Calgary drop-in schedule (dated sessions, refreshed daily; regular winter schedule to Mar 31, 2027)",
  "title": "Drop-in Hockey, Stick & Puck & Public Skating Times – Calgary | Open Ice Finder",
  "title_fr": "Hockey libre, bâton et rondelle et patin libre – Calgary | Open Ice Finder",
@@ -1212,7 +1212,7 @@
  "how_hockey": "Book a player or goalie spot online up to 7 days ahead (from 5:30 am); the booking doesn't include admission, so pay drop-in admission or show a pass at the door.",
  "how_skate": "Just show up and pay drop-in admission. Some sessions let you reserve a spot online up to 7 days ahead (from 5:30 am).",
  "live": {
-  "checked": "2026-12-19T15:46",
+  "checked": "2026-12-20T01:11",
   "cover": [
    {
     "rink": "Ed Whalen Arena (Southland)",
@@ -1222,7 +1222,7 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-19",
+    "from": "2026-12-20",
     "to": "2027-01-09"
    },
    {
@@ -1233,7 +1233,7 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-19",
+    "from": "2026-12-20",
     "to": "2027-01-09"
    },
    {
@@ -1244,7 +1244,7 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-19",
+    "from": "2026-12-20",
     "to": "2027-01-09"
    },
    {
@@ -1255,7 +1255,7 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-19",
+    "from": "2026-12-20",
     "to": "2027-01-09"
    },
    {
@@ -1266,7 +1266,7 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-19",
+    "from": "2026-12-20",
     "to": "2027-01-09"
    },
    {
@@ -1277,7 +1277,7 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-19",
+    "from": "2026-12-20",
     "to": "2027-01-09"
    },
    {
@@ -1288,7 +1288,7 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-19",
+    "from": "2026-12-20",
     "to": "2027-01-09"
    },
    {
@@ -1299,7 +1299,7 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-19",
+    "from": "2026-12-20",
     "to": "2027-01-09"
    },
    {
@@ -1310,7 +1310,7 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-19",
+    "from": "2026-12-20",
     "to": "2027-01-09"
    },
    {
@@ -1321,7 +1321,7 @@
      "Stick & Puck",
      "Drop-in Hockey"
     ],
-    "from": "2026-12-19",
+    "from": "2026-12-20",
     "to": "2027-01-09"
    },
    {
@@ -1330,114 +1330,11 @@
      "Public Skate",
      "Stick & Puck"
     ],
-    "from": "2026-12-19",
-    "to": "2027-01-05"
+    "from": "2026-12-20",
+    "to": "2027-01-10"
    }
   ],
   "rows": [
-   {
-    "date": "2026-12-19",
-    "day": "Sat",
-    "start": 720,
-    "end": 810,
-    "type": "Public Skate",
-    "session": "Public Skate",
-    "rink": "Ed Whalen Arena (Southland)",
-    "city": "Calgary",
-    "ages": "All ages",
-    "cost": "$6.30 adult / $4.50 senior / $3.20 youth",
-    "booking": "Drop-in; some spots can be reserved online up to 7 days ahead",
-    "notes": "",
-    "address": "2000 Southland Dr SW, Calgary",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-19",
-    "day": "Sat",
-    "start": 720,
-    "end": 1260,
-    "type": "Public Skate",
-    "session": "Public Skating (oval track)",
-    "rink": "Olympic Oval (University of Calgary)",
-    "city": "Calgary",
-    "ages": "All ages",
-    "cost": "$7.25 adult / $19.25 family",
-    "booking": "Drop-in; pay at the Oval front desk",
-    "bk": "ovDrop",
-    "notes": "",
-    "address": "2500 University Dr NW, Calgary",
-    "priv": false,
-    "link": "https://oval.ucalgary.ca/recreational-skating-running/skating"
-   },
-   {
-    "date": "2026-12-19",
-    "day": "Sat",
-    "start": 840,
-    "end": 930,
-    "type": "Public Skate",
-    "session": "Public Skate",
-    "rink": "Village Square (Wally Kozak Arena)",
-    "city": "Calgary",
-    "ages": "All ages",
-    "cost": "$6.30 adult / $4.50 senior / $3.20 youth",
-    "booking": "Drop-in; some spots can be reserved online up to 7 days ahead",
-    "notes": "",
-    "address": "2623 56 St NE, Calgary",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-19",
-    "day": "Sat",
-    "start": 885,
-    "end": 975,
-    "type": "Drop-in Hockey",
-    "session": "Adult Hockey (Shinny) – players & goalies",
-    "rink": "Optimist Arena",
-    "city": "Calgary",
-    "ages": "18+",
-    "cost": "$6.30 adult admission at the door",
-    "booking": "Book a player or goalie spot online up to 7 days ahead; admission paid at the door",
-    "notes": "Goalies book a separate goalie spot",
-    "address": "5020 26 Ave SW, Calgary",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-19",
-    "day": "Sat",
-    "start": 1080,
-    "end": 1215,
-    "type": "Public Skate",
-    "session": "Public Skate",
-    "rink": "Rose Kohn Arena",
-    "city": "Calgary",
-    "ages": "All ages",
-    "cost": "$6.30 adult / $4.50 senior / $3.20 youth",
-    "booking": "Drop-in; some spots can be reserved online up to 7 days ahead",
-    "notes": "",
-    "address": "502 Heritage Dr SW, Calgary",
-    "priv": false,
-    "link": ""
-   },
-   {
-    "date": "2026-12-19",
-    "day": "Sat",
-    "start": 1320,
-    "end": 1380,
-    "type": "Drop-in Hockey",
-    "session": "Adult Hockey (Shinny) – players & goalies",
-    "rink": "Rose Kohn Arena",
-    "city": "Calgary",
-    "ages": "18+",
-    "cost": "$6.30 adult admission at the door",
-    "booking": "Book a player or goalie spot online up to 7 days ahead; admission paid at the door",
-    "notes": "Goalies book a separate goalie spot",
-    "address": "502 Heritage Dr SW, Calgary",
-    "priv": false,
-    "link": ""
-   },
    {
     "date": "2026-12-20",
     "day": "Sun",
@@ -4180,6 +4077,24 @@
     "address": "502 Heritage Dr SW, Calgary",
     "priv": false,
     "link": ""
+   },
+   {
+    "date": "2027-01-10",
+    "day": "Sun",
+    "start": 1080,
+    "end": 1260,
+    "type": "Public Skate",
+    "session": "Public Skating (oval track)",
+    "rink": "Olympic Oval (University of Calgary)",
+    "city": "Calgary",
+    "ages": "All ages",
+    "cost": "$7.25 adult / $19.25 family",
+    "booking": "Drop-in; pay at the Oval front desk",
+    "bk": "ovDrop",
+    "notes": "",
+    "address": "2500 University Dr NW, Calgary",
+    "priv": false,
+    "link": "https://oval.ucalgary.ca/recreational-skating-running/skating"
    }
   ]
  },
