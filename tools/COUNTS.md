@@ -60,3 +60,16 @@ show a placeholder like "500 spots left" (Delta).
 - One-day sessions (Pro-D Days etc.): give the SNAPSHOT row a `"date": "YYYY-MM-DD"` so it shows on that day only.
 - Watch for "full hockey equipment required" text: it is not a FULL session.
 - Burnaby's Fri 7:45 pm Family Hockey & Ringette is not in Burnaby's online registration; only the PDF says where it is.
+
+## Fully automatic (Dec 21, 2026)
+- The collector now saves sign-up counts itself every run (`log_readings` in tools/collect.py → data/busy_log.csv:
+  readings within 4 h of the start, sessions already full, and the first reading of each session) and the workflow
+  runs tools/build_busy.py. The Monday one-off counts run is no longer needed.
+- New West: the PerfectMind "Drop-in Skating" list is a live source (skate types + figure skating at Moody Park and
+  Queen's Park). Its stick & puck / hockey stay on the weekly SNAPSHOT pattern.
+- North Vancouver: NVRC's PerfectMind "Skate Schedules" list (calendarId 9290cb7e-…) and its "Ice Arena" course page
+  (calendarId a1213731-…: stick & puck, drop-in hockey, figure skating) are live sources for Harry Jerome and Karen
+  Magnussen. NVRC's Rink 2 sessions at Canlan North Shore stay on the weekly pattern.
+- Dated holiday rows for rinks a live source covers should carry `"pre": true` so live data replaces them.
+- Vancouver fix: the week label can span the new year ("Dec 27, 2026 - Jan 2, 2027").
+- Monday check: look at the latest "Collect live ice times" run log for FAILED sources; only fix what broke.
