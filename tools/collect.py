@@ -446,10 +446,6 @@ def van_type(name):
     return None
 
 
-VAN_WEEK_JS = ("() => { const week = () => [...document.querySelectorAll('button')].find(b => b.offsetParent && "
-               "/^[A-Z][a-z]{2} \\d{1,2} - /.test(b.innerText.trim())); return ")
-
-
 def collect_vancouver(page, snap, today):
     rows, cover, last = [], [], today + dt.timedelta(days=6)
     for rink, cid in VAN_CENTRE.items():
@@ -458,8 +454,15 @@ def collect_vancouver(page, snap, today):
             labels, weeks = [], 0
             while True:
                 # the week label ("Dec 20 - 26, 2026"); only a visible one counts (the page also keeps hidden copies)
-                page.wait_for_function(VAN_WEEK_JS + "!!week() }", timeout=45000)
-                wk = page.evaluate(VAN_WEEK_JS + "week().innerText.trim() }")
+                wk, texts = None, []
+                for _ in range(40):
+                    page.wait_for_timeout(1500)
+                    texts = [t.strip() for t in page.get_by_role("button").all_inner_texts() if t]
+                    wk = next((t for t in texts if re.match(r"^[A-Z][a-z]{2} \d{1,2} - ", t)), None)
+                    if wk:
+                        break
+                if not wk:
+                    raise RuntimeError(f"no week label; buttons: {texts[:25]}")
                 try:
                     page.wait_for_selector('[role="gridcell"] [aria-label^="Center "]', timeout=20000)
                 except Exception:
