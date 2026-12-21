@@ -129,6 +129,10 @@ PM_SOURCES = [
     {"name": "New Westminster", "url": PM.format(host="cityofnewwestminster.perfectmind.com", path="23693/Clients", cal="db250b43-ef6b-43c5-979e-3f3d1dab2d67", wid="f19d5162-f4c6-4835-97cf-d921891a98a4"),
      "rinks": [("Moody Park Arena", "Moody Park Arena"), ("Queen's Park Arena", "Queen's Park Arena")],
      "types": ["Public Skate", "Adult Public Skate", "Family Skate", "Youth Skate", "Figure Skating"]},
+    # North Vancouver (NVRC): the "Skate Schedules" list, Harry Jerome and Karen Magnussen
+    {"name": "North Vancouver", "url": PM.format(host="nvrc.perfectmind.com", path="23734/Clients", cal="9290cb7e-d450-4972-b327-b89aa12b2a69", wid="a28b2c65-61af-407f-80d1-eaa58f30a94a"),
+     "rinks": [("Harry Jerome", "Harry Jerome Rec Centre"), ("Karen Magnussen", "Karen Magnussen Rec Centre")],
+     "types": ["Public Skate", "Adult Public Skate", "Family Skate", "Youth Skate"]},
 ]
 
 
@@ -137,6 +141,9 @@ def clean_name(raw):
     n = re.sub(r"^(Drop[- ]In|Registered Visit)\s*[-:]?\s*", "", n, flags=re.I)
     n = re.sub(r"\s*\((Player|Skater)\)", "", n, flags=re.I)
     n = re.sub(r"\s+\d{1,2}(:\d{2})?\s*(-\s*\d{1,2}(:\d{2})?)?\s*[ap]m\s+(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$", "", n, flags=re.I)
+    # NVRC style: "Family Skate New Harry Jerome Monday 11:45am-1:15pm"
+    n = re.sub(r"\s+(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\s+[\d:]+\s*[ap]?m?\s*-\s*[\d:]+\s*[ap]m$", "", n, flags=re.I)
+    n = re.sub(r"\s+(New\s+)?(Harry Jerome|Karen Magnussen)$", "", n, flags=re.I)
     return re.sub(r"\s+-\s+", " ", n).strip()
 
 
@@ -495,6 +502,70 @@ def collect_vancouver(page, snap, today):
     return rows, cover
 
 
+# ---------------------------------------------------------------- North Vancouver ice (NVRC "Ice Arena" course list)
+NVRC_ICE = ("https://nvrc.perfectmind.com/23734/Clients/BookMe4BookingPages/BookingCoursesPage?"
+            "calendarId=a1213731-2476-4eb7-9546-31627d57fd70&widgetId=a28b2c65-61af-407f-80d1-eaa58f30a94a&embed=False")
+NVRC_RINKS = [("Harry Jerome", "Harry Jerome Rec Centre"), ("Karen Magnussen", "Karen Magnussen Rec Centre")]
+NVRC_ICE_TYPES = ["Stick & Puck", "Drop-in Hockey", "Figure Skating"]
+
+
+def collect_nvrc_ice(page, snap, today):
+    """Stick & puck, drop-in hockey and figure skating at Harry Jerome and Karen Magnussen. The page lists
+    each session as a "course" (name, date or date range, weekdays, time, location) under expandable activities."""
+    end_day = today + dt.timedelta(days=6)
+    page.goto(NVRC_ICE, wait_until="domcontentloaded", timeout=60000)
+    page.wait_for_selector("text=/Stick & Puck|Figure Skating|Hockey/", timeout=60000)
+    page.wait_for_timeout(2000)
+    for _ in range(12):                       # expand every activity ("Show" turns into "Hide")
+        btn = page.get_by_text("Show", exact=True)
+        if not btn.count():
+            break
+        btn.first.click(timeout=15000)
+        page.wait_for_timeout(2500)
+    if page.get_by_text("Show", exact=True).count():
+        raise RuntimeError("could not open every activity")
+    dump(page, "nvrc_ice")
+    lines = [l.strip() for l in page.locator("body").inner_text().splitlines() if l.strip()]
+    tre = re.compile(r"^(\d{1,2}:\d{2} [ap]m) - (\d{1,2}:\d{2} [ap]m)$", re.I)
+    dre = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{2})(?:\s*-\s*(\d{1,2})/(\d{1,2})/(\d{2}))?$")
+    dows = {d.lower(): i for i, d in enumerate(DAYS)}
+    rows, seen = [], set()
+    for i, l in enumerate(lines):
+        m = tre.match(l)
+        if not m or i + 1 >= len(lines):
+            continue
+        rink = pm_rink(lines[i + 1], NVRC_RINKS)
+        if not rink:
+            continue
+        back = lines[max(0, i - 8):i]          # name, dates, (N Sessions), weekdays / Once, Age
+        k = next((j for j in range(len(back) - 1, -1, -1) if dre.match(back[j])), None)
+        if k is None or k == 0:
+            continue
+        name = clean_name(back[k - 1])
+        dm = dre.match(back[k])
+        d0 = dt.date(2000 + int(dm.group(3)), int(dm.group(1)), int(dm.group(2)))
+        d1 = dt.date(2000 + int(dm.group(6)), int(dm.group(4)), int(dm.group(5))) if dm.group(4) else d0
+        wd = {dows[w[:3].lower()] for x in back[k + 1:] for w in re.findall(r"\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\w*", x)}
+        typ = kind_of(name)
+        if typ == "Stick & Puck" or "ringette" in name.lower():
+            typ = "Stick & Puck"
+        if typ not in NVRC_ICE_TYPES:
+            continue
+        typ = match_type(snap, rink, name) or typ
+        d = max(d0, today)
+        while d <= min(d1, end_day):
+            if d0 == d1 or not wd or d.weekday() in wd:
+                key = (d, m.group(1), rink, name)
+                if key not in seen:
+                    seen.add(key)
+                    rows.append(make_row(snap, d, mins(m.group(1)), mins(m.group(2)), typ, name, rink))
+            d += dt.timedelta(days=1)
+    if not any(x for x in lines if dre.match(x)) and not any("no available classes" in x.lower() for x in lines):
+        raise RuntimeError("no course dates found; not trusting it")
+    cover = [{"rink": rk, "types": NVRC_ICE_TYPES, "from": today.isoformat(), "to": end_day.isoformat()} for _, rk in NVRC_RINKS]
+    return rows, cover
+
+
 # ---------------------------------------------------------------- sign-up counts -> data/busy_log.csv (tools/build_busy.py)
 BUSY_LOG = ROOT / "data" / "busy_log.csv"
 BUSY_FIELDS = ["date", "day", "start", "rink", "type", "spots_left", "registered", "capacity", "mins_before", "source"]
@@ -638,7 +709,8 @@ def main():
         b = p.chromium.launch()
         page = b.new_page(user_agent=UA, viewport={"width": 1280, "height": 1000}, timezone_id="America/Vancouver")
         sources = [(src["name"], lambda pg, sn, td, src=src: collect_pm(pg, sn, td, src)) for src in PM_SOURCES]
-        sources += [("Oval", collect_oval), ("Canlan", collect_canlan), ("Vancouver", collect_vancouver), ("West Vancouver", collect_westvan)]
+        sources += [("Oval", collect_oval), ("Canlan", collect_canlan), ("Vancouver", collect_vancouver), ("West Vancouver", collect_westvan),
+                    ("North Vancouver ice", collect_nvrc_ice)]
         for name, fn in sources:
             try:
                 r, c = fn(page, snap, today)

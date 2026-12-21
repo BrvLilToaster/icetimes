@@ -1,2 +1,2 @@
-tools/oneoff_probe_nvrc.py
-# probe 2: NVRC Ice Arena page, Dec 21
+tools/oneoff_test_sources.py
+# test NV sources + Vancouver, Dec 21
