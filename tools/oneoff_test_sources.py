@@ -22,6 +22,11 @@ with sync_playwright() as p:
             res[name] = {"rows": [f"{x['date']} {x['start']//60}:{x['start']%60:02d}-{x['end']//60}:{x['end']%60:02d} {x['rink']} | {x['type']} | {x['session']}" for x in r], "cover": cv}
         except Exception:
             res[name] = {"error": traceback.format_exc()[-800:]}
+    try:
+        r, cv = c.collect_vancouver(page, snap, today)
+        res["Vancouver collector"] = {"rows": [f"{x['date']} {x['start']//60}:{x['start']%60:02d} {x['rink']} | {x['type']} | {x['session']}" for x in r], "cover": cv}
+    except Exception:
+        res["Vancouver collector"] = {"error": traceback.format_exc()[-800:]}
     # Vancouver: what does the calendar page show from here?
     try:
         page.goto(c.VAN_CAL.format(id=24), wait_until="domcontentloaded", timeout=60000)

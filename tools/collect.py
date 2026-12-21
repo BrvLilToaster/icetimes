@@ -446,6 +446,10 @@ def van_type(name):
     return None
 
 
+VAN_WEEK_JS = ("() => { const week = () => [...document.querySelectorAll('button')].find(b => b.offsetParent && "
+               "/^[A-Z][a-z]{2} \\d{1,2} - /.test(b.innerText.trim())); return ")
+
+
 def collect_vancouver(page, snap, today):
     rows, cover, last = [], [], today + dt.timedelta(days=6)
     for rink, cid in VAN_CENTRE.items():
@@ -453,8 +457,9 @@ def collect_vancouver(page, snap, today):
             page.goto(VAN_CAL.format(id=cid), wait_until="domcontentloaded", timeout=60000)
             labels, weeks = [], 0
             while True:
-                page.get_by_role("button", name=re.compile(r"^[A-Z][a-z]{2} \d{1,2} - ")).first.wait_for(timeout=45000)
-                wk = page.get_by_role("button", name=re.compile(r"^[A-Z][a-z]{2} \d{1,2} - ")).first.inner_text().strip()
+                # the week label ("Dec 20 - 26, 2026"); only a visible one counts (the page also keeps hidden copies)
+                page.wait_for_function(VAN_WEEK_JS + "!!week()", timeout=45000)
+                wk = page.evaluate(VAN_WEEK_JS + "week().innerText.trim()")
                 try:
                     page.wait_for_selector('[role="gridcell"] [aria-label^="Center "]', timeout=20000)
                 except Exception:
@@ -514,7 +519,7 @@ def collect_nvrc_ice(page, snap, today):
     each session as a "course" (name, date or date range, weekdays, time, location) under expandable activities."""
     end_day = today + dt.timedelta(days=6)
     page.goto(NVRC_ICE, wait_until="domcontentloaded", timeout=60000)
-    page.wait_for_selector("text=/Stick & Puck|Figure Skating|Hockey/", timeout=60000)
+    page.wait_for_function("() => /\\b(Show|Hide)\\b/.test(document.body.innerText)", timeout=60000)
     page.wait_for_timeout(2000)
     for _ in range(12):                       # expand every activity ("Show" turns into "Hide")
         btn = page.get_by_text("Show", exact=True)
