@@ -458,8 +458,8 @@ def collect_vancouver(page, snap, today):
             labels, weeks = [], 0
             while True:
                 # the week label ("Dec 20 - 26, 2026"); only a visible one counts (the page also keeps hidden copies)
-                page.wait_for_function(VAN_WEEK_JS + "!!week()", timeout=45000)
-                wk = page.evaluate(VAN_WEEK_JS + "week().innerText.trim()")
+                page.wait_for_function(VAN_WEEK_JS + "!!week() }", timeout=45000)
+                wk = page.evaluate(VAN_WEEK_JS + "week().innerText.trim() }")
                 try:
                     page.wait_for_selector('[role="gridcell"] [aria-label^="Center "]', timeout=20000)
                 except Exception:
