@@ -1,0 +1,91 @@
+{
+ "North Vancouver": {
+  "rows": [
+   "2026-12-21 11:45-13:15 Harry Jerome Rec Centre | Family Skate | Family Skate",
+   "2026-12-21 13:45-15:15 Harry Jerome Rec Centre | Public Skate | Public Skate",
+   "2026-12-21 16:00-17:30 Karen Magnussen Rec Centre | Family Skate | Family Skate",
+   "2026-12-21 18:00-19:30 Karen Magnussen Rec Centre | Public Skate | Public Skate",
+   "2026-12-22 11:45-13:15 Karen Magnussen Rec Centre | Family Skate | Family Skate",
+   "2026-12-22 13:45-15:15 Karen Magnussen Rec Centre | Public Skate | Public Skate",
+   "2026-12-22 16:00-17:30 Harry Jerome Rec Centre | Family Skate | Family Skate",
+   "2026-12-22 18:00-19:30 Harry Jerome Rec Centre | Public Skate | Public Skate",
+   "2026-12-23 11:45-13:15 Harry Jerome Rec Centre | Family Skate | Family Skate",
+   "2026-12-23 13:45-15:15 Harry Jerome Rec Centre | Public Skate | Public Skate",
+   "2026-12-23 16:00-17:30 Karen Magnussen Rec Centre | Family Skate | Family Skate",
+   "2026-12-23 18:00-19:30 Karen Magnussen Rec Centre | Public Skate | Public Skate",
+   "2026-12-24 11:45-13:15 Karen Magnussen Rec Centre | Family Skate | Family Skate",
+   "2026-12-24 13:45-15:15 Harry Jerome Rec Centre | Family Skate | Family Skate",
+   "2026-12-24 13:45-15:15 Karen Magnussen Rec Centre | Public Skate | Public Skate",
+   "2026-12-24 15:45-17:15 Harry Jerome Rec Centre | Family Skate | Family Skate",
+   "2026-12-25 12:15-13:45 Harry Jerome Rec Centre | Family Skate | Family Skate",
+   "2026-12-25 14:15-15:45 Harry Jerome Rec Centre | Public Skate | Public Skate",
+   "2026-12-26 11:45-13:15 Karen Magnussen Rec Centre | Family Skate | Family Skate",
+   "2026-12-26 13:45-15:15 Karen Magnussen Rec Centre | Public Skate | Public Skate",
+   "2026-12-26 16:00-17:30 Harry Jerome Rec Centre | Family Skate | Family Skate",
+   "2026-12-26 18:00-19:30 Harry Jerome Rec Centre | Public Skate | Public Skate",
+   "2026-12-27 11:45-13:15 Harry Jerome Rec Centre | Family Skate | Family Skate",
+   "2026-12-27 13:45-15:15 Harry Jerome Rec Centre | Public Skate | Public Skate",
+   "2026-12-27 16:00-17:30 Karen Magnussen Rec Centre | Family Skate | Family Skate",
+   "2026-12-27 18:00-19:30 Karen Magnussen Rec Centre | Public Skate | Public Skate"
+  ],
+  "cover": [
+   {
+    "rink": "Harry Jerome Rec Centre",
+    "types": [
+     "Public Skate",
+     "Adult Public Skate",
+     "Family Skate",
+     "Youth Skate"
+    ],
+    "from": "2026-12-21",
+    "to": "2026-12-27"
+   },
+   {
+    "rink": "Karen Magnussen Rec Centre",
+    "types": [
+     "Public Skate",
+     "Adult Public Skate",
+     "Family Skate",
+     "Youth Skate"
+    ],
+    "from": "2026-12-21",
+    "to": "2026-12-27"
+   }
+  ]
+ },
+ "North Vancouver ice": {
+  "error": "ight._impl._errors.TimeoutError: Page.wait_for_selector: Timeout 60000ms exceeded.\nCall log:\n  - waiting for locator(\"text=/Stick & Puck|Figure Skating|Hockey/\") to be visible\n  -     - locator resolved to 4 elements. Proceeding with the first one: <label class=\"filters-checkbox\" for=\"f4b618a2-496b-4961-a60d-0d2b92033fd6\" data-bind=\"attr: { 'for': allItemsOption ? 'all_' + $parent.filterName().replace(' ', '_') : Value }, text: Name, click: onCheckBoxClick\">Figure Skating</label>\n  -     117 \u00d7 locator resolved to 10 elements. Proceeding with the first one: <label class=\"filters-checkbox\" for=\"f4b618a2-496b-4961-a60d-0d2b92033fd6\" data-bind=\"attr: { 'for': allItemsOption ? 'all_' + $parent.filterName().replace(' ', '_') : Value }, text: Name, click: onCheckBoxClick\">Figure Skating</label>\n\n"
+ },
+ "vancouver": {
+  "url": "https://anc.ca.apm.activecommunities.com/vancouver/calendars?onlineSiteId=0&no_scroll_top=true&defaultCalendarId=3&locationId=24&displayType=0&view=2",
+  "title": "Drop-in Calendars | Vancouver Recreation",
+  "text": "Skip to main content\nSign In |Create an Account\nHome\nRegister for Activities\nExpand: Register for Activities\nFacility Use Requests\nDrop-in Calendars\nExpand: Drop-in Calendars\nPasses\nGift Cards\nMy Cart\nHome>\nDrop-in calendars\nTo get the best results for your search, choose the Calendar you want to view and then select the Centre. To view the activity details, hover over, or click on, an activity name in the calendar.\nDrop-in Calendars page\n**Public Skating & Ice Hockey\nPrint\n1Center\nDisplay all\nActivities\nAge range\nTime range\nFacilities\nReset all\nDec 20 - 26, 2026\nToday\nDayWeekMonth\nMove your cursor over each event to get a course description. Click on the event to get detailed course dates and times. Please note schedules are subject to change without notice.\nVancouver Board of Parks and Recreation\n2099 Beach Avenue\nVancouver BC V6G 1Z4\nContact us for information:\nTel. Phone: 3.1.1 or Outside Vancouver: 604.873.7000\nMethods of Payment\nVisa, MasterCard, Other, JCB\nHave Questions?\nOnline Registration FAQs\nStay Connected\n\t\n\n\n\n\n\n\t\t\t\t\t\n\n\nTerms of Use\nCopyright Policy\nPrivacy Notice\nVancouver Board of Parks and Recreation's Policies: Terms of Use\nYour Privacy Rights\n\u00a9 2026 Active Network, LLC and/or its affiliates and licensors. All rights reserved.",
+  "week_buttons": [
+   "Expand: Register for Activities",
+   "Expand: Drop-in Calendars",
+   "Print",
+   "1Center",
+   "Activities",
+   "Age range",
+   "Time range",
+   "Facilities",
+   "Reset all",
+   "",
+   "Dec 20 - 26, 2026",
+   "",
+   "Today",
+   "Day",
+   "Week",
+   "Month",
+   "Online Registration FAQs",
+   null,
+   "|Public Skate|\n*Britannia Rink",
+   "Britannia Arena - Women+Gender Diverse Hockey- WED 3:30PM\n*Britannia Rink",
+   "|Public Skate|\n*Britannia Rink",
+   "|Public Skate|\n*Britannia Rink",
+   "Public Adult Figure Skating - Wednesday 12:15pm\n*Britannia Rink",
+   "|Public Skate|\n*Britannia Rink",
+   "|Public Skate|\n*Britannia Rink"
+  ]
+ }
+}
