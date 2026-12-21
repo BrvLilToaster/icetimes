@@ -125,6 +125,10 @@ PM_SOURCES = [
      "rinks": [("Mission Leisure Centre", "Mission Leisure Centre")], "types": ICE_TYPES},
     {"name": "White Rock", "url": PM.format(host="cityofwhiterock.perfectmind.com", path="23697/Clients", cal="7675472b-98d5-4a9e-ab16-3e271e85ecae", wid="15f6af07-39c5-473e-b053-96653f77a406"),
      "rinks": [("Centennial Park", "Centennial Arena")], "types": ICE_TYPES},
+    # New West: the skating list only (its stick & puck / hockey sessions aren't reliably listed, so those stay on the weekly pattern)
+    {"name": "New Westminster", "url": PM.format(host="cityofnewwestminster.perfectmind.com", path="23693/Clients", cal="db250b43-ef6b-43c5-979e-3f3d1dab2d67", wid="f19d5162-f4c6-4835-97cf-d921891a98a4"),
+     "rinks": [("Moody Park Arena", "Moody Park Arena"), ("Queen's Park Arena", "Queen's Park Arena")],
+     "types": ["Public Skate", "Adult Public Skate", "Family Skate", "Youth Skate", "Figure Skating"]},
 ]
 
 
@@ -375,6 +379,8 @@ def collect_canlan(page, snap, today):
                 reg = next((x for x in lines[i + 1:i + 6] if re.search(r"\d+/\d+ Registered", x)), "")
                 r = make_row(snap, d, mins(m.group(1)), mins(m.group(2)), typ, name, rink)
                 mm = re.search(r"(\d+)/(\d+) Registered", reg)
+                if mm:
+                    r["_reg"], r["_cap"] = int(mm.group(1)), int(mm.group(2))
                 if mm and int(mm.group(1)) >= int(mm.group(2)):
                     r["full"] = True
                 elif mm:
@@ -489,8 +495,52 @@ def collect_vancouver(page, snap, today):
     return rows, cover
 
 
+# ---------------------------------------------------------------- sign-up counts -> data/busy_log.csv (tools/build_busy.py)
+BUSY_LOG = ROOT / "data" / "busy_log.csv"
+BUSY_FIELDS = ["date", "day", "start", "rink", "type", "spots_left", "registered", "capacity", "mins_before", "source"]
+
+
+def log_readings(rows, now):
+    """Saves the spots-left counts this run saw. Kept small: readings within 4 hours of the start (what the
+    labels use), sessions already full, and the first reading of each session (shows its capacity)."""
+    import csv
+    seen = set()
+    if BUSY_LOG.exists():
+        with BUSY_LOG.open(encoding="utf-8") as f:
+            seen = {(r["date"], r["start"], r["rink"], r["type"]) for r in csv.DictReader(f)}
+    new = []
+    naive = now.replace(tzinfo=None)
+    for r in rows:
+        spots, full = r.get("spots"), r.get("full")
+        if spots is None and not full:
+            continue
+        if spots is not None and spots >= 100:       # placeholder counts on walk-in skates
+            continue
+        start = dt.datetime.fromisoformat(r["date"]) + dt.timedelta(minutes=r["start"])
+        mb = int((start - naive).total_seconds() // 60)
+        key = (r["date"], str(r["start"]), r["rink"], r["type"])
+        if mb < 0 or not (mb <= 240 or full or key not in seen):
+            continue
+        seen.add(key)
+        reg, cap = r.get("_reg"), r.get("_cap")
+        new.append({"date": r["date"], "day": r["day"], "start": r["start"], "rink": r["rink"], "type": r["type"],
+                    "spots_left": "" if reg is not None else (0 if full else spots),
+                    "registered": "" if reg is None else reg, "capacity": "" if cap is None else cap,
+                    "mins_before": mb, "source": r.get("_src", "")})
+    if new and not DEBUG:
+        BUSY_LOG.parent.mkdir(exist_ok=True)
+        fresh = not BUSY_LOG.exists()
+        with BUSY_LOG.open("a", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=BUSY_FIELDS)
+            if fresh:
+                w.writeheader()
+            w.writerows(new)
+    print(f"Busy log: {len(new)} readings{' (test run, not saved)' if DEBUG else ''}")
+
+
 # ---------------------------------------------------------------- write
 def write_live(src, rows, cover, checked):
+    rows = [{k: v for k, v in r.items() if not k.startswith("_")} for r in rows]
     rows.sort(key=lambda r: (r["date"], r["start"], r["rink"]))
     live = {"checked": checked, "cover": cover, "rows": rows}
     block = "/*LIVE*/const LIVE = " + json.dumps(live, ensure_ascii=False, separators=(",", ":")) + ";/*/LIVE*/"
@@ -592,6 +642,8 @@ def main():
         for name, fn in sources:
             try:
                 r, c = fn(page, snap, today)
+                for x in r:
+                    x["_src"] = name.split()[0].lower()
                 rows += r; cover += c
                 print(f"{name}: {len(r)} sessions, {len(c)} rinks covered")
                 if DEBUG:
@@ -606,6 +658,10 @@ def main():
     if not cover:
         print("Nothing collected; leaving the site unchanged.", file=sys.stderr)
         sys.exit(1)
+    try:
+        log_readings(rows, now)
+    except Exception as e:
+        print(f"Busy log: FAILED ({e})", file=sys.stderr)
     write_live(src, rows, cover, now.strftime("%Y-%m-%dT%H:%M"))
     print(f"Wrote {len(rows)} dated sessions. Failed sources: {failed or 'none'}")
 

@@ -55,6 +55,9 @@ jobs:
         env:
           COLLECT_DEBUG: ${{ inputs.dry_run && 'debug' || '' }}
         run: python3 tools/collect_gym.py
+      - name: Update the "how busy" labels from the sign-up counts just saved
+        continue-on-error: true
+        run: python3 tools/build_busy.py
       - name: Copy the ice schedule into the drop-in sports finder
         run: python3 tools/sync_sports_ice.py
       - name: Rebuild the city, type and rink pages with the new times
