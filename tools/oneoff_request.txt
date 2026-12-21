@@ -1,2 +1,2 @@
 tools/oneoff_probe_nvrc.py
-# probe NVRC booking lists, Dec 21
+# probe 2: NVRC Ice Arena page, Dec 21
