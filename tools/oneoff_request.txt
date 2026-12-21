@@ -1,2 +1,2 @@
-tools/oneoff_weekly.py
-# Monday 2026-12-21
+tools/oneoff_probe_nvrc.py
+# probe NVRC booking lists, Dec 21
