@@ -449,3 +449,33 @@ date,day,start,rink,type,spots_left,registered,capacity,mins_before,source
 2026-12-27,Sun,585,West Vancouver Ice Arena,Stick & Puck,17,,,8567,west
 2026-12-27,Sun,645,West Vancouver Ice Arena,Stick & Puck,20,,,8627,west
 2026-12-21,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,1,,,47,west
+2026-12-21,Mon,690,South Surrey Arena,Drop-in Hockey,6,,,0,surrey
+2026-12-21,Mon,690,Surrey Sport & Leisure Complex,Drop-in Hockey,1,,,0,surrey
+2026-12-21,Mon,690,North Surrey Sport & Ice Complex,Drop-in Hockey,19,,,0,surrey
+2026-12-21,Mon,795,South Surrey Arena,Stick & Puck,16,,,105,surrey
+2026-12-21,Mon,795,North Surrey Sport & Ice Complex,Stick & Puck,5,,,105,surrey
+2026-12-21,Mon,810,North Surrey Sport & Ice Complex,Stick & Puck,20,,,120,surrey
+2026-12-21,Mon,840,Cloverdale Sport & Ice Complex,Stick & Puck,1,,,150,surrey
+2026-12-21,Mon,885,Newton Arena,Stick & Puck,20,,,195,surrey
+2026-12-21,Mon,900,North Surrey Sport & Ice Complex,Stick & Puck,26,,,210,surrey
+2026-12-21,Mon,930,Surrey Sport & Leisure Complex,Stick & Puck,2,,,240,surrey
+2026-12-21,Mon,930,Cloverdale Sport & Ice Complex,Stick & Puck,4,,,240,surrey
+2026-12-21,Mon,1065,South Surrey Arena,Stick & Puck,0,,,375,surrey
+2026-12-22,Tue,600,Surrey Sport & Leisure Complex,Drop-in Hockey,0,,,1350,surrey
+2026-12-22,Tue,1035,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,1785,surrey
+2026-12-22,Tue,1140,Cloverdale Sport & Ice Complex,Drop-in Hockey,0,,,1890,surrey
+2026-12-21,Mon,825,Richmond Ice Centre,Drop-in Hockey,1,,,135,richmond
+2026-12-23,Wed,690,Richmond Ice Centre,Drop-in Hockey,0,,,2880,richmond
+2026-12-24,Thu,660,Minoru Arenas,Stick & Puck,0,,,4290,minoru
+2026-12-24,Thu,750,Minoru Arenas,Stick & Puck,0,,,4380,minoru
+2026-12-26,Sat,660,Minoru Arenas,Stick & Puck,0,,,7170,minoru
+2026-12-26,Sat,750,Minoru Arenas,Stick & Puck,0,,,7260,minoru
+2026-12-21,Mon,720,Port Moody Recreation Complex,Stick & Puck,3,,,30,port
+2026-12-21,Mon,795,Port Moody Recreation Complex,Stick & Puck,0,,,105,port
+2026-12-22,Tue,720,Port Moody Recreation Complex,Stick & Puck,35,,,1470,port
+2026-12-21,Mon,720,Queen's Park Arena,Figure Skating,9,,,30,new
+2026-12-21,Mon,735,Canlan Ice Sports North Shore,Stick & Puck,,13,24,45,canlan
+2026-12-21,Mon,795,Canlan Ice Sports North Shore,Stick & Puck,,11,24,105,canlan
+2026-12-21,Mon,825,Canlan Ice Sports North Shore,Figure Skating,,3,24,135,canlan
+2026-12-21,Mon,855,Canlan Ice Sports North Shore,Stick & Puck,,5,24,165,canlan
+2026-12-21,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,1,,,15,west
