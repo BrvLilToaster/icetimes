@@ -114,7 +114,7 @@ PM_SOURCES = [
      "rinks": [("", "Minoru Arenas")], "types": ["Stick & Puck", "Figure Skating"]},
     {"name": "Delta", "url": PM.format(host="cityofdelta.perfectmind.com", path="24140/Clients", cal="c9b7ca71-56dc-43e3-aec7-d976239a5660", wid="0da93182-93fb-4314-87bd-a8ba4ee9a4c9"),
      "rinks": [("Ladner", "Ladner Leisure Centre"), ("North Delta", "North Delta Recreation Centre"), ("South Delta", "South Delta Recreation Centre"), ("Sungod", "Sungod Recreation Centre")],
-     "types": ["Stick & Puck", "Drop-in Hockey"]},
+     "types": ICE_TYPES},
     {"name": "Port Moody", "url": PM.format(host="cityofportmoody.perfectmind.com", path="Contacts", cal="da287199-756a-422e-8fbc-b2e5063b77f8", wid="15f6af07-39c5-473e-b053-96653f77a406"),
      "rinks": [("", "Port Moody Recreation Complex")], "types": ["Stick & Puck", "Drop-in Hockey"]},
     {"name": "Abbotsford ARC", "url": PM.format(host="abbotsford.perfectmind.com", path="23852/Clients", cal="87abcb53-e439-4d2a-9082-f2b11d4ac7c4", wid="08e5b393-d274-4eb3-833b-b82514e6fa95"),

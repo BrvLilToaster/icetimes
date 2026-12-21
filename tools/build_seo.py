@@ -79,7 +79,7 @@ def week_rows(snap, live, start):
         d = start + datetime.timedelta(days=k)
         iso, dow = d.isoformat(), DAYS[d.weekday()]
         out += [dict(r, date=iso) for r in live.get("rows", []) if r.get("date") == iso]
-        out += [dict(r, date=iso) for r in snap if (r["date"] == iso if r.get("date") else r["day"] == dow and not covered(r, iso)
+        out += [dict(r, date=iso) for r in snap if (r["date"] == iso and not (r.get("pre") and covered(r, iso)) if r.get("date") else r["day"] == dow and not covered(r, iso)
                                                      and not (r.get("off") and r["off"][0] <= iso <= r["off"][1])) and not cancelled_on(r.get("notes"), d)
                 and not (VALID_TO.get(r["city"]) and iso > VALID_TO[r["city"]])]
     return out
@@ -896,6 +896,15 @@ def glance_block(rows, upd):
     return "".join(out)
 
 
+def rink_short(name):
+    """A rink's name as people type it: its nickname if it has a short one, else the name without generic endings."""
+    nick = next((x for x in ALIASES.get(name, []) if 3 < len(x) < len(name) and x.lower() not in ("the oval",)), None)
+    if nick and len(name) > 24:
+        return nick
+    n = re.sub(r"\s+(Sport (and|&) (Ice|Leisure) Complex|Community Recreation Centre|Recreation Centre|Rec Centre|Leisure Centre|Community Centre|Sports Complex)$", "", name)
+    return n if len(n) >= 4 and " " in n else name
+
+
 def main():
     idx, snap, live, updated = load()
     UPD["ice"] = parse_upd(updated)
@@ -913,10 +922,29 @@ def main():
         nr = len({r["rink"] for r in base})
         tc = Counter(r["type"] for r in base)
         kinds = ", ".join(TYPES[t][2] for t, _ in tc.most_common(4))
-        title = f"{city} Skating Schedule: Public Skating, Stick & Puck & Drop-in Hockey This Week | Open Ice Finder"
+        # Search Console: people search by rink ("moody park arena public skating schedule", "minoru public skate"),
+        # so the title names the city's main rinks; and a page never advertises "0 sessions".
+        rk_order = [rk for rk, _ in Counter(r["rink"] for r in (rs or base)).most_common()]
+        rk_order += [rk for rk in sorted({r["rink"] for r in base}) if rk not in rk_order]
+        short_rk = [rink_short(rk) for rk in rk_order]
+        lead = "Public Skating Schedule" if set(tc) & {"Public Skate", "Family Skate", "Adult Public Skate", "Youth Skate"} else "Stick and Puck Schedule"
+        title = ""
+        for k in (2, 1, 0):
+            names = " & ".join(short_rk[:k])
+            title = f"{city} {lead}" + (f" – {names} Times This Week" if names else " – Skate & Stick and Puck Times This Week") + " | Open Ice Finder"
+            if len(title) <= 100:
+                break
         nt = sum(r["date"] == datetime.datetime.now(TZ).date().isoformat() for r in rs)
-        desc = (f"{city}, BC skating schedule: {nt} drop-in session{'s' if nt != 1 else ''} today and {len(rs)} in the next 7 days "
-                f"at {nr} rink{'s' if nr != 1 else ''}, including {kinds}. Times, prices and booking rules, checked three times a day.")
+        rk_txt = ", ".join(rk_order[:-1]) + (" and " if len(rk_order) > 1 else "") + rk_order[-1] if rk_order else f"{nr} rinks"
+        have = [w for w, ts in (("public skating", {"Public Skate", "Family Skate", "Adult Public Skate", "Youth Skate"}),
+                                 ("stick & puck", {"Stick & Puck"}), ("drop-in hockey", {"Drop-in Hockey"})) if set(tc) & ts]
+        what = ", ".join(have[:-1]) + (" and " if len(have) > 1 else "") + have[-1] if have else "drop-in ice"
+        if rs:
+            desc = (f"{city} {what} times at {rk_txt}: {len(rs)} session{'s' if len(rs) != 1 else ''} "
+                    f"in the next 7 days{f' ({nt} today)' if nt else ''}. Prices, booking rules and holiday skates, checked three times a day.")
+        else:
+            desc = (f"{city} {what} schedule at {rk_txt}. No drop-in ice times are posted for the next 7 days "
+                    f"(holiday break); holiday skates and the regular schedule show here as soon as {city} posts them.")
         h1 = f"Drop-in skating & hockey in {city}"
         body = (f'<p class="lead">Public skating, stick &amp; puck, drop-in hockey and other drop-in ice times for the next 7 days at '
                 f'{nr} rink{"s" if nr != 1 else ""} in {e(city)}: <b>{len(rs)} sessions</b>. {when}, checked against official booking pages.</p>'
