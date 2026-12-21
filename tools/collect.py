@@ -458,7 +458,7 @@ def collect_vancouver(page, snap, today):
                 for _ in range(40):
                     page.wait_for_timeout(1500)
                     texts = [t.strip() for t in page.get_by_role("button").all_inner_texts() if t]
-                    wk = next((t for t in texts if re.match(r"^[A-Z][a-z]{2} \d{1,2} - ", t)), None)
+                    wk = next((t for t in texts if re.match(r"^[A-Z][a-z]{2} \d{1,2}(, \d{4})? - ", t)), None)
                     if wk:
                         break
                 if not wk:
