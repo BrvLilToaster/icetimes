@@ -644,7 +644,7 @@ ALIASES = {
     "Killarney Rink": ["Killarney Ice Rink"], "Britannia Rink": ["Britannia Ice Rink"],
     "Kerrisdale Cyclone Taylor Arena": ["Kerrisdale Arena"], "Poirier Sport & Leisure Complex": ["Poirier Arena", "Poirier"],
     "Canlan Sports Scotia Barn": ["Burnaby 8 Rinks", "8 Rinks"], "Canlan Sports Langley Twin Rinks": ["Twin Rinks", "Langley Twin Rinks"],
-    "Richmond Olympic Oval": ["Richmond Oval", "the Oval"], "Sungod Recreation Centre": ["Sungod Arena"],
+    "Richmond Olympic Oval": ["Richmond Oval", "the Oval"], "Richmond Ice Centre": ["Minoru Arenas", "Minoru", "Minoru Ice Centre"], "Sungod Recreation Centre": ["Sungod Arena"],
     "South Delta Recreation Centre": ["SDRC"], "Port Moody Recreation Complex": ["Port Moody Rec Centre", "Port Moody Arena"],
     "Port Coquitlam Community Centre": ["PoCo Community Centre"], "Kensington Complex": ["Kensington Rink", "Kensington Arena"],
     "Bill Copeland Sports Centre": ["Bill Copeland Arena"], "Harry Jerome Rec Centre": ["Harry Jerome Arena"],
@@ -768,11 +768,12 @@ def build_places_and_sports(snap, ice, when):
             else:
                 lead, rest = "Figure Skating Schedule", []
             rest = [("Drop-in Hockey" if x == "Hockey" else x) for x in rest]
-            title = f"{name} {lead}" + (f" & {' & '.join(rest[:2])} Times" if rest else "") + " This Week | Open Ice Finder"
+            tname = {"Richmond Ice Centre": "Richmond Ice Centre (Minoru)"}.get(name, name)
+            title = f"{tname} {lead}" + (f" & {' & '.join(rest[:2])} Times" if rest else "") + " This Week | Open Ice Finder"
             if len(title) > 100:
-                title = f"{name} {lead}" + (f" & {rest[0]} Times" if rest else "") + " This Week | Open Ice Finder"
+                title = f"{tname} {lead}" + (f" & {rest[0]} Times" if rest else "") + " This Week | Open Ice Finder"
             if len(title) > 100:
-                title = f"{name} {lead} This Week | Open Ice Finder"
+                title = f"{tname} {lead} This Week | Open Ice Finder"
         aka = ALIASES.get(name, [])
         nick = next((a for a in aka if a.lower() not in name.lower()), "")
         desc = (f"{name}{f' ({nick})' if nick else ''}, {v['city']}: drop-in schedule for the next 7 days, {n_ice + n_gym} sessions including {kind_txt}. "
@@ -896,8 +897,13 @@ def glance_block(rows, upd):
     return "".join(out)
 
 
+TITLE_NAME = {"Richmond Ice Centre": "Minoru (Richmond Ice Centre)", "Richmond Olympic Oval": "Richmond Oval"}
+
+
 def rink_short(name):
     """A rink's name as people type it: its nickname if it has a short one, else the name without generic endings."""
+    if name in TITLE_NAME:
+        return TITLE_NAME[name]
     nick = next((x for x in ALIASES.get(name, []) if 3 < len(x) < len(name) and x.lower() not in ("the oval",)), None)
     if nick and len(name) > 24:
         return nick
