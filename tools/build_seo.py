@@ -768,7 +768,7 @@ def build_places_and_sports(snap, ice, when):
             else:
                 lead, rest = "Figure Skating Schedule", []
             rest = [("Drop-in Hockey" if x == "Hockey" else x) for x in rest]
-            tname = {"Richmond Ice Centre": "Richmond Ice Centre (Minoru)"}.get(name, name)
+            tname = {"Richmond Ice Centre": "Richmond Ice Centre (Minoru)", "Canlan Sports Scotia Barn": "Canlan Scotia Barn (Burnaby 8 Rinks)"}.get(name, name)
             title = f"{tname} {lead}" + (f" & {' & '.join(rest[:2])} Times" if rest else "") + " This Week | Open Ice Finder"
             if len(title) > 100:
                 title = f"{tname} {lead}" + (f" & {rest[0]} Times" if rest else "") + " This Week | Open Ice Finder"
@@ -897,7 +897,7 @@ def glance_block(rows, upd):
     return "".join(out)
 
 
-TITLE_NAME = {"Richmond Ice Centre": "Minoru (Richmond Ice Centre)", "Richmond Olympic Oval": "Richmond Oval"}
+TITLE_NAME = {"Richmond Ice Centre": "Minoru (Richmond Ice Centre)", "Richmond Olympic Oval": "Richmond Oval", "Canlan Sports Scotia Barn": "8 Rinks", "Kensington Complex": "Kensington", "Bill Copeland Sports Centre": "Bill Copeland"}
 
 
 def rink_short(name):
@@ -935,10 +935,11 @@ def main():
         short_rk = [rink_short(rk) for rk in rk_order]
         lead = "Public Skating Schedule" if set(tc) & {"Public Skate", "Family Skate", "Adult Public Skate", "Youth Skate"} else "Stick and Puck Schedule"
         title = ""
-        for k in (2, 1, 0):
-            names = " & ".join(short_rk[:k])
+        for k in (3, 2, 1, 0):
+            pick = short_rk[:k]
+            names = (", ".join(pick[:-1]) + " & " + pick[-1]) if len(pick) > 1 else "".join(pick)
             title = f"{city} {lead}" + (f" – {names} Times This Week" if names else " – Skate & Stick and Puck Times This Week") + " | Open Ice Finder"
-            if len(title) <= 100:
+            if len(title) <= 108:
                 break
         nt = sum(r["date"] == datetime.datetime.now(TZ).date().isoformat() for r in rs)
         rk_txt = ", ".join(rk_order[:-1]) + (" and " if len(rk_order) > 1 else "") + rk_order[-1] if rk_order else f"{nr} rinks"
