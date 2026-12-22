@@ -526,3 +526,29 @@ date,day,start,rink,type,spots_left,registered,capacity,mins_before,source
 2026-12-28,Mon,585,West Vancouver Ice Arena,Stick & Puck,20,,,9167,west
 2026-12-28,Mon,645,West Vancouver Ice Arena,Stick & Puck,20,,,9227,west
 2026-12-28,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,20,,,9287,west
+2026-12-22,Tue,690,South Surrey Arena,Stick & Puck,8,,,13,surrey
+2026-12-22,Tue,780,South Surrey Arena,Stick & Puck,12,,,103,surrey
+2026-12-22,Tue,810,Surrey Sport & Leisure Complex,Stick & Puck,20,,,133,surrey
+2026-12-22,Tue,855,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,178,surrey
+2026-12-22,Tue,900,North Surrey Sport & Ice Complex,Stick & Puck,20,,,223,surrey
+2026-12-22,Tue,930,Surrey Sport & Leisure Complex,Stick & Puck,0,,,253,surrey
+2026-12-22,Tue,1035,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,358,surrey
+2026-12-22,Tue,1140,Cloverdale Sport & Ice Complex,Drop-in Hockey,0,,,463,surrey
+2026-12-24,Thu,855,South Surrey Arena,Stick & Puck,0,,,3058,surrey
+2026-12-22,Tue,690,Richmond Ice Centre,Drop-in Hockey,6,,,13,richmond
+2026-12-22,Tue,810,Richmond Ice Centre,Stick & Puck,19,,,133,richmond
+2026-12-23,Wed,690,Richmond Ice Centre,Drop-in Hockey,0,,,1453,richmond
+2026-12-24,Thu,660,Minoru Arenas,Stick & Puck,0,,,2863,minoru
+2026-12-24,Thu,750,Minoru Arenas,Stick & Puck,0,,,2953,minoru
+2026-12-26,Sat,660,Minoru Arenas,Stick & Puck,0,,,5743,minoru
+2026-12-26,Sat,750,Minoru Arenas,Stick & Puck,0,,,5833,minoru
+2026-12-22,Tue,720,Port Moody Recreation Complex,Stick & Puck,0,,,43,port
+2026-12-22,Tue,795,Port Moody Recreation Complex,Stick & Puck,2,,,118,port
+2026-12-23,Wed,720,Port Moody Recreation Complex,Stick & Puck,33,,,1483,port
+2026-12-22,Tue,795,Canlan Sports Scotia Barn,Stick & Puck,,16,20,118,canlan
+2026-12-22,Tue,900,Canlan Sports Scotia Barn,Stick & Puck,,8,20,223,canlan
+2026-12-22,Tue,735,Canlan Ice Sports North Shore,Stick & Puck,,16,24,58,canlan
+2026-12-22,Tue,795,Canlan Ice Sports North Shore,Stick & Puck,,9,24,118,canlan
+2026-12-22,Tue,855,Canlan Ice Sports North Shore,Stick & Puck,,2,24,178,canlan
+2026-12-22,Tue,885,Canlan Ice Sports North Shore,Figure Skating,,2,24,208,canlan
+2026-12-23,Wed,930,West Vancouver Ice Arena,Stick & Puck,0,,,1693,west
