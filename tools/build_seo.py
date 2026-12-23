@@ -908,7 +908,7 @@ def glance_block(rows, upd):
                 pr = price_of(r.get("cost"))
                 extra = [x for x in [r.get("ages") or "", "full" if r.get("full") else "", "free" if pr == "0" else f"${pr}" if pr else "",
                                      "book online" if r.get("priv") else ""] if x]
-                nm = "" if r["session"].strip().lower() in (r["type"].lower(), "public skate", "stick & puck") else f' {e(r["session"])},'
+                nm = f' {e(r["session"].strip() or r["type"])},'
                 items.append(f'{date_label(r["date"], True)} {fmt(r["start"])}–{fmt(r["end"])}{nm} {e(r["rink"])}' + (f' ({e(", ".join(extra))})' if extra else ""))
             out.append(f'<p><b><a href="/{slug(city)}/">{e(city)}</a>:</b> ' + "; ".join(items) + ".</p>")
     out.append("</details></section><!--/GLANCE-->")
