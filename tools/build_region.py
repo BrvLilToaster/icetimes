@@ -98,7 +98,7 @@ def build(slug):
     s = sub1(re.escape('<a class="brand-home" href="/" aria-label="Open Ice Finder home">'),
              f'<a class="brand-home" href="/{slug}/" aria-label="Open Ice Finder {html.escape(reg)} home">', s, what="brand-home")
     s = sub1(r"checked (?:twice daily|several times a day)", "checked daily", s, count=0)
-    s = sub1(r"vérifié (?:deux|trois) fois par jour", "vérifié chaque jour", s, count=0)
+    s = sub1(r"vérifié (?:deux|trois|plusieurs) fois par jour", "vérifié chaque jour", s, count=0)
     s = sub1(r'(<span id="srctext">Last updated <b>)[^<]*', lambda m: m.group(1) + cfg["checked"], s, what="srctext")
 
     # --- data

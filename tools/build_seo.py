@@ -144,7 +144,7 @@ def events_ld(rows, place, upd, city, kind):
         label = kd if kind == "ice" else SPORT_INFO[kd][1]
         ev = {"@type": "Event", "name": name if label.lower() in name.lower() else f"{name} ({label})",
               "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled",
-              "startDate": st.isoformat(), "endDate": en.isoformat(), "location": ev_location(place), "url": place["url"],
+              "startDate": st.isoformat(), "endDate": en.isoformat(), "location": ev_location(place), "url": ev_url(place),
               "eventSchedule": {"@type": "Schedule", "byDay": [f"https://schema.org/{DAY_NAME[d]}" for d in days],
                                 "startTime": f"{a // 60 % 24:02d}:{a % 60:02d}", "endTime": f"{min(b, 1439) // 60:02d}:{min(b, 1439) % 60:02d}",
                                 "repeatFrequency": "P1W", "scheduleTimezone": "America/Vancouver",
@@ -202,8 +202,15 @@ PIN = '<svg viewBox="0 0 26 34" aria-hidden="true"><path d="M13 1C6.4 1 1 6.3 1 
 
 
 def ev_location(place):
-    """The venue, written out in full on each session (search engines don't follow @id links for events)."""
+    """The venue, written out in full on each session (search engines don't follow @id links for events).
+    Region pages pass only the place's @id; then it stays a reference."""
+    if isinstance(place, str):
+        return {"@id": place}
     return {"@type": place["@type"], "@id": place["@id"], "name": place["name"], "address": place["address"]}
+
+
+def ev_url(place):
+    return place["url"] if isinstance(place, dict) else place.split("#")[0]
 
 
 def organizer_of(r, city):
@@ -227,7 +234,7 @@ def dated_events(rows, place, city):
         name, label, ages, cost = r["session"], r["type"], r.get("ages", ""), r.get("cost", "")
         ev = {"@type": "Event", "name": name if label.lower() in name.lower() else f"{name} ({label})",
               "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled",
-              "startDate": st.isoformat(), "endDate": en.isoformat(), "location": ev_location(place), "url": place["url"],
+              "startDate": st.isoformat(), "endDate": en.isoformat(), "location": ev_location(place), "url": ev_url(place),
               "organizer": {"@type": "Organization", "name": organizer_of(r, city)},
               "description": ", ".join(x for x in [label, f"ages {ages}" if ages and ages[0].isdigit() else ages, cost] if x)}
         spots = r.get("spots")
