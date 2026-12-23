@@ -8,8 +8,9 @@ on:
   schedule:
     # Three runs a day at a quiet minute (GitHub skips or delays scheduled runs near the top of the hour);
     # if one is dropped, the next still refreshes the times. About 4:43 am, 11:43 am and 6:43 pm Vancouver time (UTC-7).
-    - cron: "43 11,18 * * *"
-    - cron: "43 1 * * *"
+    # every 2 hours from about 5am to 11pm Vancouver time (UTC-7); GitHub often runs scheduled jobs late or skips one,
+    # so more slots keep the spots counts fresh
+    - cron: "37 0,2,4,6,12,14,16,18,20,22 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
