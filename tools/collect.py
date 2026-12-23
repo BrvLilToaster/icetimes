@@ -135,8 +135,9 @@ PM = "https://{host}/{path}/BookMe4BookingPages/Classes?calendarId={cal}&widgetI
 PM_SOURCES = [
     {"name": "Surrey hockey", "url": PM.format(host="cityofsurrey.perfectmind.com", path="23615/Clients", cal="7333623a-774c-4e63-aaac-b85a2cfbd17d", wid="b4059e75-9755-401f-a7b5-d7c75361420d"),
      "rinks": SURREY_RINKS, "types": ["Stick & Puck", "Drop-in Hockey"]},
-    {"name": "Surrey skating", "url": PM.format(host="cityofsurrey.perfectmind.com", path="23615/Clients", cal="5b599b6d-d54f-43c1-b86a-e962d9bf107b", wid="b4059e75-9755-401f-a7b5-d7c75361420d"),
-     "rinks": SURREY_RINKS, "types": ["Public Skate", "Adult Public Skate", "Family Skate", "Youth Skate", "Figure Skating"]},
+    # Surrey's "Figure Skating" list (Children / Youth / Adult practice sessions)
+    {"name": "Surrey figure skating", "url": PM.format(host="cityofsurrey.perfectmind.com", path="23615/Clients", cal="5b599b6d-d54f-43c1-b86a-e962d9bf107b", wid="b4059e75-9755-401f-a7b5-d7c75361420d"),
+     "rinks": SURREY_RINKS, "types": ["Figure Skating"]},
     {"name": "Richmond Ice Centre", "url": PM.format(host="richmondcity.perfectmind.com", path="23650/Clients", cal="8bd697eb-ee1e-4067-b6bb-be1901a7753d", wid="15f6af07-39c5-473e-b053-96653f77a406"),
      "rinks": [("", "Richmond Ice Centre")], "types": ["Stick & Puck", "Drop-in Hockey", "Figure Skating"]},
     {"name": "Minoru", "url": PM.format(host="richmondcity.perfectmind.com", path="23650/Clients", cal="5bc32e4a-6607-47f5-8513-53b2dbc4f83e", wid="15f6af07-39c5-473e-b053-96653f77a406"),
@@ -252,7 +253,8 @@ def collect_pm(page, snap, today, src):
         name = clean_name(lines[j])
         if not kind_of(name):           # goalies, camps, anything that isn't open ice
             continue
-        typ = match_type(snap, rink, name) or kind_of(name)
+        k = kind_of(name)
+        typ = k if k == "Figure Skating" else (match_type(snap, rink, name) or k)   # "Figure Skating Youth" is not a youth skate
         if typ not in src["types"]:
             continue
         spots = next((x for x in lines[i + 2:i + 5] if re.search(r"spots? left|full", x, re.I)), "")
