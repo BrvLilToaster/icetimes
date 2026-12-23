@@ -68,10 +68,36 @@ def words(x):
     return {t[:-1] if len(t) > 3 and t.endswith("s") else t for t in w}
 
 
+AGE_MARKS = [("children", r"\bchild(ren)?\b|\bkids?\b|\b(12|11|10) ?(and|&) ?under\b|\bu1[0-2]\b"),
+             ("teen", r"\b13 ?\+|\bteens?\b|\b13 ?- ?18\b"), ("youth", r"\byouth\b"),
+             ("adult", r"\badults?\b|\b(18|19) ?\+"), ("senior", r"\b(50|55|60|65) ?\+|\bseniors?\b|\bolder adult"),
+             ("parent-tot", r"\bparent (and|&) tot\b|\btots?\b"), ("women", r"\bwomen\b|\bfemale\b")]
+
+
+def age_marks(text):
+    t = (text or "").lower()
+    return {k for k, rx in AGE_MARKS if re.search(rx, t)}
+
+
+def age_clash(live_name, tpl):
+    """True when the booking page and a saved weekly row name different age groups (e.g. Children vs 13+):
+    then the saved row's name and ages must not be borrowed."""
+    a, b = age_marks(live_name), age_marks(tpl.get("session", "") + " " + tpl.get("ages", ""))
+    return bool(a and b and a != b)
+
+
+def ages_from_name(name):
+    m = re.search(r"(?:-|–|\s)\s*(children|youth|teens?|adults?|seniors?|\d+\s*\+|\d+\s*-\s*\d+\s*(?:yrs?|years?)?)\s*$", name, re.I)
+    if not m:
+        return ""
+    a = m.group(1).strip()
+    return a.capitalize() if a[0].isalpha() else a + (" women" if re.search(r"\bwomen\b", name, re.I) else "")
+
+
 def best_template(snap, rink, typ, name):
     w, best, score = words(name), None, 0.0
     for r in snap:
-        if r["rink"] != rink or (typ and r["type"] != typ):
+        if r["rink"] != rink or (typ and r["type"] != typ) or age_clash(name, r):
             continue
         o = words(r["session"])
         sc = len(w & o) / max(len(w | o), 1)
@@ -89,7 +115,8 @@ def tidy(name):
 
 def make_row(snap, date, start, end, typ, name, rink, extra_notes=""):
     day = DAYS[date.weekday()]
-    exact = next((r for r in snap if r["rink"] == rink and r["type"] == typ and r["day"] == day and r["start"] == start), None)
+    exact = next((r for r in snap if r["rink"] == rink and r["type"] == typ and r["day"] == day and r["start"] == start
+                  and not age_clash(name, r)), None)
     near, score = best_template(snap, rink, typ, name)
     named = exact or (near if score >= 0.5 else None)
     base = named or near or next((r for r in snap if r["rink"] == rink), {})
@@ -98,7 +125,7 @@ def make_row(snap, date, start, end, typ, name, rink, extra_notes=""):
     notes = (named or {}).get("notes", "")
     notes = "" if re.search(r"cancel|time change|only|runs to|\b(nov|dec|jan)\b", notes, re.I) else notes
     row.update(date=date.isoformat(), day=day, start=start, end=end, type=typ,
-               session=named["session"] if named else tidy(name), ages=named["ages"] if named else "",
+               session=named["session"] if named else tidy(name), ages=(named or {}).get("ages") or ages_from_name(name),
                rink=rink, notes="; ".join(x for x in [notes, extra_notes] if x))
     return row
 
