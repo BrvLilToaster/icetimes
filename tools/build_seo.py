@@ -960,10 +960,14 @@ def main():
         short_rk = [rink_short(rk) for rk in rk_order]
         lead = "Public Skating Schedule" if set(tc) & {"Public Skate", "Family Skate", "Adult Public Skate", "Youth Skate"} else "Stick and Puck Schedule"
         title = ""
-        for k in (3, 2, 1, 0):
+        n_rk = len(rk_order)
+        many = n_rk >= 6 and city != "Vancouver"   # people search "surrey skating", not one of six rinks
+        for k in ((0,) if many else (3, 2, 1, 0)):
             pick = short_rk[:k]
             names = (", ".join(pick[:-1]) + " & " + pick[-1]) if len(pick) > 1 else "".join(pick)
-            title = f"{city} {lead}" + (f" – {names} Times This Week" if names else " – Skate & Stick and Puck Times This Week") + " | Open Ice Finder"
+            title = f"{city} {lead}" + (f" – {names} Times This Week" if names else
+                                        f" – Skate & Stick and Puck Times at All {n_rk} {city} Rinks This Week" if many else
+                                        " – Skate & Stick and Puck Times This Week") + " | Open Ice Finder"
             if len(title) <= 108:
                 break
         nt = sum(r["date"] == datetime.datetime.now(TZ).date().isoformat() for r in rs)
