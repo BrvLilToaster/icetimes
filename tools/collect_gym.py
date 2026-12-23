@@ -1,4 +1,4 @@
-"""Collector for the /sports/ finder's gym & court drop-ins (runs with collect.py, three times a day).
+"""Collector for the /sports/ finder's gym & court drop-ins (runs with collect.py, several times a day).
 
 Read-only: it only loads public pages. It never signs in, registers, adds to a cart or joins a waitlist.
 
