@@ -551,7 +551,7 @@ const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov
 /* LIVE: real dated sessions from the daily collector (tools/collect.py). Where it has checked a rink and type
    for a date, those sessions replace the weekly pattern, so one-off changes and cancellations show correctly. */
 /* Former names people still use, shown beside the official one and found by the location search. */
-const RINK_AKA = { "Richmond Ice Centre": "Minoru", "Canlan Sports Scotia Barn": "8 Rinks" };
+const RINK_AKA = { "Richmond Ice Centre": "Minoru", "Canlan Sports Scotia Barn": "8 Rinks", "South Delta Recreation Centre": "SDRC", "Matsqui Recreation Centre": "MRC" };
 const rinkLabel = rk => RINK_AKA[rk] ? `${rk} (${RINK_AKA[rk]})` : rk;
 let DATA = SNAPSHOT.concat(LIVE.rows.map(r => ({ ...r, live: true })));
 const liveCovers = (r, iso) => LIVE.cover.some(c => c.rink === r.rink && c.types.includes(r.type) && iso >= c.from && iso <= c.to && !(c.privOnly && !r.priv));

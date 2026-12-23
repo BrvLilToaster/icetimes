@@ -122,12 +122,12 @@ def price_of(cost):
     return "0" if re.search(r"\bfree\b", cost or "", re.I) else None
 
 
-def events_ld(rows, place_id, upd, city, kind):
+def events_ld(rows, place, upd, city, kind):
     """schema.org Events with a weekly Schedule, one per session (days grouped). kind: 'ice' or 'gym'."""
     if not upd:
         return []
     if rows and rows[0].get("date"):
-        return dated_events(rows, place_id, city)
+        return dated_events(rows, place, city)
     end = VALID_TO.get(city) if kind == "ice" else None
     end = datetime.date.fromisoformat(end) if end else upd + datetime.timedelta(days=13)
     groups = defaultdict(list)
@@ -144,7 +144,7 @@ def events_ld(rows, place_id, upd, city, kind):
         label = kd if kind == "ice" else SPORT_INFO[kd][1]
         ev = {"@type": "Event", "name": name if label.lower() in name.lower() else f"{name} ({label})",
               "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled",
-              "startDate": st.isoformat(), "endDate": en.isoformat(), "location": {"@id": place_id},
+              "startDate": st.isoformat(), "endDate": en.isoformat(), "location": ev_location(place), "url": place["url"],
               "eventSchedule": {"@type": "Schedule", "byDay": [f"https://schema.org/{DAY_NAME[d]}" for d in days],
                                 "startTime": f"{a // 60 % 24:02d}:{a % 60:02d}", "endTime": f"{min(b, 1439) // 60:02d}:{min(b, 1439) % 60:02d}",
                                 "repeatFrequency": "P1W", "scheduleTimezone": "America/Vancouver",
@@ -201,7 +201,22 @@ button.chip{cursor:pointer;font:inherit;font-size:14px}button.chip[aria-pressed=
 PIN = '<svg viewBox="0 0 26 34" aria-hidden="true"><path d="M13 1C6.4 1 1 6.3 1 12.9 1 22 13 33 13 33s12-11 12-20.1C25 6.3 19.6 1 13 1z" fill="#d7262e"/><ellipse cx="13" cy="12.5" rx="6.5" ry="3.4" fill="#0b2d6b"/><ellipse cx="13" cy="11.3" rx="6.5" ry="3.4" fill="#fff"/></svg>'
 
 
-def dated_events(rows, place_id, city):
+def ev_location(place):
+    """The venue, written out in full on each session (search engines don't follow @id links for events)."""
+    return {"@type": place["@type"], "@id": place["@id"], "name": place["name"], "address": place["address"]}
+
+
+def organizer_of(r, city):
+    rk = r.get("rink", "")
+    for brand in ("Canlan", "Planet Ice", "Richmond Olympic Oval"):
+        if brand.lower() in rk.lower():
+            return {"Richmond Olympic Oval": "Richmond Olympic Oval"}.get(brand, brand)
+    if city == "North Vancouver":
+        return "North Vancouver Recreation & Culture"
+    return {"West Vancouver": "District of West Vancouver"}.get(city, f"City of {city}")
+
+
+def dated_events(rows, place, city):
     """One schema.org Event per real session in the next 7 days."""
     out = []
     for r in sorted(rows, key=lambda r: (r["date"], r["start"])):
@@ -212,14 +227,17 @@ def dated_events(rows, place_id, city):
         name, label, ages, cost = r["session"], r["type"], r.get("ages", ""), r.get("cost", "")
         ev = {"@type": "Event", "name": name if label.lower() in name.lower() else f"{name} ({label})",
               "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled",
-              "startDate": st.isoformat(), "endDate": en.isoformat(), "location": {"@id": place_id},
+              "startDate": st.isoformat(), "endDate": en.isoformat(), "location": ev_location(place), "url": place["url"],
+              "organizer": {"@type": "Organization", "name": organizer_of(r, city)},
               "description": ", ".join(x for x in [label, f"ages {ages}" if ages and ages[0].isdigit() else ages, cost] if x)}
+        spots = r.get("spots")
+        if isinstance(spots, int) and spots < 100:
+            ev["remainingAttendeeCapacity"] = spots
         pr = price_of(cost)
         if pr is not None:
             ev["isAccessibleForFree"] = pr == "0"
-            ev["offers"] = {"@type": "Offer", "price": pr, "priceCurrency": "CAD", "url": f"{SITE}/how-to-book/#{htb_anchor(city, r.get('priv'))}"}
-            if r.get("full"):
-                ev["offers"]["availability"] = "https://schema.org/SoldOut"
+            ev["offers"] = {"@type": "Offer", "price": pr, "priceCurrency": "CAD", "url": f"{SITE}/how-to-book/#{htb_anchor(city, r.get('priv'))}",
+                            "availability": "https://schema.org/" + ("SoldOut" if r.get("full") else "LimitedAvailability" if isinstance(spots, int) and spots <= 3 else "InStock")}
         out.append(ev)
     return out
 
@@ -644,8 +662,8 @@ ALIASES = {
     "Killarney Rink": ["Killarney Ice Rink"], "Britannia Rink": ["Britannia Ice Rink"],
     "Kerrisdale Cyclone Taylor Arena": ["Kerrisdale Arena"], "Poirier Sport & Leisure Complex": ["Poirier Arena", "Poirier"],
     "Canlan Sports Scotia Barn": ["Burnaby 8 Rinks", "8 Rinks"], "Canlan Sports Langley Twin Rinks": ["Twin Rinks", "Langley Twin Rinks"],
-    "Richmond Olympic Oval": ["Richmond Oval", "the Oval"], "Richmond Ice Centre": ["Minoru Arenas", "Minoru", "Minoru Ice Centre"], "Sungod Recreation Centre": ["Sungod Arena"],
-    "South Delta Recreation Centre": ["SDRC"], "Port Moody Recreation Complex": ["Port Moody Rec Centre", "Port Moody Arena"],
+    "Richmond Olympic Oval": ["Richmond Oval", "the Oval"], "Richmond Ice Centre": ["Minoru Arenas", "Minoru", "Minoru Ice Centre"], "Sungod Recreation Centre": ["Sungod Arena", "Sungod"],
+    "South Delta Recreation Centre": ["SDRC", "South Delta Rec Centre"], "Matsqui Recreation Centre": ["MRC", "Matsqui Rec Centre"], "Port Moody Recreation Complex": ["Port Moody Rec Centre", "Port Moody Arena"],
     "Port Coquitlam Community Centre": ["PoCo Community Centre"], "Kensington Complex": ["Kensington Rink", "Kensington Arena"],
     "Bill Copeland Sports Centre": ["Bill Copeland Arena"], "Harry Jerome Rec Centre": ["Harry Jerome Arena"],
     "Karen Magnussen Rec Centre": ["Karen Magnussen Arena"], "North Surrey Sport & Ice Complex": ["North Surrey Arena"],
@@ -803,7 +821,7 @@ def build_places_and_sports(snap, ice, when):
                  "address": {"@type": "PostalAddress", "streetAddress": v["address"].rsplit(",", 1)[0], "addressLocality": v["city"],
                              "addressRegion": "BC", "addressCountry": "CA"}}
         ld = {"@context": "https://schema.org", "@graph": [ld_crumbs(("Open Ice Finder", "/"), (v["city"], f"/{slug(v['city'])}/") if os.path.isdir(os.path.join(ROOT, slug(v["city"]))) else ("Places", "/places/"), (name, f"/places/{ps}/")), place]
-              + events_ld(v["ice"], pid, UPD["ice"], v["city"], "ice") + events_ld(v["gym"], pid, UPD["gym"], v["city"], "gym")}
+              + events_ld(v["ice"], place, UPD["ice"], v["city"], "ice") + events_ld(v["gym"], place, UPD["gym"], v["city"], "gym")}
         mod = max([d for d, n in ((UPD["ice"], has_ice), (UPD["gym"], n_gym)) if d and n], default=None)
         cr = f'<a href="/">Open Ice Finder</a> › <a href="/places/">Places</a> › {e(name)}'
         write(f"places/{ps}", page(f"places/{ps}/", title, desc, f"{name} schedule: drop-in times", cr, body, ld, mod, daily=has_ice))
