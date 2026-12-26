@@ -942,3 +942,36 @@ date,day,start,rink,type,spots_left,registered,capacity,mins_before,source
 2026-12-28,Mon,540,West Vancouver Ice Arena,Stick & Puck,0,,,3020,west
 2027-01-01,Fri,780,West Vancouver Ice Arena,Stick & Puck,20,,,9020,west
 2026-12-28,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,0,,,3185,west
+2026-12-26,Sat,735,South Surrey Arena,Stick & Puck,0,,,11,surrey
+2026-12-26,Sat,810,North Surrey Sport & Ice Complex,Stick & Puck,0,,,86,surrey
+2026-12-26,Sat,870,North Surrey Sport & Ice Complex,Drop-in Hockey,0,,,146,surrey
+2026-12-26,Sat,900,North Surrey Sport & Ice Complex,Stick & Puck,0,,,176,surrey
+2026-12-26,Sat,1050,South Surrey Arena,Stick & Puck,0,,,326,surrey
+2026-12-27,Sun,660,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,1376,surrey
+2026-12-27,Sun,735,South Surrey Arena,Stick & Puck,0,,,1451,surrey
+2026-12-27,Sun,750,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,1466,surrey
+2026-12-28,Mon,600,South Surrey Arena,Stick & Puck,0,,,2756,surrey
+2026-12-28,Mon,690,South Surrey Arena,Drop-in Hockey,0,,,2846,surrey
+2026-12-29,Tue,540,Cloverdale Sport & Ice Complex,Stick & Puck,17,,,4136,surrey
+2026-12-29,Tue,675,North Surrey Sport & Ice Complex,Drop-in Hockey,17,,,4271,surrey
+2026-12-29,Tue,690,South Surrey Arena,Stick & Puck,22,,,4286,surrey
+2026-12-26,Sat,795,Surrey Sport & Leisure Complex,Figure Skating,0,,,71,surrey
+2026-12-26,Sat,795,Surrey Sport & Leisure Complex,Figure Skating,0,,,71,surrey
+2026-12-27,Sun,825,North Surrey Sport & Ice Complex,Figure Skating,0,,,1541,surrey
+2026-12-27,Sun,825,North Surrey Sport & Ice Complex,Figure Skating,0,,,1541,surrey
+2026-12-29,Tue,570,North Surrey Sport & Ice Complex,Figure Skating,18,,,4166,surrey
+2026-12-29,Tue,585,South Surrey Arena,Figure Skating,18,,,4181,surrey
+2026-12-29,Tue,630,Cloverdale Sport & Ice Complex,Figure Skating,7,,,4226,surrey
+2026-12-31,Thu,690,Richmond Ice Centre,Drop-in Hockey,0,,,7166,richmond
+2026-12-26,Sat,750,Minoru Arenas,Stick & Puck,1,,,26,minoru
+2026-12-26,Sat,930,Minoru Arenas,Stick & Puck,12,,,206,minoru
+2027-01-01,Fri,600,Minoru Arenas,Stick & Puck,0,,,8516,minoru
+2026-12-26,Sat,795,Port Moody Recreation Complex,Stick & Puck,8,,,71,port
+2026-12-27,Sun,720,Port Moody Recreation Complex,Stick & Puck,1,,,1436,port
+2026-12-26,Sat,870,Matsqui Recreation Centre,Stick & Puck,0,,,146,abbotsford
+2026-12-26,Sat,795,Canlan Ice Sports North Shore,Stick & Puck,,7,24,71,canlan
+2026-12-26,Sat,810,Canlan Ice Sports North Shore,Figure Skating,,13,24,86,canlan
+2026-12-26,Sat,855,Canlan Ice Sports North Shore,Stick & Puck,,8,24,131,canlan
+2026-12-27,Sun,540,West Vancouver Ice Arena,Stick & Puck,0,,,1256,west
+2026-12-28,Mon,540,West Vancouver Ice Arena,Stick & Puck,0,,,2696,west
+2026-12-28,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,0,,,2861,west
