@@ -1012,3 +1012,30 @@ date,day,start,rink,type,spots_left,registered,capacity,mins_before,source
 2026-12-27,Sun,645,West Vancouver Ice Arena,Stick & Puck,0,,,680,west
 2026-12-28,Mon,540,West Vancouver Ice Arena,Stick & Puck,0,,,2015,west
 2026-12-28,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,0,,,2180,west
+2026-12-27,Sun,645,South Surrey Arena,Stick & Puck,2,,,231,surrey
+2026-12-27,Sun,660,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,246,surrey
+2026-12-27,Sun,735,South Surrey Arena,Stick & Puck,0,,,321,surrey
+2026-12-27,Sun,750,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,336,surrey
+2026-12-28,Mon,540,Cloverdale Sport & Ice Complex,Drop-in Hockey,0,,,1566,surrey
+2026-12-28,Mon,600,South Surrey Arena,Stick & Puck,0,,,1626,surrey
+2026-12-28,Mon,690,South Surrey Arena,Drop-in Hockey,0,,,1716,surrey
+2026-12-28,Mon,930,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,1956,surrey
+2026-12-29,Tue,855,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,3321,surrey
+2027-01-02,Sat,810,North Surrey Sport & Ice Complex,Stick & Puck,19,,,9036,surrey
+2026-12-27,Sun,540,South Surrey Arena,Figure Skating,10,,,126,surrey
+2026-12-27,Sun,570,Cloverdale Sport & Ice Complex,Figure Skating,0,,,156,surrey
+2026-12-27,Sun,570,Cloverdale Sport & Ice Complex,Figure Skating,1,,,156,surrey
+2026-12-27,Sun,825,North Surrey Sport & Ice Complex,Figure Skating,0,,,411,surrey
+2026-12-31,Thu,690,Richmond Ice Centre,Drop-in Hockey,0,,,6036,richmond
+2027-01-01,Fri,600,Minoru Arenas,Stick & Puck,0,,,7386,minoru
+2027-01-02,Sat,600,Minoru Arenas,Stick & Puck,0,,,8826,minoru
+2027-01-02,Sat,690,Minoru Arenas,Stick & Puck,0,,,8916,minoru
+2026-12-27,Sun,720,Port Moody Recreation Complex,Stick & Puck,0,,,306,port
+2027-01-02,Sat,960,Abbotsford Recreation Centre,Stick & Puck,35,,,9186,abbotsford
+2026-12-27,Sun,540,West Vancouver Ice Arena,Stick & Puck,0,,,126,west
+2026-12-27,Sun,585,West Vancouver Ice Arena,Stick & Puck,3,,,171,west
+2026-12-27,Sun,645,West Vancouver Ice Arena,Stick & Puck,0,,,231,west
+2026-12-28,Mon,540,West Vancouver Ice Arena,Stick & Puck,0,,,1566,west
+2027-01-02,Sat,570,West Vancouver Ice Arena,Stick & Puck,7,,,8796,west
+2027-01-02,Sat,615,West Vancouver Ice Arena,Stick & Puck,20,,,8841,west
+2026-12-28,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,0,,,1731,west
