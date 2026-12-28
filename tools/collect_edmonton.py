@@ -666,7 +666,8 @@ def collect_fortsask(ctx, cfg, today):
         raise RuntimeError("no drop-in schedule PDFs linked")
     best = None
     for url in links:
-        r = ctx.request.get(url.replace("&amp;", "&"), timeout=60000)
+        from urllib.parse import urljoin
+        r = ctx.request.get(urljoin(FS_PAGE, url.replace("&amp;", "&")), timeout=60000)   # links can be relative
         if r.status != 200:
             continue
         pdf = pdfplumber.open(io.BytesIO(r.body()))
