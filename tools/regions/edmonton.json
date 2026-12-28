@@ -1252,7 +1252,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Mon",
-   "notes": "Cancelled Dec 21 & 28"
+   "notes": "Cancelled Dec 28"
   },
   {
    "start": 435,
@@ -1320,7 +1320,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Mon",
-   "notes": "Cancelled Dec 21 & 28"
+   "notes": "Cancelled Dec 28"
   },
   {
    "start": 870,
@@ -1337,7 +1337,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Mon",
-   "notes": "Cancelled Dec 21 & 28"
+   "notes": "Cancelled Dec 28"
   },
   {
    "start": 600,
@@ -1354,7 +1354,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Tue",
-   "notes": "Cancelled Dec 22 & 29"
+   "notes": "Cancelled Dec 29"
   },
   {
    "start": 720,
@@ -1388,7 +1388,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Tue",
-   "notes": "Cancelled Dec 22"
+   "notes": ""
   },
   {
    "start": 600,
@@ -1439,7 +1439,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Wed",
-   "notes": "Cancelled Dec 16 & 23 & 30"
+   "notes": "Cancelled Dec 30"
   },
   {
    "start": 600,
@@ -1456,7 +1456,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Thu",
-   "notes": "Cancelled Dec 24 & 31"
+   "notes": "Cancelled Dec 31"
   },
   {
    "start": 720,
@@ -1490,7 +1490,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Thu",
-   "notes": "Cancelled Dec 24 & 31"
+   "notes": "Cancelled Dec 31"
   },
   {
    "start": 450,
@@ -1507,7 +1507,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Fri",
-   "notes": "Cancelled Dec 25"
+   "notes": ""
   },
   {
    "start": 645,
@@ -1524,7 +1524,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Fri",
-   "notes": "Cancelled Dec 25"
+   "notes": ""
   },
   {
    "start": 720,
@@ -1541,7 +1541,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Fri",
-   "notes": "Cancelled Dec 25"
+   "notes": ""
   },
   {
    "start": 900,
@@ -1558,7 +1558,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Fri",
-   "notes": "Cancelled Dec 25"
+   "notes": ""
   },
   {
    "start": 795,
@@ -1575,7 +1575,7 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Sat",
-   "notes": "Cancelled Dec 26"
+   "notes": ""
   },
   {
    "start": 855,
@@ -1592,41 +1592,6 @@
    "link": "",
    "address": "8700 84 St, Fort Saskatchewan",
    "day": "Sat",
-   "notes": "Cancelled Dec 26"
-  },
-  {
-   "start": 540,
-   "end": 600,
-   "type": "Public Skate",
-   "session": "FREE Public Skate",
-   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
-   "city": "Fort Saskatchewan",
-   "ages": "All ages",
-   "cost": "Free",
-   "booking": "Drop-in; pay admission at the DCC",
-   "bk": "fsFree",
-   "priv": false,
-   "link": "",
-   "address": "8700 84 St, Fort Saskatchewan",
-   "day": "Sun",
-   "notes": "Cancelled Dec 13 & 27"
-  },
-  {
-   "start": 885,
-   "end": 945,
-   "type": "Stick & Puck",
-   "session": "Stick & Puck",
-   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
-   "city": "Fort Saskatchewan",
-   "ages": "Ages 8+",
-   "cost": "DCC daily admission or membership",
-   "booking": "Drop-in; pay admission at the DCC",
-   "bk": "fsDrop",
-   "priv": false,
-   "link": "",
-   "address": "8700 84 St, Fort Saskatchewan",
-   "day": "Wed",
-   "date": "2026-12-23",
    "notes": ""
   },
   {
@@ -1634,7 +1599,7 @@
    "end": 600,
    "type": "Public Skate",
    "session": "FREE Public Skate",
-   "rink": "Sportsplex Arena, Fort Saskatchewan",
+   "rink": "Dow Centennial Centre (Sherritt-CEP Arena)",
    "city": "Fort Saskatchewan",
    "ages": "All ages",
    "cost": "Free",
@@ -1642,9 +1607,8 @@
    "bk": "fsFree",
    "priv": false,
    "link": "",
-   "address": "Sportsplex Arena, Fort Saskatchewan",
+   "address": "8700 84 St, Fort Saskatchewan",
    "day": "Sun",
-   "date": "2026-12-27",
    "notes": ""
   },
   {
@@ -2737,7 +2701,7 @@
  },
  "area_name": "Edmonton area",
  "live": {
-  "checked": "2026-12-28T01:24",
+  "checked": "2026-12-28T17:01",
   "cover": [
    {
     "rink": "Alexandra Arena",
