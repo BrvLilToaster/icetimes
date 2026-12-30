@@ -1275,3 +1275,48 @@ date,day,start,rink,type,spots_left,registered,capacity,mins_before,source
 2026-12-30,Wed,1065,Canlan Sports Langley Twin Rinks,Stick & Puck,,0,24,1393,canlan
 2026-12-30,Wed,930,West Vancouver Ice Arena,Stick & Puck,0,,,1258,west
 2027-01-02,Sat,570,West Vancouver Ice Arena,Stick & Puck,0,,,5218,west
+2026-12-30,Wed,555,South Surrey Arena,Stick & Puck,0,,,387,surrey
+2026-12-30,Wed,615,North Surrey Sport & Ice Complex,Stick & Puck,0,,,447,surrey
+2026-12-30,Wed,765,Newton Arena,Stick & Puck,0,,,597,surrey
+2026-12-30,Wed,960,South Surrey Arena,Stick & Puck,0,,,792,surrey
+2026-12-30,Wed,1005,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,837,surrey
+2026-12-30,Wed,1050,Newton Arena,Stick & Puck,0,,,882,surrey
+2026-12-30,Wed,1095,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,927,surrey
+2026-12-31,Thu,540,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,1812,surrey
+2026-12-31,Thu,690,Surrey Sport & Leisure Complex,Stick & Puck,0,,,1962,surrey
+2026-12-31,Thu,705,Surrey Sport & Leisure Complex,Drop-in Hockey,0,,,1977,surrey
+2026-12-31,Thu,720,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,1992,surrey
+2026-12-31,Thu,855,South Surrey Arena,Stick & Puck,0,,,2127,surrey
+2027-01-01,Fri,660,South Surrey Arena,Stick & Puck,0,,,3372,surrey
+2027-01-01,Fri,840,South Surrey Arena,Stick & Puck,0,,,3552,surrey
+2027-01-05,Tue,990,North Surrey Sport & Ice Complex,Stick & Puck,6,,,9462,surrey
+2027-01-05,Tue,1035,Cloverdale Sport & Ice Complex,Stick & Puck,6,,,9507,surrey
+2026-12-30,Wed,645,South Surrey Arena,Figure Skating,0,,,477,surrey
+2026-12-30,Wed,885,Cloverdale Sport & Ice Complex,Figure Skating,0,,,717,surrey
+2026-12-30,Wed,885,Cloverdale Sport & Ice Complex,Figure Skating,0,,,717,surrey
+2026-12-31,Thu,630,Cloverdale Sport & Ice Complex,Figure Skating,0,,,1902,surrey
+2026-12-31,Thu,630,Cloverdale Sport & Ice Complex,Figure Skating,0,,,1902,surrey
+2026-12-31,Thu,645,North Surrey Sport & Ice Complex,Figure Skating,0,,,1917,surrey
+2026-12-31,Thu,690,Richmond Ice Centre,Drop-in Hockey,0,,,1962,richmond
+2027-01-04,Mon,690,Richmond Ice Centre,Drop-in Hockey,0,,,7722,richmond
+2027-01-05,Tue,540,Richmond Ice Centre,Stick & Puck,20,,,9012,richmond
+2027-01-05,Tue,675,Richmond Ice Centre,Stick & Puck,20,,,9147,richmond
+2027-01-05,Tue,690,Richmond Ice Centre,Drop-in Hockey,18,,,9162,richmond
+2027-01-05,Tue,810,Richmond Ice Centre,Stick & Puck,20,,,9282,richmond
+2027-01-01,Fri,600,Minoru Arenas,Stick & Puck,0,,,3312,minoru
+2027-01-02,Sat,600,Minoru Arenas,Stick & Puck,0,,,4752,minoru
+2027-01-02,Sat,690,Minoru Arenas,Stick & Puck,0,,,4842,minoru
+2027-01-03,Sun,600,Minoru Arenas,Stick & Puck,0,,,6192,minoru
+2027-01-05,Tue,720,Minoru Arenas,Figure Skating,20,,,9192,minoru
+2026-12-30,Wed,720,Port Moody Recreation Complex,Stick & Puck,0,,,552,port
+2026-12-30,Wed,600,Abbotsford Recreation Centre,Stick & Puck,0,,,432,abbotsford
+2027-01-05,Tue,540,Abbotsford Recreation Centre,Family Skate,40,,,9012,abbotsford
+2027-01-05,Tue,690,Abbotsford Recreation Centre,Drop-in Hockey,20,,,9162,abbotsford
+2026-12-30,Wed,840,Matsqui Recreation Centre,Stick & Puck,0,,,672,abbotsford
+2027-01-05,Tue,555,Centennial Arena,Figure Skating,40,,,9027,white
+2027-01-05,Tue,810,Centennial Arena,Stick & Puck,20,,,9282,white
+2027-01-05,Tue,645,Moody Park Arena,Adult Public Skate,50,,,9117,new
+2027-01-05,Tue,705,Queen's Park Arena,Adult Public Skate,50,,,9177,new
+2026-12-30,Wed,375,Canlan Sports Langley Twin Rinks,Stick & Puck,,2,24,207,canlan
+2026-12-30,Wed,930,West Vancouver Ice Arena,Stick & Puck,0,,,762,west
+2027-01-02,Sat,570,West Vancouver Ice Arena,Stick & Puck,0,,,4722,west
