@@ -422,6 +422,20 @@ def collect_canlan(page, snap, today):
                     continue
                 reg = next((x for x in lines[i + 1:i + 6] if re.search(r"\d+/\d+ Registered", x)), "")
                 r = make_row(snap, d, mins(m.group(1)), mins(m.group(2)), typ, name, rink)
+                # the card's own name, price and ages win over the weekly template (a "Family Stick & Puck" in an
+                # adult slot must not read "Adult Stick & Puck, 16+, $15")
+                r["session"] = tidy(name)
+                price = next((x for x in lines[j + 1:i] if re.match(r"^\$\d+(\.\d\d)?$", x)), None)
+                if price:
+                    r["cost"] = re.sub(r"\.00$", "", price)
+                elif any(re.match(r"^free$", x, re.I) for x in lines[j + 1:i]):
+                    r["cost"] = "Free"
+                ag = next((re.match(r"^Ages\s+(\d+)\s*-\s*(\d+)$", x, re.I) for x in lines[i + 1:i + 6] if re.match(r"^Ages\s+\d+\s*-\s*\d+$", x, re.I)), None)
+                if ag:
+                    lo, hi = int(ag.group(1)), int(ag.group(2))
+                    r["ages"] = ("All ages" if lo <= 3 else f"{lo}+") if hi >= 99 else f"{lo}-{hi}"
+                elif not re.search(r"adult|teen|youth|kid|junior|senior|\d", name, re.I):
+                    r["ages"] = ""   # no age line and none in the name: don't borrow one from another session
                 mm = re.search(r"(\d+)/(\d+) Registered", reg)
                 if mm:
                     r["_reg"], r["_cap"] = int(mm.group(1)), int(mm.group(2))
