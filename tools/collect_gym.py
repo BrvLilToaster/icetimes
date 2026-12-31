@@ -176,6 +176,15 @@ PM_GYM = [
     {"city": "Port Moody", "dump": "portmoody_gym.txt",      # "Drop-in Adult and Senior Sports"
      "url": PM.format(host="cityofportmoody.perfectmind.com", path="Contacts", cal="f0d6be4f-5434-4db5-961a-7f864c4b3265", wid="15f6af07-39c5-473e-b053-96653f77a406"),
      "venues": [("Port Moody Recreation Complex", "Port Moody Recreation Complex")]},
+    # Surrey's "Drop In Sports" list. School gyms and youth-centre times aren't on it, so its cover names its venues
+    # (cover_venues) and the other Surrey venues keep their weekly times.
+    {"city": "Surrey", "dump": "surrey_gym.txt", "cover_venues": True,
+     "url": PM.format(host="cityofsurrey.perfectmind.com", path="23615/Clients", cal="be083bfc-aeee-4c7a-aa26-07eb679e18a6", wid="b4059e75-9755-401f-a7b5-d7c75361420d"),
+     "venues": [("Newton Recreation Centre", "Newton Recreation Centre"), ("Newton Seniors Centre", "Newton Seniors Centre"),
+                ("Guildford Recreation Centre", "Guildford Recreation Centre"), ("Cloverdale Recreation Centre", "Cloverdale Recreation Centre"),
+                ("South Surrey Recreation & Arts Centre", "South Surrey Recreation & Arts Centre"), ("Clayton Community Centre", "Clayton Community Centre"),
+                ("Fraser Heights Recreation Centre", "Fraser Heights Recreation Centre"), ("Chuck Bailey Recreation Centre", "Chuck Bailey Recreation Centre"),
+                ("Fleetwood Community Centre", "Fleetwood Community Centre"), ("Bridgeview Community Centre", "Bridgeview Community Centre")]},
 ]
 DELTA_URL = PM_GYM[0]["url"]
 DATE_LINE = re.compile(r"^(?:Events for )?\w{3}, (\w+) (\d+)\w*, (\d{4})$")
@@ -315,6 +324,14 @@ def write_live(src, rows, cover, checked, data):
         print("  venues with no map point yet (shown, but left out of 'near me'):", ", ".join(missing))
 
 
+def venue_cover(cover):
+    """Sources with cover_venues cover only the venues they list (the city's other venues keep their weekly times)."""
+    for src in PM_GYM:
+        if src.get("cover_venues") and src["city"] in cover:
+            cover[src["city"]] = cover[src["city"]][:2] + [sorted({v for _, v in src["venues"]})]
+    return cover
+
+
 def collect(today, fetchers):
     last = today + dt.timedelta(days=DAYS_AHEAD - 1)
     rows, cover, failed = [], {}, []
@@ -345,6 +362,7 @@ def main():
             if (d / src["dump"]).exists():
                 fetchers.append((src["city"], lambda f, l, src=src: pm_rows((d / src["dump"]).read_text(), src, f, l)))
         rows, cover, failed = collect(today, fetchers)
+        venue_cover(cover)
         print(json.dumps(cover), f"{len(rows)} rows (dry run, nothing written)")
         return
     from playwright.sync_api import sync_playwright
@@ -362,6 +380,7 @@ def main():
             return src["city"], go
         rows, cover, failed = collect(today, [("Vancouver", van)] + [pm(src) for src in PM_GYM])
         b.close()
+    venue_cover(cover)
     if DEBUG:
         for r in sorted(rows, key=lambda r: (r["city"], r["date"], r["start"])):
             print(f"   {r['date']} {r['start']//60}:{r['start']%60:02d} {r['city'][:9]:9} {r['venue'][:28]:28} {r['sport']:11} {r['session']}")

@@ -439,7 +439,9 @@ const LIVE_COVER = LIVE_GYM.cover || {};
 const HOL_COVER = HOLIDAY_GYM.cover || {}, HOL_HOURS = HOLIDAY_GYM.hours || {};
 const holCovers = (r, iso) => !!HOL_COVER[r.venue] && iso >= HOL_COVER[r.venue][0] && iso <= HOL_COVER[r.venue][1];
 const outOfHours = (r, iso) => { const h = HOL_HOURS[r.venue] && HOL_HOURS[r.venue][iso]; return !!h && (r.start < h[0] || r.start >= h[1]); };
-const liveCovers = (r, iso) => !r.date && !ICE.has(r.sport) && (!!LIVE_COVER[r.city] && iso >= LIVE_COVER[r.city][0] && iso <= LIVE_COVER[r.city][1] || holCovers(r, iso));
+/* A live check covers its city for its dates; with a venue list (third item), only those venues (the rest keep their weekly times). */
+const liveCity = (r, iso) => { const c = LIVE_COVER[r.city]; return !!c && iso >= c[0] && iso <= c[1] && (!c[2] || c[2].includes(r.venue)); };
+const liveCovers = (r, iso) => !r.date && !ICE.has(r.sport) && (liveCity(r, iso) || holCovers(r, iso));
 for (const B of [LIVE_GYM, HOLIDAY_GYM]) for (const a of B.r) { const d = new Date(+a[0].slice(0, 4), +a[0].slice(5, 7) - 1, +a[0].slice(8, 10)), L = i => B.s[a[i]];
   ROWS.push({ id: ROWS.length, date: a[0], day: DAYS[d.getDay()], start: a[1], end: a[2], sport: SPK[a[3]], session: L(4), venue: L(5), city: L(6),
     room: L(7), cost: L(8), booking: L(9), notes: L(10), address: L(11), ages: L(12), priv: !!a[13], link: L(14), hol: B === HOLIDAY_GYM }); }
@@ -448,7 +450,7 @@ for (const B of [LIVE_GYM, HOLIDAY_GYM]) for (const a of B.r) { const d = new Da
    dated sessions (live lists, holiday schedules) still show where a centre is open. */
 const STAT_GYM = new Set(["2026-12-25", "2027-01-01"]);
 const onDate = (r, iso, dow) => r.ice ? (r.date ? r.date === iso && !(r.pre && iceCovers(r, iso)) : r.day === dow && !iceCovers(r, iso) && !(r.off && iso >= r.off[0] && iso <= r.off[1]))
-  : r.date ? r.date === iso && !(r.hol ? false : outOfHours(r, iso))
+  : r.date ? r.date === iso && !(r.hol ? liveCity(r, iso) : outOfHours(r, iso))
   : r.day === dow && !liveCovers(r, iso) && !outOfHours(r, iso) && !(STAT_GYM.has(iso) && !ICE.has(r.sport));
 /* Who a session is for, read from its name and ages. */
 function audOf(r) {
