@@ -1,0 +1,89 @@
+# Richmond winter 2027 weekly gym & court drop-ins (from Jan 4).
+# Sources: Sports_Schedule_Winter_202782148.pdf and Racquet_Sports_Schedules_Winter_202782146.pdf (both dated Dec 9, 2026),
+# linked from richmond.ca/parks-recreation/about/schedules.htm
+# Format: VENUE|DAYS|START|END|SPORT|NAME|ROOM|NOTES   (room defaults to Gym; notes optional)
+@city Richmond
+@from 2027-01-04
+@valid 2027-03-14
+@replace city
+
+Cambie Community Centre|Sun|09:30|12:00|pickleball|Pickleball (16+ years)
+Cambie Community Centre|Sun|09:45|12:00|basketball|Basketball (13+ years)
+Cambie Community Centre|Sun|12:30|15:00|volleyball|Volleyball (16+ years)
+Cambie Community Centre|Mon|12:00|14:45|badminton|Badminton (18+ years)
+Cambie Community Centre|Mon|15:00|15:45|opengym|Open Gym (13-18 years)
+Cambie Community Centre|Tue|08:30|11:30|pickleball|Pickleball (18+ years)
+Cambie Community Centre|Tue|12:00|14:45|basketball|Basketball (18+ years)
+Cambie Community Centre|Tue|15:00|16:30|opengym|Girl's Only Open Gym (13-18 years)
+Cambie Community Centre|Tue|18:30|21:15|volleyball|Volleyball (16+ years)||Registered visit
+Cambie Community Centre|Wed|08:30|11:30|pickleball|Pickleball (55+ years)
+Cambie Community Centre|Wed|12:00|14:45|badminton|Badminton (18+ years)
+Cambie Community Centre|Wed|15:00|16:30|opengym|Open Gym (13-18 years)
+Cambie Community Centre|Wed|18:30|21:15|badminton|Badminton (18+ years)
+Cambie Community Centre|Thu|12:00|14:45|pickleball|Pickleball (18+ years)
+Cambie Community Centre|Thu|15:00|16:30|opengym|Open Gym (13-18 years)
+Cambie Community Centre|Fri|12:00|14:45|badminton|Badminton (18+ years)
+Cambie Community Centre|Fri|15:00|15:45|opengym|Open Gym (13-18 years)
+Cambie Community Centre|Fri|18:00|20:30|basketball|Basketball (13-18 years)
+Cambie Community Centre|Fri|18:00|20:30|volleyball|Volleyball (13-18 years)
+Cambie Community Centre|Fri|21:00|23:30|volleyball|Volleyball (16-30 years)
+Cambie Community Centre|Fri|21:00|23:30|basketball|Basketball (16-30 years)
+
+Hamilton Community Centre|Sun|09:30|12:45|pickleball|Pickleball (16+ years)
+Hamilton Community Centre|Sun|13:15|16:15|basketball|Basketball (16+ years)
+Hamilton Community Centre|Mon|19:00|21:15|floorhockey|Women's Floor Hockey (18+ years)
+Hamilton Community Centre|Tue|16:30|18:15|opengym|Open Gym (13-18 years)
+Hamilton Community Centre|Tue|18:30|21:15|badminton|Badminton (13+ years)
+Hamilton Community Centre|Wed|18:30|21:15|pickleball|Pickleball (16+ years)
+Hamilton Community Centre|Thu|18:30|21:15|badminton|Badminton (13+ years)
+Hamilton Community Centre|Fri|18:15|21:15|basketball|Basketball (16+ years)
+Hamilton Community Centre|Sat|11:45|14:00|badminton|Badminton (all ages)
+Hamilton Community Centre|Sat|14:15|16:15|opengym|Open Gym (13-18 years)
+
+South Arm Community Centre|Sun|13:00|14:30|volleyball|Volleyball (19+ years)
+South Arm Community Centre|Mon|09:30|12:00|badminton|Badminton (55+ years)
+South Arm Community Centre|Mon|15:00|16:00|opengym|Open Gym (13-18 years)
+South Arm Community Centre|Tue|13:15|14:45|basketball|Basketball (55+ years)
+South Arm Community Centre|Thu|12:15|14:30|pickleball|Pickleball (adults)||Call 604-238-8060 to book, 1 hr before
+South Arm Community Centre|Thu|19:15|21:15|badminton|Badminton (all ages)
+South Arm Community Centre|Fri|09:30|12:00|badminton|Badminton (55+ years)
+South Arm Community Centre|Fri|13:15|14:45|basketball|Basketball (55+ years)
+South Arm Community Centre|Fri|15:00|16:00|opengym|Open Gym (13-18 years)
+South Arm Community Centre|Fri|18:00|21:00|volleyball|Volleyball (13-18 years)
+South Arm Community Centre|Fri|18:00|20:30|basketball|Basketball (18+ years)
+South Arm Community Centre|Fri|20:30|23:30|basketball|Basketball (13-18 years)
+South Arm Community Centre|Sat|12:30|14:30|opengym|Open Gym (all ages)
+
+Steveston Community Centre|Tue|09:30|11:30|tennis|Tennis Women's Social (19+ years)|Tennis courts|Call 604-238-8080 to book, 1 hr before
+Steveston Community Centre|Tue|17:30|19:00|pickleball|Pickleball (18+ years)|Diefenbaker School|Call 604-238-8080 to book, 1 hr before
+Steveston Community Centre|Tue|19:15|20:45|pickleball|Pickleball (18+ years)|Diefenbaker School|Call 604-238-8080 to book, 1 hr before
+Steveston Community Centre|Thu|09:30|11:30|tennis|Tennis Men's Social (19+ years)|Tennis courts|Call 604-238-8080 to book, 1 hr before
+Steveston Community Centre|Fri|09:30|11:30|tennis|Tennis Co-Ed Social (19+ years)|Tennis courts|Call 604-238-8080 to book, 1 hr before
+Steveston Community Centre|Fri|19:45|21:15|volleyball|Volleyball (11-18 years)|Westwind|Call 604-238-8080 to sign in, 1 hr before
+
+Thompson Community Centre|Sun|07:00|10:00|opengym|Open Gym (all ages)
+Thompson Community Centre|Sun|10:30|12:30|badminton|Badminton
+Thompson Community Centre|Sun|17:00|20:00|tabletennis|Table Tennis|-
+Thompson Community Centre|Sun|18:00|20:00|floorhockey|Ball Hockey Drop-In (18+ years)
+Thompson Community Centre|Mon,Tue,Wed,Thu,Fri|06:00|07:30|opengym|Open Gym (all ages)
+Thompson Community Centre|Mon,Tue|12:45|13:45|opengym|Open Gym (13-18 years)
+Thompson Community Centre|Mon|14:00|16:30|tabletennis|Table Tennis|-
+Thompson Community Centre|Mon|19:00|21:30|basketball|Basketball (13-24 years)
+Thompson Community Centre|Tue|10:30|12:15|pickleball|Pickleball||Registered visit, online
+Thompson Community Centre|Tue|14:00|15:45|pickleball|Pickleball||Registered visit, online
+Thompson Community Centre|Thu|19:30|21:30|soccer|Soccer (19+ years)||Registered visit
+Thompson Community Centre|Thu|20:15|21:30|tabletennis|Table Tennis|-
+Thompson Community Centre|Fri|07:30|09:30|tabletennis|Table Tennis|-
+Thompson Community Centre|Fri|12:30|13:45|opengym|Open Gym (all ages)
+Thompson Community Centre|Fri|18:00|21:30|volleyball|Volleyball (13-24 years)
+Thompson Community Centre|Sat|07:00|09:00|opengym|Open Gym (all ages)
+Thompson Community Centre|Sat|07:30|10:30|tabletennis|Table Tennis|-
+
+West Richmond Community Centre|Mon|19:15|20:30|basketball|Integrated Basketball (19+ years)
+West Richmond Community Centre|Tue|11:45|13:15|pickleball|Pickleball (55+ years)
+West Richmond Community Centre|Tue|13:30|15:00|pickleball|Pickleball (55+ years)
+West Richmond Community Centre|Wed|13:30|15:00|pickleball|Pickleball (55+ years)
+West Richmond Community Centre|Thu|19:00|21:00|floorhockey|Floor Hockey (19+ years)||Registered visit
+West Richmond Community Centre|Fri|14:00|15:30|basketball|Basketball (55+ years)
+West Richmond Community Centre|Fri|18:00|21:00|volleyball|Volleyball (13-18 years)
+West Richmond Community Centre|Fri|20:00|23:15|basketball|Basketball (13-18 years)
