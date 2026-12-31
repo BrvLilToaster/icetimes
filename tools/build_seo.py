@@ -114,8 +114,10 @@ def checked_txt():
 
 
 def cheap(r):
-    """$2 (toonie) or free sessions."""
-    return bool(re.search(r"\$2(?:\.00)?(?![\d.])|\bfree\b|toonie", f'{r.get("cost", "")} {r.get("session", "")}', re.I))
+    """$2 (toonie) or free sessions: the price itself is $2 or free, or the session is named a toonie / $2 skate.
+    ("Delta kids free" or "goalies free" inside a longer price doesn't count.)"""
+    c, n = (r.get("cost") or "").strip(), (r.get("session") or "")
+    return bool(re.match(r"(\$2(?:\.00)?(?![\d.])|free\b)", c, re.I) or re.search(r"toonie|\$2(?![\d.])", n, re.I))
 
 
 VALID_TO = {}          # city -> last date its published ice schedule covers (from index.html)
@@ -223,6 +225,22 @@ button.chip{cursor:pointer;font:inherit;font-size:14px}button.chip[aria-pressed=
 .htb:target{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .need{font:600 12px/1 "IBM Plex Sans",system-ui,sans-serif;border-radius:4px;padding:4px 7px}
 .need-yes{background:#fde9d9;color:#a84300}.need-some{background:#e8f0fb;color:#0b5cad}.need-no{background:#e3f4ea;color:#1f7a4a}
+.cta.big{display:block;text-align:center;font-size:21px;padding:15px 18px;margin:14px 0 6px;box-shadow:0 2px 0 rgba(11,92,173,.25)}
+.cta.big small{display:block;font:500 13px/1.3 "IBM Plex Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0;opacity:.9;margin-top:5px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.acts a{font-size:14px;text-decoration:none;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.acts a b{font-weight:600}
+.sl{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:8px}
+.sc{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--c,var(--accent));border-radius:8px;padding:11px 14px;display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:3px 14px;align-items:start}
+.sc .tm{font:700 21px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+.sc .tm small{display:block;font:500 13px "IBM Plex Sans",system-ui,sans-serif;color:var(--muted);margin-top:3px}
+.sc .wh{display:grid;gap:2px;min-width:0}.sc .pl{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--c,var(--muted))}
+.sc .nm{font-weight:600}.sc .lc{font-size:14px;color:var(--accent);font-weight:500}.sc .lc .ag{color:var(--muted);font-weight:400;font-size:13px}
+.sc .xt{font-size:13px;color:var(--muted)}.sc .sd{display:grid;gap:5px;justify-items:end;text-align:right;font-size:13px}
+.sc .co{font-weight:600;font-variant-numeric:tabular-nums}.sc .bk{display:inline-block;padding:5px 10px;border-radius:6px;background:var(--accent);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
+.sc[hidden]{display:none}.sc .hb{font-size:13px;white-space:nowrap}.sc .tag{margin:2px 4px 0 0}.sc .tag.full{background:#fde2e1;color:#b42318}
+@media(max-width:560px){.sc{grid-template-columns:74px minmax(0,1fr)}.sc .tm{font-size:19px}.sc .sd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;justify-items:start;text-align:left;border-top:1px dashed var(--line);padding-top:7px;margin-top:3px}}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.days a{font-size:13px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+h3.dayh{scroll-margin-top:10px;margin-top:22px}.soon-none{display:none}.soon[data-empty] + .soon-none{display:block}
 .htb-links{display:flex;flex-wrap:wrap;gap:8px}.htb h3{font-size:13px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:12px 0 2px}.htb .sp{border-top:1px solid var(--line);margin-top:10px}.cta.alt{background:#fff;color:var(--accent);border:1px solid var(--accent)}.cta.sm{font:600 14px/1 "IBM Plex Sans",system-ui,sans-serif;text-transform:none;letter-spacing:0;padding:10px 14px;margin:4px 0}
 """
 
@@ -325,34 +343,102 @@ def page(path, title, desc, h1, crumbs, body, jsonld, modified=None, daily=False
 """
 
 
+def cost_short(c):
+    """A price that fits a card: "$5.25", "$7.75–$9.50", "Free". The full wording stays in the title."""
+    c = (c or "").strip()
+    if not c:
+        return ""
+    if re.match(r"free\b", c, re.I):
+        return "Free"
+    first = re.split(r"[;(]", c)[0]
+    amts = sorted({float(x) for x in re.findall(r"\$(\d+(?:\.\d\d)?)", first)})
+    f = lambda x: f"${x:.2f}".replace(".00", "")
+    if len(amts) == 1:
+        return f(amts[0])
+    if amts:
+        return f"{f(amts[0])}–{f(amts[-1])}"
+    first = first.strip().rstrip(",")
+    return first if len(first) <= 24 else (first[:22].rstrip() + "…")
+
+
+def session_card(r, show_city, show_rink=True, fs=False, soon=False):
+    """One session as a card, the same shape as the finder's cards (time · what · price and booking)."""
+    color = TYPE_COLOR.get(r["type"], "#0b5cad")
+    nm = (r.get("session") or "").strip()
+    same = not nm or nm.lower() == r["type"].lower()
+    ages = r.get("ages") or ""
+    if fs:
+        ages = fs_ages(r)
+    loc = " · ".join(x for x in [r["rink"] if show_rink else "", r["city"] if show_city else ""] if x)
+    tags = ('<span class="tag full">Full</span>' if r.get("full") else "") + ('<span class="tag">Private rink · book online</span>' if r.get("priv") else "")
+    extra = ""
+    if fs:
+        coach, rent, note = FS_RINK.get(r["rink"], ("", "", ""))
+        bits = [x for x in (note, coach, "No skate rentals" if rent == "No" else "") if x]
+        extra = f'<span class="xt">{e(" · ".join(bits))}</span>' if bits else ""
+    if isinstance(r.get("spots"), int) and not r.get("full") and r["spots"] <= 5:
+        extra += f'<span class="xt">{r["spots"]} spot{"s" if r["spots"] != 1 else ""} left at last check</span>'
+    day = f'<small>{date_label(r["date"], True)}</small>' if soon and r.get("date") else ""
+    cs = cost_short(r.get("cost"))
+    link = r.get("link") or ""
+    book = (f'<a class="bk" href="{e(link)}" rel="noopener" target="_blank">Book ↗</a>' if link.startswith("http")
+            else f'<a class="hb" href="/how-to-book/#{htb_anchor(r["city"], r.get("priv"))}">How to book</a>')
+    attrs = f' data-iso="{r.get("date", "")}" data-end="{r["end"]}"' if soon else ""
+    if fs:
+        attrs += f' data-g="{fs_group(r)}"'
+    pill = "" if same else f'<span class="pl">{e(r["type"])}</span>'
+    if loc:
+        where = f'<span class="lc">📍 {e(loc)}' + (f' <span class="ag">· {e(ages)}</span>' if ages else "") + "</span>"
+    else:
+        where = f'<span class="lc"><span class="ag">{e(ages)}</span></span>' if ages else ""
+    price = f'<span class="co" title="{e(r.get("cost") or "")}">{e(cs)}</span>' if cs else "<span></span>"
+    return (f'<li class="sc" style="--c:{color}"{attrs}><div class="tm">{fmt(r["start"])}<small>to {fmt(r["end"])}</small>{day}</div>'
+            f'<div class="wh">{pill}<span class="nm">{e(r["type"] if same else nm)}</span>{where}{extra}'
+            + (f"<span>{tags}</span>" if tags else "") + f'</div><div class="sd">{price}{book}</div></li>')
+
+
 def schedule_tables(rows, show_city, show_rink=True, fs=False):
-    out = []
+    """The next 7 days as finder-style cards, one list per day, with day chips to jump ahead."""
     if not rows:
         return '<p class="muted">Nothing on the schedule for the next 7 days. Check back soon, or see the rink\'s own site.</p>'
-    keys = sorted({r["date"] for r in rows}) if rows[0].get("date") else DAYS
-    for d in keys:
-        day = sorted([r for r in rows if (r.get("date") or r["day"]) == d], key=lambda r: (r["start"], r["rink"]))
-        if not day:
-            continue
-        head = date_label(d) if rows[0].get("date") else DAY_NAME[d]
-        out.append(f'<h3{" class=fsday" if fs else ""}>{head} <span class="muted n">· {len(day)} session{"s" if len(day) != 1 else ""}</span></h3>')
-        out.append("<table><thead><tr><th>Time</th><th>Session</th>" + ("<th>Rink</th>" if show_rink else "")
-                   + ("<th>City</th>" if show_city else "") + '<th class="hide">Cost</th></tr></thead><tbody>')
-        for r in day:
-            tag = '<span class="tag">Private rink · book online</span>' if r.get("priv") else ""
-            tag += '<span class="tag">Full</span>' if r.get("full") else ""
-            ages = f' <span class="muted">· {e(r["ages"])}</span>' if r.get("ages") else ""
-            if fs:
-                ages = f' <span class="muted">· {e(fs_ages(r))}</span>' if fs_ages(r) else ""
-                coach, rent, note = FS_RINK.get(r["rink"], ("", "", ""))
-                bits = [x for x in (note, coach, "No skate rentals" if rent == "No" else "") if x]
-                ages += f'<br><span class="muted">{e(" · ".join(bits))}</span>' if bits else ""
-            out.append(f'<tr{f" data-g={chr(34)}{fs_group(r)}{chr(34)}" if fs else ""}><td class="t">{fmt(r["start"])}–{fmt(r["end"])}</td>'
-                       f'<td><span class="ty" style="color:{TYPE_COLOR.get(r["type"], "#333")}">{e(r["type"])}</span><br>{e(r["session"])}{ages}</td>'
-                       + (f'<td>{e(r["rink"])}{tag}</td>' if show_rink else "") + (f'<td>{e(r["city"])}</td>' if show_city else "")
-                       + f'<td class="hide">{e(r["cost"])}</td></tr>')
-        out.append("</tbody></table>")
+    dated = bool(rows[0].get("date"))
+    keys = sorted({r["date"] for r in rows}) if dated else DAYS
+    days = [(d, sorted([r for r in rows if (r.get("date") or r["day"]) == d], key=lambda r: (r["start"], r["rink"]))) for d in keys]
+    days = [(d, day) for d, day in days if day]
+    out = []
+    if dated and len(days) > 2 and not fs:
+        out.append('<nav class="days" aria-label="Jump to a day">' + "".join(
+            f'<a href="#d-{d}">{date_label(d, True)}</a>' for d, _ in days) + "</nav>")
+    for d, day in days:
+        head = date_label(d) if dated else DAY_NAME[d]
+        out.append(f'<h3 class="dayh{" fsday" if fs else ""}" id="d-{d}">{head} <span class="muted n">· {len(day)} session{"s" if len(day) != 1 else ""}</span></h3>')
+        out.append('<ol class="sl">' + "".join(session_card(r, show_city, show_rink, fs) for r in day) + "</ol>")
     return "\n".join(out)
+
+
+SOON_JS = """<script>(function(){var f=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Vancouver",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}),p={};
+f.formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});var d=p.year+"-"+p.month+"-"+p.day,m=(+p.hour)*60+(+p.minute);
+document.querySelectorAll("ol.soon").forEach(function(o){var n=0;o.querySelectorAll("li").forEach(function(li){var past=li.dataset.iso<d||(li.dataset.iso===d&&+li.dataset.end<=m);li.hidden=past||n>=4;if(!past)n++});if(!n)o.setAttribute("data-empty","")});})();</script>"""
+
+
+def coming_up(rows, show_city=True, show_rink=True, label="Coming up"):
+    """The next few sessions, first thing on the page. The list is built ahead; a small script hides any that have
+    already ended when the page is read later, and keeps four."""
+    if not rows:
+        return ""
+    now = datetime.datetime.now(TZ)
+    today, nm = now.date().isoformat(), now.hour * 60 + now.minute
+    nxt = sorted((r for r in rows if r.get("date") and (r["date"] > today or (r["date"] == today and r["end"] > nm))), key=lambda r: (r["date"], r["start"], r["rink"]))[:16]
+    if not nxt:
+        return ""
+    cards = "".join(session_card(r, show_city, show_rink, soon=True) for r in nxt)
+    return (f'<h2>{e(label)}</h2><ol class="sl soon">{cards}</ol>'
+            '<p class="soon-none muted">Nothing more coming up in the next day or two: see the full week below.</p>' + SOON_JS)
+
+
+def finder_cta(href, label, sub="Filter by day, time and distance, with a map and directions for each session"):
+    return f'<a class="cta big" href="{href}">{e(label)} →<small>{e(sub)}</small></a>'
+
 
 # ---- Figure skating page extras: what skaters need to know per rink. "" = the rink doesn't say. Checked Dec 2026. ----
 FS_RINK = {   # rink -> (coaching, skate rentals, extra note)
@@ -412,8 +498,8 @@ def fs_guide(base, rows):
 
 
 FS_JS = """<script>(function(){var b=document.querySelectorAll('[data-fsg]');function go(g){b.forEach(function(x){x.setAttribute('aria-pressed',x.dataset.fsg===g)});
-document.querySelectorAll('tr[data-g]').forEach(function(tr){tr.hidden=g!=='all'&&tr.dataset.g.split(' ').indexOf(g)<0&&tr.dataset.g.split(' ').indexOf('open')<0});
-document.querySelectorAll('.fsday').forEach(function(d){var t=d.nextElementSibling,n=t?t.querySelectorAll('tbody tr:not([hidden])').length:0;d.hidden=t.hidden=!n;var c=d.querySelector('.n');if(c)c.textContent=' · '+n+' session'+(n==1?'':'s')});}
+document.querySelectorAll('li[data-g]').forEach(function(tr){tr.hidden=g!=='all'&&tr.dataset.g.split(' ').indexOf(g)<0&&tr.dataset.g.split(' ').indexOf('open')<0});
+document.querySelectorAll('.fsday').forEach(function(d){var t=d.nextElementSibling,n=t?t.querySelectorAll('li:not([hidden])').length:0;d.hidden=t.hidden=!n;var c=d.querySelector('.n');if(c)c.textContent=' · '+n+' session'+(n==1?'':'s')});}
 b.forEach(function(x){x.onclick=function(){go(x.dataset.fsg)}});})();</script>"""
 
 
@@ -423,7 +509,7 @@ def skate_body(rs, base, nr, nc, when, more):
         m = re.search(r"\$(\d+(?:\.\d\d)?)", c or "")
         return float(m.group(1)) if m else None
     pub = sorted(x for x in (first_cost(r["cost"]) for r in base if not r.get("priv")) if x)
-    cheap = sum(1 for r in rs if re.search(r"\$2\b|toonie|free", (r["session"] + " " + (r.get("cost") or "")).lower()))
+    n_cheap = sum(1 for r in rs if cheap(r))
     by = defaultdict(list)
     for r in rs:
         by[r["city"]].append(r)
@@ -436,7 +522,7 @@ def skate_body(rs, base, nr, nc, when, more):
         n = len(by[c])
         links = ", ".join(f'<a href="/places/{slug(rk)}/">{e(rk)}</a>' for rk in rinks)
         sections.append(f'<h3>Public skating in {e(c)}</h3><p>{n} public skate{"s" if n != 1 else ""} in the next 7 days at {links}. '
-                        f'<a href="/{slug(c)}/">{e(c)} skating schedule →</a></p>')
+                        f'<a href="{city_href(c, "Public Skate")}">{e(c)} public skating schedule →</a></p>')
     faq = [
         ("Where can I go public skating in Vancouver and the Lower Mainland?",
          f"There are {len(rs)} public skating sessions in the next 7 days at {nr} rinks in {nc} cities. The most are in {top}. "
@@ -444,7 +530,7 @@ def skate_body(rs, base, nr, nc, when, more):
         ("How much does public skating cost?",
          (f"At city rinks a public skate usually costs {('$%.0f' % pub[0]) if pub else ''}–{('$%.0f' % pub[-1]) if pub else ''}, depending on the rink and session; kids, youth and seniors usually pay less. "
           "Skate rentals are extra where offered. Each session on this page lists its own price.") +
-         (f" This week {cheap} sessions are $2, toonie or free skates." if cheap else "")),
+         (f" This week {n_cheap} sessions are $2, toonie or free skates: see Free & toonie skating." if n_cheap else "")),
         ("Do I need to book public skating ahead?",
          "Many rinks let you walk in and pay at the door, but popular weekend and holiday skates can sell out, and some cities ask you to reserve online. "
          "See How to book for each city."),
@@ -453,14 +539,16 @@ def skate_body(rs, base, nr, nc, when, more):
         ("Is public skating on over the holidays?",
          "Yes. Most cities run extra public skates over winter break, often with different times, and some rinks close on statutory holidays. This page shows the holiday times where cities have posted them."),
     ]
-    faq_html = "".join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in faq).replace("See How to book", 'See <a href="/how-to-book/">How to book</a>')
+    faq_html = ("".join(f'<h3>{e(q)}</h3><p>{e(a)}</p>' for q, a in faq).replace("See How to book", 'See <a href="/how-to-book/">How to book</a>')
+                .replace("see Free &amp; toonie skating.", 'see <a href="/free-and-toonie-skating/">Free &amp; toonie skating</a>.'))
     faq_ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]}, ensure_ascii=False)
     return (f'<p class="lead">Every public skating session at city and private rinks across Vancouver and the Lower Mainland, in one list: '
             f'<b>{len(rs)} public skates</b> in the next 7 days at {nr} rinks in {nc} cities, including $2 and toonie skates, holiday skates and the Richmond Olympic Oval. '
             f'{when}, checked against official booking pages several times a day.</p>'
-            f'<a class="cta" href="/?type=Public%20Skate&amp;week=1">Find public skating near you →</a>'
-            f'<h2>Public skating times for the next 7 days</h2>{schedule_tables(rs, True)}'
+            + finder_cta("/?type=Public%20Skate&amp;week=1", "Find public skating near you in the finder")
+            + coming_up(rs)
+            + f'<h2>Public skating times for the next 7 days</h2>{schedule_tables(rs, True)}'
             f'<h2>Public skating by city</h2>{"".join(sections)}'
             f'<h2>Public skating FAQ</h2>{faq_html}{more}'
             f'<script type="application/ld+json">{faq_ld}</script>')
@@ -488,7 +576,7 @@ def hockey_body(rs, base, nr, nc, when, more):
         n = len(by[c])
         links = ", ".join(f'<a href="/places/{slug(rk)}/">{e(rk)}</a>' for rk in rinks)
         sections.append(f'<h3>Drop-in hockey in {e(c)}</h3><p>{n} session{"s" if n != 1 else ""} in the next 7 days at {links}. '
-                        f'<a href="/{slug(c)}/">{e(c)} skating &amp; hockey schedule →</a></p>')
+                        f'<a href="{city_href(c, "Drop-in Hockey")}">{e(c)} drop-in hockey schedule →</a></p>')
     faq = [
         ("Where can I play drop-in hockey in Vancouver and the Lower Mainland?",
          f"There are {len(rs)} drop-in hockey and shinny sessions in the next 7 days at {nr} rinks in {nc} cities. "
@@ -513,8 +601,9 @@ def hockey_body(rs, base, nr, nc, when, more):
     return (f'<p class="lead">Every drop-in hockey and shinny session at city and private rinks across Vancouver and the Lower Mainland, in one list: '
             f'<b>{len(rs)} sessions</b> in the next 7 days at {nr} rinks in {nc} cities, from Vancouver and Burnaby to Surrey, Richmond, the North Shore and the Fraser Valley. '
             f'{when}, checked against official booking pages several times a day.</p>'
-            f'<a class="cta" href="/?type=Drop-in%20Hockey&amp;week=1">Find drop-in hockey near you →</a>'
-            f'<h2>Drop-in hockey times for the next 7 days</h2>{schedule_tables(rs, True)}'
+            + finder_cta("/?type=Drop-in%20Hockey&amp;week=1", "Find drop-in hockey near you in the finder")
+            + coming_up(rs)
+            + f'<h2>Drop-in hockey times for the next 7 days</h2>{schedule_tables(rs, True)}'
             f'<h2>Drop-in hockey by city</h2>{"".join(sections)}'
             f'<h2>Drop-in hockey FAQ</h2>{faq_html}{more}'
             f'<script type="application/ld+json">{faq_ld}</script>')
@@ -552,6 +641,7 @@ def crumbs(name):
 def links_block(cities, types_present):
     c = " ".join(f'<li><a href="/{slug(x)}/">{e(x)}</a></li>' for x in cities)
     t = " ".join(f'<li><a href="/{TYPES[x][0]}/">{e(TYPES[x][1])}</a></li>' for x in TYPES if x in types_present)
+    t += ' <li><a href="/free-and-toonie-skating/">Free &amp; toonie skating</a></li> <li><a href="/today/">Everything on today</a></li>'
     return c, t
 
 
@@ -848,7 +938,7 @@ def build_places_and_sports(snap, ice, when):
         book = f'<a href="/how-to-book/#{htb_anchor(v["city"], v["priv"])}">How booking works here →</a>'
         btns = []
         if has_ice:
-            btns.append(f'<a class="cta" href="/?city={e(v["city"])}&amp;week=1">Ice times in {e(v["city"])} →</a>')
+            btns.append(finder_cta(f"/?city={e(v['city'])}&amp;week=1", f"See {v['city']} ice times in the finder"))
         if n_gym:
             top = Counter(r["sport"] for r in v["gym"]).most_common(1)[0][0]
             btns.append(f'<a class="cta{" alt" if n_ice else ""}" href="/sports/?city={e(v["city"])}&amp;week=1#{top}">Drop-in sports in {e(v["city"])} →</a>')
@@ -858,7 +948,7 @@ def build_places_and_sports(snap, ice, when):
                 + (f'<p class="muted">{"Formerly" if name == "Canlan Sports Scotia Barn" else "Also"} called {e(", ".join(aka[:-1]) + " or " + aka[-1] if len(aka) > 1 else aka[0])}.</p>' if aka else "") + f'<p class="muted">{book}</p>'
                 + "".join(btns))
         if has_ice:
-            body += f'<h2>Ice times for the next 7 days</h2><p class="muted">{e(when)}.</p>{schedule_tables(v["ice"], False, False)}'
+            body += coming_up(v["ice"], False, False) + f'<h2>Ice times for the next 7 days</h2><p class="muted">{e(when)}.</p>{schedule_tables(v["ice"], False, False)}'
         if n_gym:
             body += f'<h2>Gym &amp; court sports this week</h2><p class="muted">{e(gym_when)}.</p>{gym_tables(v["gym"], False, False)}'
         others = sorted(n for n, w in venues.items() if w["city"] == v["city"] and n != name)[:12]
@@ -977,6 +1067,97 @@ def rink_short(name):
     return n if len(n) >= 4 and " " in n else name
 
 
+# Per-city activity pages: Search Console shows "surrey stick and puck", "chilliwack drop in hockey", "port moody public skating"…
+# and Edmonton's own per-activity pages get the best click rates on the site.
+ACTS = [  # url slug, label, title words, types, finder type, word for "next …"
+    ("stick-and-puck", "Stick & puck", "Stick and Puck", {"Stick & Puck"}, "Stick & Puck", "stick & puck"),
+    ("drop-in-hockey", "Drop-in hockey", "Drop-in Hockey & Shinny", {"Drop-in Hockey"}, "Drop-in Hockey", "drop-in hockey"),
+    ("public-skating", "Public skating", "Public Skating", SKATES, "Public Skate", "skate"),
+]
+ACT_PAGES = set()   # (city, act slug) pages built this run
+TYPE_ACT = {"Stick & Puck": "stick-and-puck", "Drop-in Hockey": "drop-in-hockey", "Public Skate": "public-skating",
+            "Adult Public Skate": "public-skating", "Family Skate": "public-skating", "Youth Skate": "public-skating"}
+SIGNUP_NOTE = {"Surrey": "Sign-up opens 72 hours ahead. "}
+
+
+def city_href(city, t=None):
+    a = TYPE_ACT.get(t)
+    return f"/{slug(city)}/{a}/" if a and (city, a) in ACT_PAGES else f"/{slug(city)}/"
+
+
+def acts_nav(city, here=None):
+    items = [(f"/{slug(city)}/", f"Everything in {city}")] if here else []
+    items += [(f"/{slug(city)}/{a[0]}/", a[1]) for a in ACTS if (city, a[0]) in ACT_PAGES and a[0] != here]
+    if not items:
+        return ""
+    return '<nav class="acts" aria-label="Just one kind of ice time">' + "".join(f'<a href="{h}">{e(t)} →</a>' for h, t in items) + "</nav>"
+
+
+def build_city_acts(city, rows, snap, more):
+    """One page per activity per city (when the city runs it), e.g. /surrey/stick-and-puck/."""
+    paths = []
+    for sl, label, tw, ts, ftype, word in ACTS:
+        base = [r for r in snap if r["city"] == city and r["type"] in ts]
+        rs = [r for r in rows if r["city"] == city and r["type"] in ts]
+        if len(base) < 2 and len(rs) < 3:
+            continue
+        ACT_PAGES.add((city, sl))
+    for sl, label, tw, ts, ftype, word in ACTS:
+        if (city, sl) not in ACT_PAGES:
+            continue
+        base = [r for r in snap if r["city"] == city and r["type"] in ts]
+        rs = [r for r in rows if r["city"] == city and r["type"] in ts]
+        rks = [rk for rk, _ in Counter(r["rink"] for r in (rs or base)).most_common()]
+        rks += [rk for rk in sorted({r["rink"] for r in base}) if rk not in rks]
+        shorts = [rink_short(rk) for rk in rks]
+        title = ""
+        for k in (3, 2, 1, 0):
+            pick = shorts[:k] if len(shorts) <= k or k <= 1 else shorts[:k]
+            if k and len(shorts) > k:
+                continue
+            names = (", ".join(pick[:-1]) + " & " + pick[-1]) if len(pick) > 1 else "".join(pick)
+            title = f"{city} {tw} Schedule – " + (names if names else f"Times at {len(rks)} Rink{'s' if len(rks) != 1 else ''}") + " This Week | Open Ice Finder"
+            if len(title) <= 106:
+                break
+        nt = sum(r["date"] == datetime.datetime.now(TZ).date().isoformat() for r in rs)
+        plural = TYPES[ftype][2] if ftype in TYPES else label.lower()
+        if label == "Public skating":
+            plural = "public skates"
+        if rs:
+            nx = next_up(rs)
+            head = f"Next {NEXT_WORD.get(nx['type'], word)}: {when_txt(nx)}, {rink_short(nx['rink'])}. " if nx else ""
+            rk_s = ", ".join(shorts[:3]) + (" & more" if len(shorts) > 3 else "")
+            desc = (f"{SIGNUP_NOTE.get(city, '')}{head}{len(rs)} {plural} in {city} in the next 7 days at {rk_s}"
+                    f"{f' ({nt} today)' if nt else ''}, with ages, prices and booking rules, {checked_txt()}.")
+        else:
+            desc = f"{city} {label.lower()} schedule at {', '.join(shorts[:3])}. Nothing is posted for the next 7 days yet; new times show here as soon as {city} posts them."
+        h1 = f"{label} in {city}"
+        qs = f"/?city={e(city)}&amp;type={e(ftype).replace(' ', '%20').replace('&amp;', '%26')}&amp;week=1"
+        body = (f'<p class="lead">Every drop-in {e(label.lower())} session in {e(city)} for the next 7 days: '
+                f'<b>{len(rs)} session{"s" if len(rs) != 1 else ""}</b> at {len(rks)} rink{"s" if len(rks) != 1 else ""}, with ages, prices and booking links. '
+                f'Checked against official booking pages several times a day.</p>'
+                + finder_cta(qs, f"See {city} {label.lower()} in the finder")
+                + acts_nav(city, sl)
+                + coming_up(rs, show_city=False)
+                + f'<h2>{e(label)} in {e(city)}: the next 7 days</h2>{schedule_tables(rs, False)}'
+                + f'<h2>Rinks with {e(label.lower())} in {e(city)}</h2>{rink_list(base, rs)}'
+                + f'<p class="muted"><a href="/how-to-book/#{slug(city) if slug(city) in HTB_IDS else "canlan"}">How booking works in {e(city)} →</a> · '
+                  f'<a href="/{TYPES[ftype][0]}/">{e(label)} in other cities →</a></p>{more}')
+        path = f"{slug(city)}/{sl}/"
+        ld = {"@context": "https://schema.org", "@graph": [
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Open Ice Finder", "item": SITE + "/"},
+                {"@type": "ListItem", "position": 2, "name": city, "item": f"{SITE}/{slug(city)}/"},
+                {"@type": "ListItem", "position": 3, "name": label, "item": f"{SITE}/{path}"}]},
+            {"@type": "ItemList", "name": f"Rinks with drop-in {label.lower()} in {city}", "itemListElement": [
+                {"@type": "ListItem", "position": i + 1, "item": it} for i, it in enumerate(rink_ld(base))]}]}
+        cr = f'<a href="/">Open Ice Finder</a> › <a href="/{slug(city)}/">{e(city)}</a> › {e(label)}'
+        write(path.rstrip("/"), page(path, title, desc, h1, cr, body, ld, UPD["ice"], daily=True))
+        paths.append(path)
+    prune(slug(city), {p.rstrip("/") for p in paths})
+    return paths
+
+
 def main():
     idx, snap, live, updated = load()
     UPD["ice"] = parse_upd(updated)
@@ -1014,6 +1195,10 @@ def main():
                                         (" This Week" if both else " – Skate & Stick and Puck Times This Week")) + " | Open Ice Finder"
             if len(title) <= 108:
                 break
+        if city == "Vancouver":   # a dozen community-centre rinks: naming the busiest one is arbitrary
+            title = "Vancouver Public Skating, Stick and Puck & Drop-in Hockey Schedule – All City Rinks | Open Ice Finder"
+        act_paths = build_city_acts(city, rows, snap, more)
+        paths += act_paths
         nt = sum(r["date"] == datetime.datetime.now(TZ).date().isoformat() for r in rs)
         rk_txt = ", ".join(rk_order[:-1]) + (" and " if len(rk_order) > 1 else "") + rk_order[-1] if rk_order else f"{nr} rinks"
         have = [w for w, ts in (("public skating", {"Public Skate", "Family Skate", "Adult Public Skate", "Youth Skate"}),
@@ -1024,7 +1209,7 @@ def main():
             nx = (next_up(rs, SKATES) if skate_city else None) or next_up(rs)
             head = f"Next {NEXT_WORD[nx['type']]}: {when_txt(nx)}, {rink_short(nx['rink'])}. " if nx else ""
             rk_s = ", ".join(short_rk[:3]) + (" & more" if len(short_rk) > 3 else "")
-            desc = (f"{head}{city} {what} at {rk_s}: {len(rs)} session{'s' if len(rs) != 1 else ''} "
+            desc = (f"{SIGNUP_NOTE.get(city, '')}{head}{city} {what} at {rk_s}: {len(rs)} session{'s' if len(rs) != 1 else ''} "
                     f"in the next 7 days{f' ({nt} today)' if nt else ''}, with prices and booking rules, {checked_txt()}.")
         else:
             desc = (f"{city} {what} schedule at {rk_txt}. No drop-in ice times are posted for the next 7 days "
@@ -1032,10 +1217,12 @@ def main():
         h1 = f"Drop-in skating & hockey in {city}"
         body = (f'<p class="lead">Public skating, stick &amp; puck, drop-in hockey and other drop-in ice times for the next 7 days at '
                 f'{nr} rink{"s" if nr != 1 else ""} in {e(city)}: <b>{len(rs)} sessions</b>. {when}, checked against official booking pages.</p>'
-                f'<a class="cta" href="/?city={e(city)}&amp;week=1">Open the finder for {e(city)} →</a>'
-                f'<p class="muted"><a href="/how-to-book/#{slug(city) if slug(city) in HTB_IDS else "canlan"}">How booking works in {e(city)} →</a></p>'
-                f'<p class="muted">The finder adds filters for time and type, distance from where you are, a map for each session and directions.</p>'
-                f'<h2>Rinks in {e(city)}</h2>{rink_list(base, rs)}<h2>Ice times in {e(city)} for the next 7 days</h2>{schedule_tables(rs, False)}{more}')
+                + finder_cta(f"/?city={e(city)}&amp;week=1", f"See all {city} ice times in the finder")
+                + acts_nav(city)
+                + coming_up(rs, show_city=False)
+                + f'<h2>Ice times in {e(city)} for the next 7 days</h2>{schedule_tables(rs, False)}'
+                f'<h2>Rinks in {e(city)}</h2>{rink_list(base, rs)}'
+                f'<p class="muted"><a href="/how-to-book/#{slug(city) if slug(city) in HTB_IDS else "canlan"}">How booking works in {e(city)} →</a></p>{more}')
         ld = {"@context": "https://schema.org", "@graph": [
             {"@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "Open Ice Finder", "item": SITE + "/"},
@@ -1064,7 +1251,7 @@ def main():
                 + (f", {nch} of them $2 or free" if nch >= 3 else "") + f". Times, prices and booking rules, {checked_txt()}.")
         h1 = f"{noun} in Vancouver & the Lower Mainland"
         bycity = {c: sum(r["city"] == c for r in rs) for c in {r["city"] for r in base}}
-        citylist = " ".join(f'<li><a href="/{slug(c)}/">{e(c)}</a> <span class="muted">({n})</span></li>' for c, n in sorted(bycity.items()))
+        citylist = " ".join(f'<li><a href="{city_href(c, t)}">{e(c)}</a> <span class="muted">({n})</span></li>' for c, n in sorted(bycity.items()))
         if t == "Public Skate":
             title = "Public Skating Vancouver & Lower Mainland – Skating Schedules & Times This Week | Open Ice Finder"
             h1 = "Public skating in Vancouver & the Lower Mainland"
@@ -1082,7 +1269,7 @@ def main():
             body = (f'<p class="lead">Every drop-in figure skating session at city and public rinks across Metro Vancouver, in one list: '
                     f'<b>{len(rs)} sessions</b> in the next 7 days at {nr} rinks in {nc} cities. For skaters who want extra ice for jumps, spins and '
                     f'programs between lessons and club sessions. {when}, checked against official booking pages.</p>'
-                    f'<a class="cta" href="/?type={e(t)}&amp;week=1">Find figure skating ice near you →</a>'
+                    + finder_cta(f"/?type={e(t)}&amp;week=1", "Find figure skating ice near you in the finder") +
                     f'<div class="toc" role="group" aria-label="Show sessions for">'
                     f'<button type="button" class="chip" data-fsg="all" aria-pressed="true">All sessions</button>'
                     f'<button type="button" class="chip" data-fsg="adult" aria-pressed="false">Adults</button>'
@@ -1101,8 +1288,9 @@ def main():
         else:
           body = (f'<p class="lead">All {e(plural)} in the next 7 days across Metro Vancouver: <b>{len(rs)} sessions</b> at {nr} rinks in {nc} cities. '
                   f'{when}, checked against official city and rink booking pages.</p>'
-                  f'<a class="cta" href="/?type={e(t)}&amp;week=1">Find {e(noun.lower())} near you →</a>'
-                  f'<h2>By city</h2><ul class="links">{citylist}</ul>'
+                  + finder_cta(f"/?type={e(t).replace(' ', '%20').replace('&amp;', '%26')}&amp;week=1", f"Find {noun.lower()} near you in the finder")
+                  + coming_up(rs)
+                  + f'<h2>By city</h2><ul class="links">{citylist}</ul>'
                   f'<h2>{e(noun)} times for the next 7 days</h2>{schedule_tables(rs, True)}{more}')
         ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Open Ice Finder", "item": SITE + "/"},
@@ -1116,15 +1304,15 @@ def main():
     rs = [r for r in rows if r["date"] == tday.isoformat()]
     tc = Counter(r["type"] for r in rs)
     nice = f'{tday.strftime("%A, %B")} {tday.day}'
-    title = f"Drop-in Skating & Hockey Today in Vancouver & the Lower Mainland ({tday.strftime('%b')} {tday.day}) | Open Ice Finder"
+    title = f"Public Skating & Stick and Puck Today – Vancouver & Lower Mainland ({tday.strftime('%b')} {tday.day}) | Open Ice Finder"
     desc = (f"Every drop-in ice time today, {nice}, across Metro Vancouver: {len(rs)} sessions of public skating, stick & puck, "
             f"drop-in hockey and more at {len({r['rink'] for r in rs})} rinks. Checked against official booking pages several times a day.")
     counts = " · ".join(f'<a href="/{TYPES[t][0]}/">{e(t)}</a> <span class="muted">({n})</span>' for t, n in tc.most_common())
     body = (f'<p class="lead" id="todayLead" data-date="{tday.isoformat()}"><b>{len(rs)} drop-in ice sessions</b> today, {e(nice)}, '
             f'at {len({r["rink"] for r in rs})} rinks across Metro Vancouver. {when}, checked against official booking pages.</p>'
             f'<p id="staleNote" class="muted" hidden><b>This list is for {e(nice)}.</b> <a href="/">Open the finder for today\'s times →</a></p>'
-            f'<a class="cta" href="/">Open the finder: filter by type, time and distance →</a>'
-            f'<p>{counts}</p>'
+            + finder_cta("/", "Open the finder for today")
+            + f'<p>{counts}</p>'
             f'<h2>Today\'s ice times, earliest first</h2>{schedule_tables(rs, True)}'
             f'<p class="muted">Looking further ahead? Every city and type page lists the next 7 days.</p>{more}'
             f'<script>(function(){{var p=document.getElementById("todayLead"),d=new Date(),t=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");'
@@ -1136,6 +1324,36 @@ def main():
     open(os.path.join(ROOT, "today", "index.html"), "w", encoding="utf-8").write(
         page("today/", title, desc, "Drop-in ice times today", crumbs("Today"), body, ld, UPD["ice"], daily=True))
     paths.append("today/")
+
+    # free & toonie skating: "toonie skate", "free skating vancouver", "cheap skating" searches
+    rs = [r for r in rows if cheap(r)]
+    nr = len({r["rink"] for r in rs}); ncs = sorted({r["city"] for r in rs})
+    nx = next_up(rs)
+    title = "Free & Toonie ($2) Skating in Vancouver & the Lower Mainland – This Week | Open Ice Finder"
+    desc = ((f"{len(rs)} free or $2 toonie skates, stick & puck and hockey sessions in the next 7 days at {nr} rinks in "
+             f"{', '.join(ncs[:4])}{' & more' if len(ncs) > 4 else ''}. "
+             + (f"Next: {nx['session']}, {when_txt(nx)}, {rink_short(nx['rink'])}. " if nx else "") + f"{checked_txt().capitalize()}.")
+            if rs else "Free and $2 toonie skates across Metro Vancouver. None are posted for the next 7 days; they show here as soon as cities post them.")
+    bycity = Counter(r["city"] for r in rs)
+    clist = " ".join(f'<li><a href="/{slug(c)}/">{e(c)}</a> <span class="muted">({n})</span></li>' for c, n in sorted(bycity.items()))
+    body = (f'<p class="lead">Every drop-in session in the next 7 days that costs <b>$2 (a toonie) or nothing</b>: '
+            f'<b>{len(rs)} session{"s" if len(rs) != 1 else ""}</b> at {nr} rink{"s" if nr != 1 else ""} across Metro Vancouver and the Fraser Valley, '
+            f'from toonie public skates to $2 family skates and stick &amp; puck. {when}, checked against official booking pages.</p>'
+            + finder_cta("/?week=1", "Open the finder")
+            + coming_up(rs)
+            + f'<h2>Free &amp; toonie sessions: the next 7 days</h2>{schedule_tables(rs, True)}'
+            + (f'<h2>By city</h2><ul class="links">{clist}</ul>' if clist else "")
+            + '<h2>Good to know</h2><ul>'
+              '<li><b>Delta:</b> kids and youth who live in Delta skate free at Delta\'s public skates; adults pay the usual price, so those sessions aren\'t listed above.</li>'
+              '<li><b>Rentals cost extra</b> at most rinks, even at a toonie skate. Bring your own skates and helmet to keep it at $2.</li>'
+              '<li><b>Toonie skates can fill up</b> on holidays and weekends. Arrive early, or check whether the rink takes bookings: '
+              '<a href="/how-to-book/">how booking works in each city</a>.</li></ul>'
+            + f'<p class="muted"><a href="/public-skating/">All public skating, any price →</a></p>{more}')
+    ld = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Open Ice Finder", "item": SITE + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Free & toonie skating", "item": f"{SITE}/free-and-toonie-skating/"}]}
+    write("free-and-toonie-skating", page("free-and-toonie-skating/", title, desc, "Free & toonie ($2) skating", crumbs("Free & toonie skating"), body, ld, UPD["ice"], daily=True))
+    paths.append("free-and-toonie-skating/")
 
     # how-to-book guide
     hb_title = "How to Book Drop-in Hockey, Skating, Pickleball & Gym Sports in Metro Vancouver | Open Ice Finder"
@@ -1163,7 +1381,7 @@ def main():
     # browse links on the main page
     slinks = " ".join(f'<li><a href="/sports/{sl}/">{e(n)}</a></li>' for sl, n, _ in hub_links)
     block = (f'<!--SEO-LINKS--><section class="browse" aria-label="Browse ice times by city and type">'
-             f'<h2>Browse this week\'s ice times</h2><p><a href="/today/">Everything on today →</a></p><p>By city:</p><ul>{clinks}</ul><p>By type of ice time:</p><ul>{tlinks}</ul>'
+             f'<h2>Browse this week\'s ice times</h2><p><a href="/today/">Public skating &amp; stick and puck today →</a> · <a href="/free-and-toonie-skating/">Free &amp; toonie ($2) skating →</a></p><p>By city:</p><ul>{clinks}</ul><p>By type of ice time:</p><ul>{tlinks}</ul>'
              f'<p>Drop-in sports:</p><ul>{slinks}</ul><p><a href="/places/">Every rink &amp; community centre →</a></p></section><!--/SEO-LINKS-->')
     idx2 = re.sub(r"<!--SEO-LINKS-->.*?<!--/SEO-LINKS-->", lambda m: block, idx, flags=re.S)
     glance = glance_block(rows, UPD["ice"])
