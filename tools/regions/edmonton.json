@@ -2701,7 +2701,7 @@
  },
  "area_name": "Edmonton area",
  "live": {
-  "checked": "2026-12-30T17:49",
+  "checked": "2026-12-30T19:22",
   "cover": [
    {
     "rink": "Alexandra Arena",
@@ -3682,8 +3682,8 @@
    {
     "date": "2027-01-01",
     "day": "Fri",
-    "start": 540,
-    "end": 1260,
+    "start": 600,
+    "end": 1020,
     "type": "Public Skate",
     "session": "Leisure Pond Skating",
     "rink": "Millennium Place",
