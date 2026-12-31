@@ -784,7 +784,7 @@ const L = {
   todayDot: "Today · ", tomorrowDot: "Tomorrow · ", more: "Details & map", less: "Less", onNow: "On now", cancelled: "Cancelled on this date",
   fRules: "Rink rules", fsGuide: "Figure skater? Compare rinks: ages, coaching and rentals →", fsCompare: "Compare rinks", fsAges: a => `Ages ${a}`, fsNoLessons: "No lessons", fsNoRent: "No skate rentals", fsRent: "Skate rentals available",
   fSession: "Session", fType: "Type", fFor: "For", fRink: "Rink", fAddress: "Address", fCost: "Cost", fBooking: "Booking", fNotes: "Notes",
-  fSpots: "Spots", asOf: h => `as of ${h}`, sp_quiet: "Spots open", sp_moderate: "Filling up", sp_busy: "Almost full", spFull: "Full · waitlist may be open", spAsOf: h => `at our last check${h ? " (" + h + ")" : ""}; book to hold a spot`,
+  fSpots: "Spots", openAll: "open to all", asOf: h => `as of ${h}`, sp_quiet: "Spots open", sp_moderate: "Filling up", sp_busy: "Almost full", spFull: "Full · waitlist may be open", spAsOf: h => `at our last check${h ? " (" + h + ")" : ""}; book to hold a spot`,
   fBusy: "How busy", busy_quiet: "Usually quiet", busy_moderate: "Moderate", busy_busy: "Often busy", busy_fills: "Often fills up · book early",
   busySrc_regulars: "reported by regulars", busySrc_counts: "from sign-up counts",
   busyFillsNote: w => `seen full before start in ${w} of the weeks checked`,
@@ -853,7 +853,7 @@ const L = {
   todayDot: "Aujourd'hui · ", tomorrowDot: "Demain · ", more: "Détails et carte", less: "Moins", onNow: "En cours", cancelled: "Annulée à cette date",
   fRules: "Règles de la patinoire", fsGuide: "Patineur artistique? Comparez les patinoires : âges, entraîneurs et location →", fsCompare: "Comparer les patinoires", fsAges: a => `${a} ans`, fsNoLessons: "Pas de leçons", fsNoRent: "Pas de location de patins", fsRent: "Location de patins offerte",
   fSession: "Séance", fType: "Type", fFor: "Pour", fRink: "Patinoire", fAddress: "Adresse", fCost: "Coût", fBooking: "Réservation", fNotes: "Remarques",
-  fSpots: "Places", asOf: h => `à ${h}`, sp_quiet: "Places libres", sp_moderate: "Se remplit", sp_busy: "Presque complet", spFull: "Complet · liste d’attente possible", spAsOf: h => `à notre dernière vérification${h ? " (" + h + ")" : ""}; réservez pour garder une place`,
+  fSpots: "Places", openAll: "ouvert à tous", asOf: h => `à ${h}`, sp_quiet: "Places libres", sp_moderate: "Se remplit", sp_busy: "Presque complet", spFull: "Complet · liste d’attente possible", spAsOf: h => `à notre dernière vérification${h ? " (" + h + ")" : ""}; réservez pour garder une place`,
   fBusy: "Achalandage", busy_quiet: "Généralement calme", busy_moderate: "Modéré", busy_busy: "Souvent achalandé", busy_fills: "Souvent complet · réservez tôt",
   busySrc_regulars: "selon des habitués", busySrc_counts: "selon les inscriptions",
   busyFillsNote: w => `complet avant le début lors de ${w} des semaines vérifiées`,
@@ -921,7 +921,7 @@ const KM = [5, 10, 25, 50];
 let locAct = 0, locOpts = [];
 const RINK_CITY = {}; for (const r of DATA) RINK_CITY[r.rink] = r.city;
 function cityCounts() { const iso = isoToday(), dow = DAYS[new Date().getDay()], now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes(), m = {};
-  for (const r of DATA) if (r.end > nowMin && onDate(r, iso, dow) && state.types.has(r.type)) m[r.city] = (m[r.city] || 0) + 1; return m; }
+  for (const r of DATA) if (r.end > nowMin && onDate(r, iso, dow) && typeOn(r)) m[r.city] = (m[r.city] || 0) + 1; return m; }
 function buildCityOptions() { buildLocList(); }
 function buildLocList() {
   const q = norm($("locQ").value), cnt = cityCounts(), cities = [...new Set(DATA.map(r => r.city))].sort();
@@ -987,6 +987,10 @@ function restore() { try { const s = JSON.parse(localStorage.getItem("iceFinder"
 const sameName = r => r.session.trim().toLowerCase() === r.type.toLowerCase();
 const costShort = c => { const m = (c || "").match(/\$\d+(?:\.\d\d)?/); return m ? m[0] : /free/i.test(c) ? t("free") : t("seeRink"); };
 const SKATE = ["Public Skate", "Adult Public Skate", "Family Skate", "Youth Skate"];
+// A family skate the city lists as "All ages" is open to anyone, so it also shows under Public Skate.
+const openFam = r => r.type === "Family Skate" && /^all ages\b/i.test(r.ages || "");
+const typeOn = r => state.types.has(r.type) || (openFam(r) && state.types.has("Public Skate"));
+const pillLbl = r => typeLbl(r.type) + (openFam(r) ? " · " + t("openAll") : "");
 // Each city's own booking system (short links the cities publish; they redirect to the live system).
 const BOOK_LINKS = {
   "Vancouver": "https://anc.ca.apm.activecommunities.com/vancouver/calendars?onlineSiteId=0&no_scroll_top=true&defaultCalendarId=3&displayType=0&view=2",
@@ -1064,7 +1068,7 @@ function rowsFor(iso, useLoc, place, nowMin) {
   if (state.favOnly) return DATA.filter(r => onDate(r, iso, dow) && isFav(r)).map(r => ({ ...r, iso, dateObj: date, dist: RINKS[r.rink] ? km([place[1], place[2]], RINKS[r.rink]) : null }))
     .filter(r => r.end > state.from && r.start < state.to && (iso !== isoToday() || r.end > nowMin)).map(r => (r.cancelled = cancelledOn(r.notes, date), r))
     .sort((a, b) => a.start - b.start || a.rink.localeCompare(b.rink));
-  let rows = DATA.filter(r => onDate(r, iso, dow) && state.types.has(r.type));
+  let rows = DATA.filter(r => onDate(r, iso, dow) && typeOn(r));
   if (state.gender === "open") rows = rows.filter(r => r.gender === "all");
   else if (state.gender === "women") rows = rows.filter(r => r.gender === "women" || r.gender === "women+gd");
   rows = rows.map(r => ({ ...r, iso, dateObj: date, dist: RINKS[r.rink] ? km([place[1], place[2]], RINKS[r.rink]) : null }));
@@ -1135,8 +1139,8 @@ function render() {
     return `<article class="card${r.cancelled ? " cancelled" : ""}" style="--c:var(${color})" data-id="${r.id}" data-iso="${r.iso || ""}" tabindex="0" role="button" aria-expanded="${isOpen}">
       <div class="time">${fmt(r.start)}<small>${t("toTime")} ${fmt(r.end)}</small></div>
       <div class="what">
-        ${sameName(r) ? "" : `<span class="pill">${esc(typeLbl(r.type))}</span>`}
-        <span class="name">${esc(sameName(r) ? typeLbl(r.type) : r.session)}</span>
+        ${sameName(r) ? "" : `<span class="pill">${esc(pillLbl(r))}</span>`}
+        <span class="name">${esc(sameName(r) ? pillLbl(r) : r.session)}</span>
         <span class="loc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>${FAV.r.has(r.rink) ? `<span class="rstar" aria-hidden="true">★</span>` : ""}<b>${esc(rinkLabel(r.rink))}</b> · ${esc(r.city)}</span>${r.ages ? `<span class="ages">· ${esc(r.ages)}</span>` : ""}</span>
         ${bookShort(r) ? `<span class="meta">${esc(bookShort(r))}</span>` : ""}
         ${cardNote(r) ? `<span class="meta">${esc(cardNote(r))}</span>` : ""}
