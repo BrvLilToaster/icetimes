@@ -618,6 +618,11 @@ HOW_TO_BOOK = [
     ("chilliwack", "Chilliwack", "no", "Drop-in only, no booking. Pay at the arena (cash or debit). The city posts a new schedule each month.",
      ["Adult drop-in hockey: full equipment, no body checking."],
      [("Chilliwack skate schedules", "https://www.chilliwack.com/102")], "604-793-2904"),
+    ("langley", "Langley", "some", "Township of Langley (George Preston and Aldergrove): register online for public skates and stick & puck from 23 hours before, or drop in if there's room. Twin Rinks is Canlan's: book and pay online.",
+     ["Registration opens 23 hours before each session; skipping a booked session without an hour's notice counts as a no-show.",
+      "Stick & puck: helmet, gloves, stick and puck; full cage for 18 and under; no slapshots, scrimmages or goalies."],
+     [("Township of Langley skating list", "https://tol.perfectmind.com/23784/Clients/BookMe4BookingPages/Classes?calendarId=cf49c042-3bfa-4624-bcc9-2151e004d44a&widgetId=451eddfc-7548-4169-9d2b-35bd9ef50af6&embed=False&singleCalendarWidget=true"),
+      ("Langley Twin Rinks (Canlan)", "https://www.canlansports.com/drop-ins/?facility=2")], "604-534-3211"),
     ("white-rock", "White Rock", "some", "Skates are drop-in. Hockey, stick & puck and figure skating: pre-register online or call 604-541-2199 to save a spot, or drop in if there's room.",
      ["Hockey and stick & puck have about 20 spots; the list shows how many are left.", "Goalies: call 604-541-2199 to register."],
      [("White Rock drop-in skating list", "https://cityofwhiterock.perfectmind.com/23697/Clients/BookMe4BookingPages/Classes?calendarId=7675472b-98d5-4a9e-ab16-3e271e85ecae&widgetId=15f6af07-39c5-473e-b053-96653f77a406&embed=False")], "604-541-2199"),
@@ -698,7 +703,7 @@ ALIASES = {
     "Kerrisdale Cyclone Taylor Arena": ["Kerrisdale Arena"], "Poirier Sport & Leisure Complex": ["Poirier Arena", "Poirier"],
     "Canlan Sports Scotia Barn": ["Burnaby 8 Rinks", "8 Rinks"], "Canlan Sports Langley Twin Rinks": ["Twin Rinks", "Langley Twin Rinks"],
     "Richmond Olympic Oval": ["Richmond Oval", "the Oval"], "Richmond Ice Centre": ["Minoru Arenas", "Minoru", "Minoru Ice Centre"], "Sungod Recreation Centre": ["Sungod Arena", "Sungod"],
-    "South Delta Recreation Centre": ["SDRC", "South Delta Rec Centre"], "Matsqui Recreation Centre": ["MRC", "Matsqui Rec Centre"], "Port Moody Recreation Complex": ["Port Moody Rec Centre", "Port Moody Arena"],
+    "South Delta Recreation Centre": ["SDRC", "South Delta Rec Centre"], "Aldergrove Community Centre": ["ACUCC", "Aldergrove Credit Union Community Centre", "Aldergrove Arena"], "George Preston Recreation Centre": ["George Preston Arena", "George Preston"], "Matsqui Recreation Centre": ["MRC", "Matsqui Rec Centre"], "Port Moody Recreation Complex": ["Port Moody Rec Centre", "Port Moody Arena"],
     "Port Coquitlam Community Centre": ["PoCo Community Centre"], "Kensington Complex": ["Kensington Rink", "Kensington Arena"],
     "Bill Copeland Sports Centre": ["Bill Copeland Arena"], "Harry Jerome Rec Centre": ["Harry Jerome Arena"],
     "Karen Magnussen Rec Centre": ["Karen Magnussen Arena"], "North Surrey Sport & Ice Complex": ["North Surrey Arena"],
@@ -958,7 +963,7 @@ def glance_block(rows, upd):
     return "".join(out)
 
 
-TITLE_NAME = {"Richmond Ice Centre": "Minoru (Richmond Ice Centre)", "Richmond Olympic Oval": "Richmond Oval", "Canlan Sports Scotia Barn": "8 Rinks", "Kensington Complex": "Kensington", "Bill Copeland Sports Centre": "Bill Copeland"}
+TITLE_NAME = {"Richmond Ice Centre": "Minoru (Richmond Ice Centre)", "Richmond Olympic Oval": "Richmond Oval", "Canlan Sports Scotia Barn": "8 Rinks", "Kensington Complex": "Kensington", "Bill Copeland Sports Centre": "Bill Copeland", "Aldergrove Community Centre": "Aldergrove", "George Preston Recreation Centre": "George Preston"}
 
 
 def rink_short(name):

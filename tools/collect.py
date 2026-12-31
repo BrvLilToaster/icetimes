@@ -160,6 +160,9 @@ PM_SOURCES = [
     {"name": "New Westminster", "url": PM.format(host="cityofnewwestminster.perfectmind.com", path="23693/Clients", cal="db250b43-ef6b-43c5-979e-3f3d1dab2d67", wid="f19d5162-f4c6-4835-97cf-d921891a98a4"),
      "rinks": [("Moody Park Arena", "Moody Park Arena"), ("Queen's Park Arena", "Queen's Park Arena")],
      "types": ["Public Skate", "Adult Public Skate", "Family Skate", "Youth Skate", "Figure Skating"]},
+    # Township of Langley: one "Skating" list for both arenas (public skates and stick & puck)
+    {"name": "Langley Township", "url": "https://tol.perfectmind.com/23784/Clients/BookMe4BookingPages/Classes?calendarId=cf49c042-3bfa-4624-bcc9-2151e004d44a&widgetId=451eddfc-7548-4169-9d2b-35bd9ef50af6&embed=False&singleCalendarWidget=true",
+     "rinks": [("Aldergrove Community Centre", "Aldergrove Community Centre"), ("George Preston", "George Preston Recreation Centre")], "types": ICE_TYPES},
     # North Vancouver (NVRC): the "Skate Schedules" list, Harry Jerome and Karen Magnussen
     {"name": "North Vancouver", "url": PM.format(host="nvrc.perfectmind.com", path="23734/Clients", cal="9290cb7e-d450-4972-b327-b89aa12b2a69", wid="a28b2c65-61af-407f-80d1-eaa58f30a94a"),
      "rinks": [("Harry Jerome", "Harry Jerome Rec Centre"), ("Karen Magnussen", "Karen Magnussen Rec Centre")],
@@ -189,7 +192,7 @@ def kind_of(name):
     if "hockey" in n or "shinny" in n:
         return "Drop-in Hockey"
     if "skat" in n:
-        return "Family Skate" if re.search(r"family|parent", n) else "Youth Skate" if "youth" in n else \
+        return "Family Skate" if re.search(r"family|parent|\btots?\b|preschool", n) else "Youth Skate" if "youth" in n else \
                "Adult Public Skate" if re.search(r"adult|55\+|senior|toonie", n) else "Public Skate"
     return None
 
