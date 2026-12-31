@@ -90,6 +90,34 @@ def date_label(iso, short=False):
     return f'{d.strftime("%a" if short else "%A")}, {d.strftime("%b")} {d.day}'
 
 
+SKATES = {"Public Skate", "Family Skate", "Adult Public Skate", "Youth Skate"}
+NEXT_WORD = {"Public Skate": "public skate", "Adult Public Skate": "adult skate", "Family Skate": "family skate", "Youth Skate": "youth skate",
+             "Stick & Puck": "stick & puck", "Drop-in Hockey": "drop-in hockey", "Figure Skating": "figure skating"}
+
+
+def next_up(rs, types=None):
+    """The next session that hasn't started yet. Search results show the description for days, so it always carries its date."""
+    now = datetime.datetime.now(TZ)
+    today, nm = now.date().isoformat(), now.hour * 60 + now.minute
+    c = [r for r in rs if (types is None or r["type"] in types) and (r["date"] > today or (r["date"] == today and r["start"] > nm))]
+    return min(c, key=lambda r: (r["date"], r["start"])) if c else None
+
+
+def when_txt(r):
+    d = datetime.date.fromisoformat(r["date"])
+    return f'{d.strftime("%a, %b")} {d.day} at {fmt(r["start"])}'
+
+
+def checked_txt():
+    d = datetime.datetime.now(TZ).date()
+    return f'checked {d.strftime("%b")} {d.day}'
+
+
+def cheap(r):
+    """$2 (toonie) or free sessions."""
+    return bool(re.search(r"\$2(?:\.00)?(?![\d.])|\bfree\b|toonie", f'{r.get("cost", "")} {r.get("session", "")}', re.I))
+
+
 VALID_TO = {}          # city -> last date its published ice schedule covers (from index.html)
 UPD = {"ice": None, "gym": None}   # datetime.date of the last ice / gym data refresh
 TZ = zoneinfo.ZoneInfo("America/Vancouver")
@@ -762,7 +790,7 @@ def build_places_and_sports(snap, ice, when):
         v = venues.setdefault(r["rink"], {"city": r["city"], "address": r["address"], "ice": [], "gym": [], "priv": False, "rinktypes": Counter()})
         v["priv"] |= bool(r.get("priv")); v["rinktypes"][r["type"]] += 1
     for r in ice:
-        venues[r["rink"]]["ice"].append(r)
+        venues[r["rink"]]["ice"].append(r); venues[r["rink"]]["rinktypes"][r["type"]] += 1   # live-only types (e.g. Canlan public skates) count too
     for r in gym:
         v = venues.setdefault(r["venue"], {"city": r["city"], "address": r["address"], "ice": [], "gym": [], "priv": False, "rinktypes": Counter()})
         v["gym"].append(r)
@@ -783,26 +811,34 @@ def build_places_and_sports(snap, ice, when):
             title = f"{name} {sched}: {', '.join(short[:2])} Times | Open Ice Finder"
         if has_ice:
             # Search Console shows people type "<rink> public skating schedule" / "<rink> stick and puck"
-            rt = set(v["rinktypes"])
+            rt = set(v["rinktypes"]) | {r["type"] for r in v["ice"]}
             if rt & {"Public Skate", "Family Skate", "Adult Public Skate", "Youth Skate"}:
-                lead, rest = "Public Skating Schedule", [x for x in ("Stick & Puck", "Hockey", "Figure Skating") if x in short]
+                lead, rest = "Public Skating Schedule", [x for x, ty in (("Stick & Puck", "Stick & Puck"), ("Hockey", "Drop-in Hockey"), ("Figure Skating", "Figure Skating")) if ty in rt]
             elif "Stick & Puck" in rt:
-                lead, rest = "Stick and Puck Schedule", [x for x in ("Hockey", "Figure Skating") if x in short]
+                lead, rest = "Stick and Puck Schedule", [x for x, ty in (("Hockey", "Drop-in Hockey"), ("Figure Skating", "Figure Skating")) if ty in rt]
             elif "Drop-in Hockey" in rt:
                 lead, rest = "Drop-in Hockey Schedule", [x for x in ("Figure Skating",) if x in short]
             else:
                 lead, rest = "Figure Skating Schedule", []
             rest = [("Drop-in Hockey" if x == "Hockey" else x) for x in rest]
-            tname = {"Richmond Ice Centre": "Richmond Ice Centre (Minoru)", "Canlan Sports Scotia Barn": "Canlan Scotia Barn (Burnaby 8 Rinks)"}.get(name, name)
+            # people search by nickname ("arc skating schedule", "sdrc public skate", "west end ice rink schedule")
+            nk = next((a for a in ALIASES.get(name, []) if a.lower() not in name.lower()), "")
+            tname = {"Richmond Ice Centre": "Richmond Ice Centre (Minoru)", "Canlan Sports Scotia Barn": "Canlan Scotia Barn (Burnaby 8 Rinks)"}.get(name) or (
+                nk if nk and name.lower() in nk.lower() else f"{name} ({nk})" if nk and len(nk) <= 18 else name)
             title = f"{tname} {lead}" + (f" & {' & '.join(rest[:2])} Times" if rest else "") + " This Week | Open Ice Finder"
-            if len(title) > 100:
+            if len(title) > 106:
                 title = f"{tname} {lead}" + (f" & {rest[0]} Times" if rest else "") + " This Week | Open Ice Finder"
-            if len(title) > 100:
+            if len(title) > 106:
                 title = f"{tname} {lead} This Week | Open Ice Finder"
         aka = ALIASES.get(name, [])
         nick = next((a for a in aka if a.lower() not in name.lower()), "")
         desc = (f"{name}{f' ({nick})' if nick else ''}, {v['city']}: drop-in schedule for the next 7 days, {n_ice + n_gym} sessions including {kind_txt}. "
                 f"Times, prices, how to book and directions, updated {'daily' if has_ice else 'weekly'}.")
+        nx = next_up(v["ice"]) if has_ice else None
+        if nx:
+            nm_ = nx["session"] if len(nx["session"]) <= 32 else NEXT_WORD[nx["type"]]
+            desc = (f"Next up: {nm_}, {when_txt(nx)}. {name}{f' ({nick})' if nick else ''}, {v['city']}: {n_ice + n_gym} drop-in sessions "
+                    f"in the next 7 days including {kind_txt}. Times, prices and how to book, {checked_txt()}.")
         maps = "https://www.google.com/maps/search/?api=1&query=" + re.sub(r"\s+", "+", f"{name}, {v['address']}, BC")
         book = f'<a href="/how-to-book/#{htb_anchor(v["city"], v["priv"])}">How booking works here →</a>'
         btns = []
@@ -958,16 +994,19 @@ def main():
         rk_order = [rk for rk, _ in Counter(r["rink"] for r in (rs or base)).most_common()]
         rk_order += [rk for rk in sorted({r["rink"] for r in base}) if rk not in rk_order]
         short_rk = [rink_short(rk) for rk in rk_order]
-        lead = "Public Skating Schedule" if set(tc) & {"Public Skate", "Family Skate", "Adult Public Skate", "Youth Skate"} else "Stick and Puck Schedule"
+        skate_city = bool(set(tc) & SKATES)
+        # Search Console: "port moody stick and puck", "langley stick and puck" are common too, so a skating city names both
+        lead = ("Public Skating & Stick and Puck Schedule" if "Stick & Puck" in tc else "Public Skating Schedule") if skate_city else "Stick and Puck Schedule"
         title = ""
         n_rk = len(rk_order)
         many = n_rk >= 6 and city != "Vancouver"   # people search "surrey skating", not one of six rinks
         for k in ((0,) if many else (3, 2, 1, 0)):
             pick = short_rk[:k]
             names = (", ".join(pick[:-1]) + " & " + pick[-1]) if len(pick) > 1 else "".join(pick)
-            title = f"{city} {lead}" + (f" – {names} Times This Week" if names else
-                                        f" – Skate & Stick and Puck Times at All {n_rk} {city} Rinks This Week" if many else
-                                        " – Skate & Stick and Puck Times This Week") + " | Open Ice Finder"
+            both = "Stick and Puck" in lead
+            title = f"{city} {lead}" + (f" – {names}{'' if both else ' Times'} This Week" if names else
+                                        (f" – All {n_rk} {city} Rinks This Week" if both else f" – Skate & Stick and Puck Times at All {n_rk} {city} Rinks This Week") if many else
+                                        (" This Week" if both else " – Skate & Stick and Puck Times This Week")) + " | Open Ice Finder"
             if len(title) <= 108:
                 break
         nt = sum(r["date"] == datetime.datetime.now(TZ).date().isoformat() for r in rs)
@@ -976,8 +1015,12 @@ def main():
                                  ("stick & puck", {"Stick & Puck"}), ("drop-in hockey", {"Drop-in Hockey"})) if set(tc) & ts]
         what = ", ".join(have[:-1]) + (" and " if len(have) > 1 else "") + have[-1] if have else "drop-in ice"
         if rs:
-            desc = (f"{city} {what} times at {rk_txt}: {len(rs)} session{'s' if len(rs) != 1 else ''} "
-                    f"in the next 7 days{f' ({nt} today)' if nt else ''}. Prices, booking rules and holiday skates, checked several times a day.")
+            # the next real session up front: specific and fresh, which nothing else on the results page shows
+            nx = (next_up(rs, SKATES) if skate_city else None) or next_up(rs)
+            head = f"Next {NEXT_WORD[nx['type']]}: {when_txt(nx)}, {rink_short(nx['rink'])}. " if nx else ""
+            rk_s = ", ".join(short_rk[:3]) + (" & more" if len(short_rk) > 3 else "")
+            desc = (f"{head}{city} {what} at {rk_s}: {len(rs)} session{'s' if len(rs) != 1 else ''} "
+                    f"in the next 7 days{f' ({nt} today)' if nt else ''}, with prices and booking rules, {checked_txt()}.")
         else:
             desc = (f"{city} {what} schedule at {rk_txt}. No drop-in ice times are posted for the next 7 days "
                     f"(holiday break); holiday skates and the regular schedule show here as soon as {city} posts them.")
@@ -1008,9 +1051,12 @@ def main():
         title = f"{noun} Schedule in Vancouver & the Lower Mainland – This Week's Times | Open Ice Finder"
         td = datetime.datetime.now(TZ).date()
         nt = sum(r["date"] == td.isoformat() for r in rs)
-        desc = (f"{noun[0] + noun[1:].lower()} today ({td.strftime('%a, %b')} {td.day}): {nt} session{'s' if nt != 1 else ''} across Metro Vancouver. "
-                f"All {plural} in the next 7 days: {len(rs)} at {nr} rinks in {nc} cities, with times, prices and booking rules. "
-                f"Checked several times a day.")
+        nx = next_up(rs)
+        nxt = f", next {fmt(nx['start'])} at {rink_short(nx['rink'])}" if nx and nx["date"] == td.isoformat() else ""
+        nch = sum(cheap(r) for r in rs)
+        desc = (f"{noun[0] + noun[1:].lower()} today ({td.strftime('%a, %b')} {td.day}): {nt} session{'s' if nt != 1 else ''} across Metro Vancouver{nxt}. "
+                f"All {len(rs)} {plural} in the next 7 days at {nr} rinks in {nc} cities"
+                + (f", {nch} of them $2 or free" if nch >= 3 else "") + f". Times, prices and booking rules, {checked_txt()}.")
         h1 = f"{noun} in Vancouver & the Lower Mainland"
         bycity = {c: sum(r["city"] == c for r in rs) for c in {r["city"] for r in base}}
         citylist = " ".join(f'<li><a href="/{slug(c)}/">{e(c)}</a> <span class="muted">({n})</span></li>' for c, n in sorted(bycity.items()))
