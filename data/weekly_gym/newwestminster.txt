@@ -1,0 +1,43 @@
+# New Westminster winter 2027 adult (16+) general interest & sports drop-ins, Jan 4 - Mar 12.
+# Source: 2027 Winter Active Living Guide, p. 18 (online.flippingbook.com/view/32031594/18/)
+@city New Westminster
+@valid 2027-03-12
+@replace city
+
+Queensborough Community Centre|Mon|09:30|12:00|pickleball|Pickleball (16+)
+Queensborough Community Centre|Mon|12:30|15:00|badminton|Badminton (16+)
+Queensborough Community Centre|Tue|18:30|20:30|badminton|Badminton (16+)
+Queensborough Community Centre|Wed|10:30|12:30|tabletennis|Table Tennis (16+)
+Queensborough Community Centre|Thu|16:00|18:00|basketball|Basketball (16+)
+Queensborough Community Centre|Thu|18:30|20:30|volleyball|Volleyball (16+)
+Queensborough Community Centre|Fri|09:30|12:30|pickleball|Pickleball (16+)
+Queensborough Community Centre|Sat|13:30|15:30|basketball|Basketball (16+)
+Queensborough Community Centre|Sat|15:45|17:45|badminton|Badminton (16+)
+Queensborough Community Centre|Sat|18:00|20:00|volleyball|Volleyball (16+)
+Queensborough Community Centre|Sun|17:45|19:30|badminton|Badminton (16+)
+
+təməsew̓txʷ Aquatic and Community Centre|Mon|08:30|10:30|badminton|Badminton (16+)
+təməsew̓txʷ Aquatic and Community Centre|Mon|10:45|12:45|basketball|Basketball (16+)
+təməsew̓txʷ Aquatic and Community Centre|Mon|10:45|12:45|pickleball|Pickleball (16+)
+təməsew̓txʷ Aquatic and Community Centre|Mon|17:45|19:45|badminton|Badminton (16+)
+təməsew̓txʷ Aquatic and Community Centre|Mon|20:15|22:00|pickleball|Pickleball (16+)
+təməsew̓txʷ Aquatic and Community Centre|Tue|06:00|08:00|pickleball|Pickleball (16+)
+təməsew̓txʷ Aquatic and Community Centre|Tue|12:30|14:30|badminton|Badminton (16+) Try-it!
+təməsew̓txʷ Aquatic and Community Centre|Wed|06:00|08:00|volleyball|Volleyball (16+)
+təməsew̓txʷ Aquatic and Community Centre|Wed|12:30|14:00|pickleball|Pickleball (16+)
+təməsew̓txʷ Aquatic and Community Centre|Wed|17:45|19:45|pickleball|Pickleball (16+)
+təməsew̓txʷ Aquatic and Community Centre|Wed|20:15|22:00|volleyball|Volleyball (16+)
+təməsew̓txʷ Aquatic and Community Centre|Thu|06:00|08:00|badminton|Badminton (16+)
+təməsew̓txʷ Aquatic and Community Centre|Thu|19:30|21:45|basketball|Basketball (16+) Try-it!
+təməsew̓txʷ Aquatic and Community Centre|Fri|08:00|10:00|basketball|Basketball (16+)
+təməsew̓txʷ Aquatic and Community Centre|Fri|11:30|13:00|tabletennis|Table Tennis (16+) Try-it!
+təməsew̓txʷ Aquatic and Community Centre|Fri|12:45|14:45|pickleball|Pickleball (16+)
+təməsew̓txʷ Aquatic and Community Centre|Sat|14:30|16:00|soccer|Indoor Soccer (16+)
+təməsew̓txʷ Aquatic and Community Centre|Sat|15:00|17:00|basketball|Basketball (16+)
+təməsew̓txʷ Aquatic and Community Centre|Sat|18:30|20:30|tabletennis|Table Tennis (16+)
+təməsew̓txʷ Aquatic and Community Centre|Sun|08:00|10:00|badminton|Badminton (16+)
+təməsew̓txʷ Aquatic and Community Centre|Sun|12:00|14:00|tabletennis|Table Tennis (16+)
+təməsew̓txʷ Aquatic and Community Centre|Sun|14:30|16:00|pickleball|Pickleball (16+)
+təməsew̓txʷ Aquatic and Community Centre|Sun|18:00|20:00|volleyball|Volleyball (16+)
+
+Queen's Park Sportsplex|Sat|20:15|22:15|floorhockey|Ball Hockey (16+)|Sportsplex

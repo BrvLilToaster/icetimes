@@ -186,6 +186,18 @@ PM_GYM = [
                 ("Fraser Heights Recreation Centre", "Fraser Heights Recreation Centre"), ("Chuck Bailey Recreation Centre", "Chuck Bailey Recreation Centre"),
                 ("Fleetwood Community Centre", "Fleetwood Community Centre"), ("Bridgeview Community Centre", "Bridgeview Community Centre")]},
 ]
+# North Vancouver (NVRC): two lists, "Sports" (book-a-visit sessions) and "Open Gym Schedules". Titles carry the price,
+# centre, weekday and time ("$3 Open Gym 8yrs+ Parkgate Thursday 2:15- 4:00pm"), which "strip" removes.
+NV_VENUES = [("Parkgate Community Centre", "Parkgate Community Centre"), ("Delbrook Community Recreation Centre", "Delbrook Community Recreation Centre"),
+             ("Harry Jerome Community Recreation Centre", "Harry Jerome Community Recreation Centre"),
+             ("John Braithwaite Community Centre", "John Braithwaite Community Centre"),
+             ("Lions Gate Community Recreation Centre", "Lions Gate Community Recreation Centre"),
+             ("Lynn Creek Community Recreation Centre", "Lynn Creek Community Recreation Centre")]
+NV_STRIP = re.compile(r"^\$\d+(\.\d\d)?\s+|\s+(-\s+)?(Parkgate|Delbrook|Harry Jerome|JBCC|John Braithwaite|Lions Gate|Lynn Creek|Ron Andrews|Mickey McDougall)?"
+                      r"(\s+half gym)?\s*\b(Mon|Tues?|Wed(nes)?|Thu(rs)?|Fri|Sat(ur)?|Sun)(day)?\b.*$", re.I)
+for _cal, _dump in [("52ba2f55-77c9-4ca4-a02e-ed8f39f355f4", "nv_sports.txt"), ("d313e7d8-0d72-4e0b-92c5-98d8017ab64e", "nv_opengym.txt")]:
+    PM_GYM.append({"city": "North Vancouver", "dump": _dump, "strip": NV_STRIP, "venues": NV_VENUES,
+                   "url": PM.format(host="nvrc.perfectmind.com", path="23734/Clients", cal=_cal, wid="a28b2c65-61af-407f-80d1-eaa58f30a94a")})
 DELTA_URL = PM_GYM[0]["url"]
 DATE_LINE = re.compile(r"^(?:Events for )?\w{3}, (\w+) (\d+)\w*, (\d{4})$")
 TIME_LINE = re.compile(r"^(\d{1,2}:\d{2} [ap]m) - (\d{1,2}:\d{2} [ap]m)$", re.I)
@@ -254,6 +266,8 @@ def pm_rows(txt, src, first, last, exhausted=False):
                 print(f"   skipped {cur} {raw} @ {loc}")
             continue
         name = re.sub(r"\s+\d{1,2}(:\d{2})?\s*[ap]m\s+(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$", "", raw, flags=re.I).strip()
+        if src.get("strip"):
+            name = src["strip"].sub("", name).strip() or name
         status = " ".join(lines[i + 2:i + 5])
         room = loc.rsplit(" - ", 1)[1].strip() if " - " in loc else ""
         rows.append({"date": cur.isoformat(), "start": mins_12(m.group(1)), "end": mins_12(m.group(2)), "sport": sport,
@@ -341,11 +355,15 @@ def collect(today, fetchers):
             if not r:
                 raise RuntimeError("no sessions recognised")
             rows += r
-            cover[city] = [today.isoformat(), upto.isoformat()]
+            prev = cover.get(city)
+            cover[city] = [today.isoformat(), min(upto.isoformat(), prev[1]) if prev else upto.isoformat()]
             print(f"{city}: {len(r)} gym & court sessions, {today} to {upto}")
         except Exception as e:
             failed.append(city)
             print(f"{city}: FAILED ({e.__class__.__name__}: {str(e)[:160]})", file=sys.stderr)
+    for city in set(failed):        # a city read from several lists: if one failed, fall back to its weekly times
+        cover.pop(city, None)
+        rows = [r for r in rows if r["city"] != city]
     return rows, cover, failed
 
 
