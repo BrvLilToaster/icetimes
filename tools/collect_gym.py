@@ -186,8 +186,9 @@ PM_GYM = [
                 ("Fraser Heights Recreation Centre", "Fraser Heights Recreation Centre"), ("Chuck Bailey Recreation Centre", "Chuck Bailey Recreation Centre"),
                 ("Fleetwood Community Centre", "Fleetwood Community Centre"), ("Bridgeview Community Centre", "Bridgeview Community Centre")]},
 ]
-# North Vancouver (NVRC): two lists, "Sports" (book-a-visit sessions) and "Open Gym Schedules". Titles carry the price,
-# centre, weekday and time ("$3 Open Gym 8yrs+ Parkgate Thursday 2:15- 4:00pm"), which "strip" removes.
+# North Vancouver (NVRC): the "Open Gym Schedules" list. Its other sports aren't on a list we can read yet, so its cover
+# names the one sport (cover_sports) and the city's other sports keep their weekly times. Titles carry the price, centre,
+# weekday and time ("$3 Open Gym 8yrs+ Parkgate Thursday 2:15- 4:00pm"), which "strip" removes.
 NV_VENUES = [("Parkgate Community Centre", "Parkgate Community Centre"), ("Delbrook Community Recreation Centre", "Delbrook Community Recreation Centre"),
              ("Harry Jerome Community Recreation Centre", "Harry Jerome Community Recreation Centre"),
              ("John Braithwaite Community Centre", "John Braithwaite Community Centre"),
@@ -195,9 +196,8 @@ NV_VENUES = [("Parkgate Community Centre", "Parkgate Community Centre"), ("Delbr
              ("Lynn Creek Community Recreation Centre", "Lynn Creek Community Recreation Centre")]
 NV_STRIP = re.compile(r"^\$\d+(\.\d\d)?\s+|\s+(-\s+)?(Parkgate|Delbrook|Harry Jerome|JBCC|John Braithwaite|Lions Gate|Lynn Creek|Ron Andrews|Mickey McDougall)?"
                       r"(\s+half gym)?\s*\b(Mon|Tues?|Wed(nes)?|Thu(rs)?|Fri|Sat(ur)?|Sun)(day)?\b.*$", re.I)
-for _cal, _dump in [("52ba2f55-77c9-4ca4-a02e-ed8f39f355f4", "nv_sports.txt"), ("d313e7d8-0d72-4e0b-92c5-98d8017ab64e", "nv_opengym.txt")]:
-    PM_GYM.append({"city": "North Vancouver", "dump": _dump, "strip": NV_STRIP, "venues": NV_VENUES,
-                   "url": PM.format(host="nvrc.perfectmind.com", path="23734/Clients", cal=_cal, wid="a28b2c65-61af-407f-80d1-eaa58f30a94a")})
+PM_GYM.append({"city": "North Vancouver", "dump": "nv_opengym.txt", "strip": NV_STRIP, "venues": NV_VENUES, "cover_sports": ["opengym"],
+               "url": PM.format(host="nvrc.perfectmind.com", path="23734/Clients", cal="d313e7d8-0d72-4e0b-92c5-98d8017ab64e", wid="a28b2c65-61af-407f-80d1-eaa58f30a94a")})
 DELTA_URL = PM_GYM[0]["url"]
 DATE_LINE = re.compile(r"^(?:Events for )?\w{3}, (\w+) (\d+)\w*, (\d{4})$")
 TIME_LINE = re.compile(r"^(\d{1,2}:\d{2} [ap]m) - (\d{1,2}:\d{2} [ap]m)$", re.I)
@@ -339,10 +339,15 @@ def write_live(src, rows, cover, checked, data):
 
 
 def venue_cover(cover):
-    """Sources with cover_venues cover only the venues they list (the city's other venues keep their weekly times)."""
+    """Sources with cover_venues / cover_sports cover only those venues / sports (the city's others keep their weekly times)."""
     for src in PM_GYM:
-        if src.get("cover_venues") and src["city"] in cover:
+        if src["city"] not in cover:
+            continue
+        if src.get("cover_venues"):
             cover[src["city"]] = cover[src["city"]][:2] + [sorted({v for _, v in src["venues"]})]
+        if src.get("cover_sports"):      # [from, to, venues or null, sports]
+            c = cover[src["city"]]
+            cover[src["city"]] = c[:2] + [c[2] if len(c) > 2 else None, src["cover_sports"]]
     return cover
 
 

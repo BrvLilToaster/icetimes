@@ -439,8 +439,8 @@ const LIVE_COVER = LIVE_GYM.cover || {};
 const HOL_COVER = HOLIDAY_GYM.cover || {}, HOL_HOURS = HOLIDAY_GYM.hours || {};
 const holCovers = (r, iso) => !!HOL_COVER[r.venue] && iso >= HOL_COVER[r.venue][0] && iso <= HOL_COVER[r.venue][1];
 const outOfHours = (r, iso) => { const h = HOL_HOURS[r.venue] && HOL_HOURS[r.venue][iso]; return !!h && (r.start < h[0] || r.start >= h[1]); };
-/* A live check covers its city for its dates; with a venue list (third item), only those venues (the rest keep their weekly times). */
-const liveCity = (r, iso) => { const c = LIVE_COVER[r.city]; return !!c && iso >= c[0] && iso <= c[1] && (!c[2] || c[2].includes(r.venue)); };
+/* A live check covers its city for its dates; with a venue list (third item) or sport list (fourth), only those (the rest keep their weekly times). */
+const liveCity = (r, iso) => { const c = LIVE_COVER[r.city]; return !!c && iso >= c[0] && iso <= c[1] && (!c[2] || c[2].includes(r.venue)) && (!c[3] || c[3].includes(r.sport)); };
 const liveCovers = (r, iso) => !r.date && !ICE.has(r.sport) && (liveCity(r, iso) || holCovers(r, iso));
 for (const B of [LIVE_GYM, HOLIDAY_GYM]) for (const a of B.r) { const d = new Date(+a[0].slice(0, 4), +a[0].slice(5, 7) - 1, +a[0].slice(8, 10)), L = i => B.s[a[i]];
   ROWS.push({ id: ROWS.length, date: a[0], day: DAYS[d.getDay()], start: a[1], end: a[2], sport: SPK[a[3]], session: L(4), venue: L(5), city: L(6),
@@ -494,11 +494,11 @@ const LINKS = {
   "Burnaby": { gym: "https://www.burnaby.ca/recreation-and-arts/activities-and-registration/daily-activities", ice: "https://www.burnaby.ca/recreation-and-arts/activities-and-registration/daily-activities" },
   "North Vancouver": { gym: "https://www.nvrc.ca/drop-in-schedules", ice: "https://www.nvrc.ca/drop-in-schedules" },
   "Surrey": { gym: "https://www.surrey.ca/parks-recreation/activities-registration/drop-schedules", ice: "https://www.surrey.ca/parks-recreation/activities-registration/drop-schedules" },
-  "Richmond": { gym: "https://www.richmond.ca/__shared/assets/Sports_Schedule_Fall_202679527.pdf", racquet: "https://www.richmond.ca/__shared/assets/Racquet_Sports_Schedules_Fall_202679528.pdf", ice: "https://www.richmond.ca/parks-recreation/about/arenas/fees.htm" },
+  "Richmond": { gym: "https://www.richmond.ca/__shared/assets/Sports_Schedule_Winter_202782148.pdf", racquet: "https://www.richmond.ca/__shared/assets/Racquet_Sports_Schedules_Winter_202782146.pdf", ice: "https://www.richmond.ca/parks-recreation/about/arenas/fees.htm" },
   "Coquitlam": { gym: "https://www.coquitlam.ca/979", ice: "https://www.coquitlam.ca/384" },
   "Port Coquitlam": { gym: "https://www.portcoquitlam.ca/register", ice: "https://www.portcoquitlam.ca/recreation/skating/public-skates/" },
   "Port Moody": { gym: "https://www.portmoody.ca/en/recreation-parks-and-environment/Adult_Recreation.aspx", ice: "https://www.portmoody.ca/en/recreation-parks-and-environment/public-skating.aspx" },
-  "New Westminster": { gym: "https://online.flippingbook.com/view/11073395/20/", ice: "https://www.newwestcity.ca/skating" },
+  "New Westminster": { gym: "https://online.flippingbook.com/view/32031594/18/", ice: "https://www.newwestcity.ca/skating" },
   "Delta": { gym: "https://www.delta.ca/parks-recreation/sports-activities/programs-registration/sports-gymnasiums", ice: "https://www.delta.ca/parks-recreation/sports-activities/programs-registration/arenas" },
   "Maple Ridge": { gym: "https://www.mapleridge.ca/art-parks-rec/programs-registration/drop-schedules-activities", ice: "https://www.mapleridge.ca/node/1958" },
 };
@@ -615,7 +615,7 @@ const L = {
   fbSubject: "Drop-in Finder feedback", repSubject: (s, v) => `Problem with a session: ${s} at ${v}`,
   repBody: (s, v, c, d, tm) => `Session: ${s}\nPlace: ${v}, ${c}\nWhen: ${d}, ${tm}\n\nWhat's wrong (e.g. cancelled, new time, wrong price):\n\n`,
   aboutH: "About", aboutP: "Imagined by your average beer league hockey player who was looking for open ice times in order to elevate his skills. Every city and rink has its own website and booking system, and he wanted an easier way to find stick and puck and other practice sessions whenever he had some time off. Drop-in Finder widens that to every drop-in sport at community centres across the Lower Mainland: courts, gyms and ice in one place. It's open to anyone in the same boat, free, independent and not connected to any city or rink.",
-  srcH: "Where the times come from", srcP: "Times come from these official city and recreation websites, plus privately run rinks that publish drop-in times. Booking pages for ice and for Vancouver, Delta and Port Moody gyms are checked several times a day; the rest are refreshed from each city's published schedule:",
+  srcH: "Where the times come from", srcP: "Times come from these official city and recreation websites, plus privately run rinks that publish drop-in times. Booking pages for ice, for Vancouver, Surrey, Delta and Port Moody gyms and for North Vancouver open gym are checked several times a day; the rest are refreshed from each city's published schedule:",
   coverH: "Coverage", coverP: "Court and racquet sports: Vancouver, Burnaby, North Vancouver, Surrey, Richmond, Coquitlam, Port Coquitlam (youth), Port Moody, New Westminster, Delta and Maple Ridge. Ice: all of those plus Langley. Langley gym drop-ins aren't published online yet.",
   infoH: "The fine print", discH: "Disclaimer", discP: "Drop-in Finder is independent and is not affiliated with, endorsed by or operated by any city, park board, recreation centre or arena. Schedules are copied from public sources and may be incomplete, out of date or wrong. Always confirm with the centre before you go.",
   privH: "Privacy", privP: "No accounts, and we don't collect personal information. Your filter and language choices are saved only in your own browser. If you use 'my current location', it stays in your browser and is only used to measure distances.",
@@ -662,7 +662,7 @@ const L = {
   fbSubject: "Commentaire sur Drop-in Finder", repSubject: (s, v) => `Problème avec une séance : ${s} à ${v}`,
   repBody: (s, v, c, d, tm) => `Séance : ${s}\nLieu : ${v}, ${c}\nQuand : ${d}, ${tm}\n\nLe problème :\n\n`,
   aboutH: "À propos", aboutP: "Imaginé par un joueur de ligue de garage bien ordinaire qui cherchait des heures de glace libres pour améliorer ses habiletés. Chaque ville et chaque aréna a son propre site et son propre système de réservation, et il voulait une façon plus facile de trouver du bâton-rondelle et d'autres séances de pratique quand il avait du temps. Drop-in Finder élargit l'idée à tous les sports libres des centres communautaires du Lower Mainland : terrains, gymnases et glace au même endroit. C'est ouvert à tous ceux qui sont dans la même situation, gratuit, indépendant et sans lien avec une ville ou une patinoire.",
-  srcH: "D'où viennent les heures", srcP: "Les heures viennent de ces sites officiels des villes et des services récréatifs, ainsi que de patinoires privées qui publient leurs séances libres. Les pages de réservation pour la glace et pour les gymnases de Vancouver, Delta et Port Moody sont vérifiées plusieurs fois par jour; les autres suivent l'horaire publié par chaque ville :",
+  srcH: "D'où viennent les heures", srcP: "Les heures viennent de ces sites officiels des villes et des services récréatifs, ainsi que de patinoires privées qui publient leurs séances libres. Les pages de réservation pour la glace, pour les gymnases de Vancouver, Surrey, Delta et Port Moody et pour le gymnase libre de North Vancouver sont vérifiées plusieurs fois par jour; les autres suivent l'horaire publié par chaque ville :",
   coverH: "Couverture", coverP: "Sports de gymnase et de raquette : Vancouver, Burnaby, North Vancouver, Surrey, Richmond, Coquitlam, Port Coquitlam (jeunes), Port Moody, New Westminster, Delta et Maple Ridge. Glace : toutes ces villes et Langley.",
   infoH: "Renseignements", discH: "Avis de non-responsabilité", discP: "Drop-in Finder est indépendant et n'est affilié à aucune ville, commission des parcs, centre récréatif ou aréna. Les horaires peuvent être incomplets, périmés ou erronés. Vérifiez toujours auprès du centre avant d'y aller.",
   privH: "Confidentialité", privP: "Aucun compte, aucune collecte de renseignements personnels. Vos choix de filtres et de langue restent dans votre navigateur. Votre position, si vous l'utilisez, sert seulement à calculer les distances.",
