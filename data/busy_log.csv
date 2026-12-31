@@ -1462,3 +1462,54 @@ date,day,start,rink,type,spots_left,registered,capacity,mins_before,source
 2026-12-31,Thu,735,George Preston Recreation Centre,Public Skate,0,,,1000,langley
 2027-01-02,Sat,570,West Vancouver Ice Arena,Stick & Puck,0,,,3715,west
 2027-01-04,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,0,,,6730,west
+2026-12-31,Thu,540,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,372,surrey
+2026-12-31,Thu,585,North Surrey Sport & Ice Complex,Stick & Puck,0,,,417,surrey
+2026-12-31,Thu,690,Surrey Sport & Leisure Complex,Stick & Puck,0,,,522,surrey
+2026-12-31,Thu,705,Surrey Sport & Leisure Complex,Drop-in Hockey,0,,,537,surrey
+2026-12-31,Thu,720,Surrey Sport & Leisure Complex,Drop-in Hockey,0,,,552,surrey
+2026-12-31,Thu,720,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,552,surrey
+2026-12-31,Thu,795,North Surrey Sport & Ice Complex,Stick & Puck,0,,,627,surrey
+2026-12-31,Thu,855,South Surrey Arena,Stick & Puck,0,,,687,surrey
+2027-01-01,Fri,660,South Surrey Arena,Stick & Puck,0,,,1932,surrey
+2027-01-01,Fri,750,South Surrey Arena,Stick & Puck,0,,,2022,surrey
+2027-01-01,Fri,840,South Surrey Arena,Stick & Puck,0,,,2112,surrey
+2027-01-02,Sat,600,Surrey Sport & Leisure Complex,Stick & Puck,0,,,3312,surrey
+2027-01-02,Sat,735,South Surrey Arena,Stick & Puck,0,,,3447,surrey
+2027-01-02,Sat,870,North Surrey Sport & Ice Complex,Drop-in Hockey,0,,,3582,surrey
+2027-01-02,Sat,990,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,3702,surrey
+2027-01-02,Sat,1185,Cloverdale Sport & Ice Complex,Drop-in Hockey,20,,,3897,surrey
+2027-01-06,Wed,990,North Surrey Sport & Ice Complex,Stick & Puck,6,,,9462,surrey
+2027-01-06,Wed,1020,Surrey Sport & Leisure Complex,Stick & Puck,6,,,9492,surrey
+2026-12-31,Thu,630,Cloverdale Sport & Ice Complex,Figure Skating,0,,,462,surrey
+2026-12-31,Thu,630,Cloverdale Sport & Ice Complex,Figure Skating,0,,,462,surrey
+2026-12-31,Thu,645,North Surrey Sport & Ice Complex,Figure Skating,0,,,477,surrey
+2026-12-31,Thu,645,North Surrey Sport & Ice Complex,Figure Skating,0,,,477,surrey
+2027-01-02,Sat,645,South Surrey Arena,Figure Skating,0,,,3357,surrey
+2027-01-02,Sat,795,Surrey Sport & Leisure Complex,Figure Skating,0,,,3507,surrey
+2027-01-02,Sat,795,Surrey Sport & Leisure Complex,Figure Skating,0,,,3507,surrey
+2026-12-31,Thu,675,Richmond Ice Centre,Stick & Puck,0,,,507,richmond
+2026-12-31,Thu,690,Richmond Ice Centre,Drop-in Hockey,0,,,522,richmond
+2027-01-04,Mon,690,Richmond Ice Centre,Drop-in Hockey,0,,,6282,richmond
+2027-01-06,Wed,540,Richmond Ice Centre,Figure Skating,20,,,9012,richmond
+2027-01-06,Wed,540,Richmond Ice Centre,Stick & Puck,20,,,9012,richmond
+2027-01-06,Wed,675,Richmond Ice Centre,Stick & Puck,20,,,9147,richmond
+2027-01-06,Wed,690,Richmond Ice Centre,Drop-in Hockey,0,,,9162,richmond
+2027-01-06,Wed,810,Richmond Ice Centre,Stick & Puck,20,,,9282,richmond
+2027-01-01,Fri,600,Minoru Arenas,Stick & Puck,0,,,1872,minoru
+2027-01-02,Sat,600,Minoru Arenas,Stick & Puck,0,,,3312,minoru
+2027-01-02,Sat,690,Minoru Arenas,Stick & Puck,0,,,3402,minoru
+2027-01-03,Sun,600,Minoru Arenas,Stick & Puck,0,,,4752,minoru
+2027-01-06,Wed,690,Minoru Arenas,Stick & Puck,19,,,9162,minoru
+2026-12-31,Thu,720,Port Moody Recreation Complex,Stick & Puck,0,,,552,port
+2026-12-31,Thu,540,Abbotsford Recreation Centre,Stick & Puck,0,,,372,abbotsford
+2027-01-06,Wed,690,Abbotsford Recreation Centre,Stick & Puck,35,,,9162,abbotsford
+2026-12-31,Thu,600,Matsqui Recreation Centre,Stick & Puck,0,,,432,abbotsford
+2027-01-06,Wed,465,Centennial Arena,Drop-in Hockey,19,,,8937,white
+2027-01-06,Wed,810,Centennial Arena,Stick & Puck,20,,,9282,white
+2026-12-31,Thu,720,Queen's Park Arena,Figure Skating,0,,,552,new
+2026-12-31,Thu,675,Aldergrove Community Centre,Public Skate,0,,,507,langley
+2026-12-31,Thu,735,George Preston Recreation Centre,Public Skate,0,,,567,langley
+2027-01-06,Wed,435,Canlan Sports Langley Twin Rinks,Stick & Puck,,0,24,8907,canlan
+2027-01-02,Sat,570,West Vancouver Ice Arena,Stick & Puck,0,,,3282,west
+2027-01-04,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,0,,,6297,west
+2027-01-06,Wed,495,West Vancouver Ice Arena,Drop-in Hockey,19,,,8967,west
