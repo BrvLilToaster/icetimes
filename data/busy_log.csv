@@ -1513,3 +1513,45 @@ date,day,start,rink,type,spots_left,registered,capacity,mins_before,source
 2027-01-02,Sat,570,West Vancouver Ice Arena,Stick & Puck,0,,,3282,west
 2027-01-04,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,0,,,6297,west
 2027-01-06,Wed,495,West Vancouver Ice Arena,Drop-in Hockey,19,,,8967,west
+2026-12-31,Thu,795,North Surrey Sport & Ice Complex,Stick & Puck,0,,,5,surrey
+2026-12-31,Thu,855,South Surrey Arena,Stick & Puck,0,,,65,surrey
+2027-01-01,Fri,660,South Surrey Arena,Stick & Puck,0,,,1310,surrey
+2027-01-01,Fri,750,South Surrey Arena,Stick & Puck,0,,,1400,surrey
+2027-01-01,Fri,840,South Surrey Arena,Stick & Puck,0,,,1490,surrey
+2027-01-02,Sat,600,Surrey Sport & Leisure Complex,Stick & Puck,0,,,2690,surrey
+2027-01-02,Sat,630,North Surrey Sport & Ice Complex,Stick & Puck,0,,,2720,surrey
+2027-01-02,Sat,735,South Surrey Arena,Stick & Puck,0,,,2825,surrey
+2027-01-02,Sat,870,North Surrey Sport & Ice Complex,Drop-in Hockey,0,,,2960,surrey
+2027-01-02,Sat,900,North Surrey Sport & Ice Complex,Stick & Puck,0,,,2990,surrey
+2027-01-02,Sat,990,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,3080,surrey
+2027-01-03,Sun,600,Surrey Sport & Leisure Complex,Stick & Puck,20,,,4130,surrey
+2027-01-03,Sun,645,South Surrey Arena,Stick & Puck,17,,,4175,surrey
+2027-01-03,Sun,660,Cloverdale Sport & Ice Complex,Drop-in Hockey,19,,,4190,surrey
+2027-01-03,Sun,660,Cloverdale Sport & Ice Complex,Stick & Puck,18,,,4190,surrey
+2027-01-03,Sun,720,Surrey Sport & Leisure Complex,Drop-in Hockey,13,,,4250,surrey
+2027-01-03,Sun,735,South Surrey Arena,Stick & Puck,0,,,4265,surrey
+2027-01-03,Sun,750,Cloverdale Sport & Ice Complex,Stick & Puck,16,,,4280,surrey
+2026-12-31,Thu,840,Cloverdale Sport & Ice Complex,Figure Skating,11,,,50,surrey
+2027-01-02,Sat,645,South Surrey Arena,Figure Skating,0,,,2735,surrey
+2027-01-02,Sat,795,Surrey Sport & Leisure Complex,Figure Skating,0,,,2885,surrey
+2027-01-02,Sat,795,Surrey Sport & Leisure Complex,Figure Skating,0,,,2885,surrey
+2027-01-03,Sun,540,North Surrey Sport & Ice Complex,Figure Skating,17,,,4070,surrey
+2027-01-03,Sun,570,Cloverdale Sport & Ice Complex,Figure Skating,1,,,4100,surrey
+2027-01-03,Sun,615,Surrey Sport & Leisure Complex,Figure Skating,20,,,4145,surrey
+2027-01-03,Sun,645,North Surrey Sport & Ice Complex,Figure Skating,19,,,4175,surrey
+2027-01-03,Sun,780,Surrey Sport & Leisure Complex,Figure Skating,9,,,4310,surrey
+2026-12-31,Thu,810,Richmond Ice Centre,Stick & Puck,0,,,20,richmond
+2027-01-04,Mon,690,Richmond Ice Centre,Drop-in Hockey,0,,,5660,richmond
+2027-01-06,Wed,690,Richmond Ice Centre,Drop-in Hockey,0,,,8540,richmond
+2027-01-01,Fri,600,Minoru Arenas,Stick & Puck,0,,,1250,minoru
+2027-01-02,Sat,600,Minoru Arenas,Stick & Puck,0,,,2690,minoru
+2027-01-02,Sat,690,Minoru Arenas,Stick & Puck,0,,,2780,minoru
+2027-01-03,Sun,600,Minoru Arenas,Stick & Puck,0,,,4130,minoru
+2027-01-01,Fri,615,Abbotsford Recreation Centre,Stick & Puck,0,,,1265,abbotsford
+2027-01-01,Fri,690,Aldergrove Community Centre,Public Skate,0,,,1340,langley
+2027-01-04,Mon,720,Canlan Ice Sports North Shore,Stick & Puck,,0,24,5690,canlan
+2027-01-05,Tue,720,Canlan Ice Sports North Shore,Stick & Puck,,0,24,7130,canlan
+2027-01-05,Tue,795,Canlan Ice Sports North Shore,Figure Skating,,0,24,7205,canlan
+2027-01-06,Wed,720,Canlan Ice Sports North Shore,Stick & Puck,,0,24,8570,canlan
+2027-01-02,Sat,570,West Vancouver Ice Arena,Stick & Puck,0,,,2660,west
+2027-01-04,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,0,,,5675,west
