@@ -116,38 +116,78 @@ def van_centre(name):
     return VAN_ALIAS.get(n, n)
 
 
-def fetch_vancouver(page):
-    page.goto(f"{VAN}/calendars?onlineSiteId=0&defaultCalendarId=5&displayType=0&view=2", wait_until="networkidle", timeout=90000)
+def fetch_activenet(page, base, cals, dump, start_cal):
+    """ActiveNet calendars, as the calendar page loads them: {cal id: {name, centers, events}}. cals=None tries ids 1-60
+    (Burnaby's calendar ids aren't listed anywhere we can read, and most ids between are fitness, ice or empty)."""
+    page.goto(f"{base}/calendars?onlineSiteId=0" + (f"&defaultCalendarId={start_cal}&displayType=0&view=2" if start_cal else ""),
+              wait_until="networkidle", timeout=90000)
     res = {}
-    for cid, name in VAN_CALS.items():
-        f = json.loads(page.evaluate(FETCH_JS, [f"{VAN}/rest/onlinecalendar/filters?locale=en-US", {"calendar_id": cid}]))
-        centres = [c["id"] for c in f["body"]["center"]]
+    for cid in (cals or range(1, 61)):
+        try:
+            f = json.loads(page.evaluate(FETCH_JS, [f"{base}/rest/onlinecalendar/filters?locale=en-US", {"calendar_id": cid}]))
+            centres = [c["id"] for c in (f.get("body") or {}).get("center") or []]
+        except Exception:
+            if cals:
+                raise
+            continue
+        if not centres:
+            continue
         body = {"calendar_id": cid, "center_ids": centres, "display_all": 0, "search_start_time": "", "search_end_time": "",
                 "facility_ids": [], "activity_category_ids": [], "activity_sub_category_ids": [], "activity_ids": [],
                 "activity_min_age": None, "activity_max_age": None, "event_type_ids": []}
-        ev = json.loads(page.evaluate(FETCH_JS, [f"{VAN}/rest/onlinecalendar/multicenter/events?locale=en-US", body]))
+        ev = json.loads(page.evaluate(FETCH_JS, [f"{base}/rest/onlinecalendar/multicenter/events?locale=en-US", body]))
         for ce in ev["body"]["center_events"]:
             for e in ce["events"]:
                 e.pop("description", None); e.pop("instructors", None); e.pop("price", None)
-        res[str(cid)] = {"name": name, "centers": f["body"]["center"], "events": ev["body"]["center_events"]}
-        page.wait_for_timeout(1500)
+        if DEBUG:
+            print(f"   {base.rsplit('/', 1)[1]} calendar {cid}: {sum(len(ce['events']) for ce in ev['body']['center_events'])} events,",
+                  ", ".join(c.get("name", "") for c in f["body"]["center"])[:160])
+        res[str(cid)] = {"name": (cals or {}).get(cid, str(cid)) if isinstance(cals, dict) else str(cid),
+                         "centers": f["body"]["center"], "events": ev["body"]["center_events"]}
+        page.wait_for_timeout(1500 if cals else 400)
+    if not res:
+        raise RuntimeError("no calendars read")
     if DEBUG:
-        (DEBUG / "van_gym.json").write_text(json.dumps(res))
+        (DEBUG / dump).write_text(json.dumps(res))
     return res
 
 
-def van_rows(res, first, last):
+def fetch_vancouver(page):
+    return fetch_activenet(page, VAN, VAN_CALS, "van_gym.json", 5)
+
+
+# ---------------------------------------------------------------- Burnaby (ActiveNet too: every gym drop-in is a "Reserve In Advance" session)
+BUR = "https://anc.ca.apm.activecommunities.com/burnaby"
+
+
+def bur_centre(name):
+    return re.sub(r"\s*\([A-Z]{2,5}\)\s*$", "", name.strip().lstrip("*")).strip()
+
+
+def bur_room(fac, venue):
+    return re.sub(r"^[A-Z]{2,5}\s+", "", fac).strip()
+
+
+# ActiveNet cities read by trying calendar ids (see fetch_activenet). Both publish every gym drop-in there (Burnaby's as
+# "Reserve In Advance" sessions, Port Coquitlam's on its "Drop-in Calendars"), so each covers its whole city.
+AN_GYM = [
+    {"city": "Burnaby", "base": BUR, "start": 1, "dump": "bur_gym.json"},
+    {"city": "Port Coquitlam", "base": "https://anc.ca.apm.activecommunities.com/cityofportcoquitlam", "start": None, "dump": "poco_gym.json"},
+]
+
+
+def van_rows(res, first, last, city="Vancouver", centre=None, room_of=None):
     rows, seen = [], set()
     for cal in res.values():
         for ce in cal["events"]:
-            venue = van_centre(ce["center_name"])
+            venue = (centre or van_centre)(ce["center_name"])
             for e in ce["events"]:
                 d = dt.date.fromisoformat(e["start_time"][:10])
                 if not first <= d <= last:
                     continue
-                raw = e["title"]
+                raw = re.sub(r"^\s*Reserve In Advance\s*:\s*", "", e["title"], flags=re.I)
                 sport = sport_of(raw)
-                if not sport or not is_dropin(raw, venue):
+                if not sport or sport in ICE or not is_dropin(raw, venue):
                     if DEBUG:
                         print(f"   skipped {d} {venue[:22]:22} {raw}")
                     continue
@@ -159,9 +199,9 @@ def van_rows(res, first, last):
                     continue
                 seen.add(key)
                 fac = (e.get("facilities") or [{}])[0].get("facility_name", "")
-                room = re.sub(r"\s*-\s*" + re.escape(venue.split()[0]) + r".*$", "", fac).strip()
+                room = room_of(fac, venue) if room_of else re.sub(r"\s*-\s*" + re.escape(venue.split()[0]) + r".*$", "", fac).strip()
                 rows.append({"date": d.isoformat(), "start": start, "end": end, "sport": sport, "session": tidy(raw),
-                             "venue": venue, "city": "Vancouver", "room": room, "link": e.get("activity_detail_url", "")})
+                             "venue": venue, "city": city, "room": room, "link": e.get("activity_detail_url", "")})
     return rows
 
 
@@ -381,6 +421,9 @@ def main():
         fetchers = []
         if (d / "van_gym.json").exists():
             fetchers.append(("Vancouver", lambda f, l: (van_rows(json.loads((d / "van_gym.json").read_text()), f, l), l)))
+        for a in AN_GYM:
+            if (d / a["dump"]).exists():
+                fetchers.append((a["city"], lambda f, l, a=a: (van_rows(json.loads((d / a["dump"]).read_text()), f, l, a["city"], bur_centre, bur_room), l)))
         for src in PM_GYM:
             if (d / src["dump"]).exists():
                 fetchers.append((src["city"], lambda f, l, src=src: pm_rows((d / src["dump"]).read_text(), src, f, l)))
@@ -396,12 +439,17 @@ def main():
         def van(f, l):
             return van_rows(fetch_vancouver(page), f, l), l
 
+        def an(a):
+            def go(f, l):
+                return van_rows(fetch_activenet(page, a["base"], None, a["dump"], a["start"]), f, l, a["city"], bur_centre, bur_room), l
+            return a["city"], go
+
         def pm(src):
             def go(f, l):
                 txt, exhausted = fetch_pm(page, src, l)
                 return pm_rows(txt, src, f, l, exhausted)
             return src["city"], go
-        rows, cover, failed = collect(today, [("Vancouver", van)] + [pm(src) for src in PM_GYM])
+        rows, cover, failed = collect(today, [("Vancouver", van)] + [an(a) for a in AN_GYM] + [pm(src) for src in PM_GYM])
         b.close()
     venue_cover(cover)
     if DEBUG:
