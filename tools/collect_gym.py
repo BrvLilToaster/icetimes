@@ -244,6 +244,10 @@ for _cal, _dump in [("e827dd8f-aa12-4dcd-9cdb-5cf4fcf24c30", "coq_adult.txt"), (
                     ("318d5236-c907-4009-8e63-9221625dd015", "coq_youth.txt")]:
     PM_GYM.append({"city": "Coquitlam", "dump": _dump, "strip": COQ_STRIP, "venues": COQ_VENUES, "cover_match": True,
                    "url": PM.format(host="cityofcoquitlam.perfectmind.com", path="23902/Clients", cal=_cal, wid="15f6af07-39c5-473e-b053-96653f77a406")})
+# Maple Ridge: its Sports "Drop In" list holds every gym drop-in (pre-registered or not) at both centres.
+PM_GYM.append({"city": "Maple Ridge", "dump": "mapleridge_gym.txt",
+               "url": PM.format(host="cityofmapleridge.perfectmind.com", path="23724/Reports", cal="c5a5eb17-a845-4e7e-aa66-6d436207c7de", wid="47fd20cf-24b1-4cbe-89a0-d25473cacb49"),
+               "venues": [("Maple Ridge Leisure Centre", "Maple Ridge Leisure Centre"), ("Albion Community Centre", "Albion Community Centre")]})
 # North Vancouver (NVRC): the "Open Gym Schedules" list. Its other sports aren't on a list we can read yet, so its cover
 # names the one sport (cover_sports) and the city's other sports keep their weekly times. Titles carry the price, centre,
 # weekday and time ("$3 Open Gym 8yrs+ Parkgate Thursday 2:15- 4:00pm"), which "strip" removes.
@@ -327,7 +331,9 @@ def pm_rows(txt, src, first, last, exhausted=False):
         if src.get("strip"):
             name = src["strip"].sub("", name).strip() or name
         status = " ".join(lines[i + 2:i + 5])
-        room = loc.rsplit(" - ", 1)[1].strip() if " - " in loc else ""
+        parts = [x.strip() for x in loc.split(" - ")]
+        parts = [x for x in parts[1:] if x and x != venue and not x.isdigit()] or parts[1:]   # "X Centre - Gymnasium Full - X Centre"
+        room = re.sub(r"^" + re.escape(venue.split()[0]) + r"\s+", "", parts[-1]) if parts else ""
         rows.append({"date": cur.isoformat(), "start": mins_12(m.group(1)), "end": mins_12(m.group(2)), "sport": sport,
                      "session": name, "venue": venue, "city": src["city"], "room": room, "link": src["url"],
                      "full": bool(re.search(r"\bfull\b|waitlist", status, re.I)), "cancelled": cancelled})
