@@ -1674,3 +1674,61 @@ date,day,start,rink,type,spots_left,registered,capacity,mins_before,source
 2027-01-01,Fri,810,George Preston Recreation Centre,Public Skate,0,,,1133,langley
 2027-01-02,Sat,570,West Vancouver Ice Arena,Stick & Puck,0,,,2333,west
 2027-01-04,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,0,,,5348,west
+2027-01-01,Fri,660,South Surrey Arena,Stick & Puck,0,,,471,surrey
+2027-01-01,Fri,750,South Surrey Arena,Stick & Puck,0,,,561,surrey
+2027-01-01,Fri,840,South Surrey Arena,Stick & Puck,0,,,651,surrey
+2027-01-02,Sat,600,Surrey Sport & Leisure Complex,Stick & Puck,0,,,1851,surrey
+2027-01-02,Sat,615,Surrey Sport & Leisure Complex,Stick & Puck,0,,,1866,surrey
+2027-01-02,Sat,630,North Surrey Sport & Ice Complex,Stick & Puck,0,,,1881,surrey
+2027-01-02,Sat,735,South Surrey Arena,Stick & Puck,0,,,1986,surrey
+2027-01-02,Sat,870,North Surrey Sport & Ice Complex,Drop-in Hockey,0,,,2121,surrey
+2027-01-02,Sat,900,North Surrey Sport & Ice Complex,Stick & Puck,0,,,2151,surrey
+2027-01-02,Sat,990,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,2241,surrey
+2027-01-03,Sun,720,Surrey Sport & Leisure Complex,Drop-in Hockey,0,,,3411,surrey
+2027-01-03,Sun,735,South Surrey Arena,Stick & Puck,0,,,3426,surrey
+2027-01-03,Sun,750,Cloverdale Sport & Ice Complex,Stick & Puck,0,,,3441,surrey
+2027-01-07,Thu,900,Newton Arena,Stick & Puck,6,,,9351,surrey
+2027-01-07,Thu,915,Cloverdale Arena,Stick & Puck,6,,,9366,surrey
+2027-01-02,Sat,645,South Surrey Arena,Figure Skating,0,,,1896,surrey
+2027-01-02,Sat,705,North Surrey Sport & Ice Complex,Figure Skating,0,,,1956,surrey
+2027-01-02,Sat,795,Surrey Sport & Leisure Complex,Figure Skating,0,,,2046,surrey
+2027-01-03,Sun,570,Cloverdale Sport & Ice Complex,Figure Skating,0,,,3261,surrey
+2027-01-03,Sun,780,Surrey Sport & Leisure Complex,Figure Skating,0,,,3471,surrey
+2027-01-04,Mon,690,Richmond Ice Centre,Drop-in Hockey,0,,,4821,richmond
+2027-01-06,Wed,690,Richmond Ice Centre,Drop-in Hockey,0,,,7701,richmond
+2027-01-07,Thu,540,Richmond Ice Centre,Stick & Puck,20,,,8991,richmond
+2027-01-07,Thu,675,Richmond Ice Centre,Stick & Puck,20,,,9126,richmond
+2027-01-07,Thu,690,Richmond Ice Centre,Drop-in Hockey,16,,,9141,richmond
+2027-01-07,Thu,810,Richmond Ice Centre,Stick & Puck,20,,,9261,richmond
+2027-01-01,Fri,600,Minoru Arenas,Stick & Puck,0,,,411,minoru
+2027-01-02,Sat,600,Minoru Arenas,Stick & Puck,0,,,1851,minoru
+2027-01-02,Sat,690,Minoru Arenas,Stick & Puck,0,,,1941,minoru
+2027-01-03,Sun,600,Minoru Arenas,Stick & Puck,0,,,3291,minoru
+2027-01-01,Fri,615,Abbotsford Recreation Centre,Stick & Puck,0,,,426,abbotsford
+2027-01-07,Thu,555,Abbotsford Recreation Centre,Figure Skating,35,,,9006,abbotsford
+2027-01-07,Thu,630,Queen's Park Arena,Adult Public Skate,50,,,9081,new
+2027-01-01,Fri,690,Aldergrove Community Centre,Public Skate,0,,,501,langley
+2027-01-01,Fri,735,George Preston Recreation Centre,Stick & Puck,0,,,546,langley
+2027-01-01,Fri,780,Aldergrove Community Centre,Stick & Puck,0,,,591,langley
+2027-01-01,Fri,810,George Preston Recreation Centre,Public Skate,0,,,621,langley
+2027-01-01,Fri,690,Canlan Sports Scotia Barn,Public Skate,,2,100,501,canlan
+2027-01-07,Thu,435,Canlan Sports Scotia Barn,Stick & Puck,,0,30,8886,canlan
+2027-01-07,Thu,540,Canlan Sports Scotia Barn,Stick & Puck,,0,25,8991,canlan
+2027-01-07,Thu,615,Canlan Sports Scotia Barn,Stick & Puck,,0,30,9066,canlan
+2027-01-07,Thu,620,Canlan Sports Scotia Barn,Public Skate,,0,50,9071,canlan
+2027-01-07,Thu,660,Canlan Sports Scotia Barn,Drop-in Hockey,,0,25,9111,canlan
+2027-01-07,Thu,690,Canlan Sports Scotia Barn,Stick & Puck,,0,20,9141,canlan
+2027-01-07,Thu,720,Canlan Sports Scotia Barn,Stick & Puck,,1,24,9171,canlan
+2027-01-07,Thu,795,Canlan Sports Scotia Barn,Figure Skating,,0,24,9246,canlan
+2027-01-07,Thu,860,Canlan Sports Scotia Barn,Public Skate,,0,50,9311,canlan
+2027-01-07,Thu,885,Canlan Sports Scotia Barn,Stick & Puck,,0,12,9336,canlan
+2027-01-07,Thu,915,Canlan Sports Scotia Barn,Stick & Puck,,0,30,9366,canlan
+2027-01-07,Thu,930,Canlan Sports Scotia Barn,Stick & Puck,,0,30,9381,canlan
+2027-01-07,Thu,880,Canlan Sports Scotia Barn,Stick & Puck,,0,25,9331,canlan
+2027-01-07,Thu,720,Canlan Ice Sports North Shore,Stick & Puck,,1,24,9171,canlan
+2027-01-07,Thu,795,Canlan Ice Sports North Shore,Figure Skating,,0,24,9246,canlan
+2027-01-02,Sat,570,West Vancouver Ice Arena,Stick & Puck,0,,,1821,west
+2027-01-03,Sun,825,West Vancouver Ice Arena,Stick & Puck,0,,,3516,west
+2027-01-04,Mon,705,West Vancouver Ice Arena,Drop-in Hockey,0,,,4836,west
+2027-01-07,Thu,705,West Vancouver Ice Arena,Drop-in Hockey,0,,,9156,west
+2027-01-07,Thu,795,West Vancouver Ice Arena,Drop-in Hockey,20,,,9246,west
