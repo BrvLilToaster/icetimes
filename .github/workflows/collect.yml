@@ -1,5 +1,5 @@
 # Reads public booking lists several times a day: ice (Surrey, Canlan and more, tools/collect.py), gym & court drop-ins for the sports finder
-# (Vancouver, Burnaby, Port Coquitlam, Delta, Port Moody, Surrey, North Vancouver: tools/collect_gym.py), the Edmonton-area schedules (tools/collect_edmonton.py)
+# (Vancouver, Burnaby, Port Coquitlam, Coquitlam, Delta, Port Moody, Surrey, North Vancouver: tools/collect_gym.py), the Edmonton-area schedules (tools/collect_edmonton.py)
 # and the Calgary-area schedules (tools/collect_calgary.py).
 # It updates the sessions on icetimes.ca.
 # Read-only: it never signs in, books or adds to a cart. See tools/collect.py.

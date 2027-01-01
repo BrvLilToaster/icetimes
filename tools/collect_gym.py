@@ -60,7 +60,7 @@ def sport_of(name):
 NOT_DROPIN = re.compile(r"camp|clinic|lesson|class\b|course|program|development|academy|sportball|boxing|private|rental|"
                         r"league|tournament|tryout|team practice|skills|fundamentals|intro to|learn to|instruction|training|"
                         r"series|coached|ntrp|journey|ballers|future bounce|foamball|mini tennis|junior tennis|smash|"
-                        r"court reservation|goalie|indoor tennis|micro|\btots?\b|preschool|parent\s*/\s*child|"
+                        r"court reservation|reserve court|classic|3 on 3|goalie|indoor tennis|micro|\btots?\b|preschool|parent\s*/\s*child|"
                         r"\bgr\.\s*\d", re.I)
 KIDS_AGES = re.compile(r"\b\d{1,2}\s*-\s*(\d{1,2})\s*yrs?\b", re.I)     # "(5-8yrs)", "Tennis 7-10 yrs": children's programs
 
@@ -160,8 +160,16 @@ def fetch_vancouver(page):
 BUR = "https://anc.ca.apm.activecommunities.com/burnaby"
 
 
+AN_ALIAS = {"Rosemary Brown Recreation Centre": "Rosemary Brown Rec Centre",       # its name on the ice finder
+            "Temporary Cameron Community Centre & Library": "Temporary Cameron Community Centre"}
+# Venues with no weekly rows on the page to borrow an address from.
+EXTRA_ADDR = {"Rosemary Brown Rec Centre": "7789 18th St, Burnaby",
+              "Temporary Cameron Community Centre": "110-9855 Austin Ave (Lougheed mall), Burnaby"}
+
+
 def bur_centre(name):
-    return re.sub(r"\s*\([A-Z]{2,5}\)\s*$", "", name.strip().lstrip("*")).strip()
+    n = re.sub(r"\s*\([A-Z]{2,5}\)\s*$", "", name.strip().lstrip("*")).strip()
+    return AN_ALIAS.get(n, n)
 
 
 def bur_room(fac, venue):
@@ -226,6 +234,16 @@ PM_GYM = [
                 ("Fraser Heights Recreation Centre", "Fraser Heights Recreation Centre"), ("Chuck Bailey Recreation Centre", "Chuck Bailey Recreation Centre"),
                 ("Fleetwood Community Centre", "Fleetwood Community Centre"), ("Bridgeview Community Centre", "Bridgeview Community Centre")]},
 ]
+# Coquitlam: its "Drop In (Pre-registration Recommended)" lists (Adult, All Ages, Youth). Walk-in youth and family times
+# aren't on them, so the cover matches session by session (cover_match). Titles start with the centre ("Pinetree Pickleball").
+COQ_VENUES = [("Pinetree Community Centre", "Pinetree Community Centre"), ("Centennial Activity Centre", "Centennial Activity Centre"),
+              ("Maillardville Community Centre", "Maillardville Community Centre"), ("Poirier Forum", "Poirier Forum"),
+              ("Poirier Sport", "Poirier Forum"), ("Smiling Creek", "Smiling Creek Activity Centre"), ("Summit Community Centre", "Summit Community Centre")]
+COQ_STRIP = re.compile(r"^(Pinetree|Centennial|Maillardville|Forum|Poirier|Smiling Creek|Summit|Glen Pine|Dogwood)\s+", re.I)
+for _cal, _dump in [("e827dd8f-aa12-4dcd-9cdb-5cf4fcf24c30", "coq_adult.txt"), ("755afede-4c5a-49f0-ba97-7daedfb1aa4b", "coq_allages.txt"),
+                    ("318d5236-c907-4009-8e63-9221625dd015", "coq_youth.txt")]:
+    PM_GYM.append({"city": "Coquitlam", "dump": _dump, "strip": COQ_STRIP, "venues": COQ_VENUES, "cover_match": True,
+                   "url": PM.format(host="cityofcoquitlam.perfectmind.com", path="23902/Clients", cal=_cal, wid="15f6af07-39c5-473e-b053-96653f77a406")})
 # North Vancouver (NVRC): the "Open Gym Schedules" list. Its other sports aren't on a list we can read yet, so its cover
 # names the one sport (cover_sports) and the city's other sports keep their weekly times. Titles carry the price, centre,
 # weekday and time ("$3 Open Gym 8yrs+ Parkgate Thursday 2:15- 4:00pm"), which "strip" removes.
@@ -347,7 +365,7 @@ def to_compact(rows, data):
     # The weekly rows' own names for the same slot (e.g. "Drop-in Pickleball (int/adv)"), where the list's title is the same game.
     ours = {(r[0], r[1], S[r[5]], SPK[r[3]]): S[r[4]] for r in data["r"] if SPK[r[3]] not in ICE}
     for r in sorted(rows, key=lambda r: (r["date"], r["start"], r["venue"], r["session"])):
-        base = by_venue.get(r["venue"]) or {**by_city.get(r["city"], {}), "address": ""}
+        base = by_venue.get(r["venue"]) or {**by_city.get(r["city"], {}), "address": EXTRA_ADDR.get(r["venue"], "")}
         d = dt.date.fromisoformat(r["date"])
         own = ours.get(((d.weekday() + 1) % 7, r["start"], r["venue"], r["sport"]))
         if own and own.lower().startswith(re.sub(r"\s*\(.*$", "", r["session"]).lower()[:8]):
@@ -388,6 +406,9 @@ def venue_cover(cover):
         if src.get("cover_sports"):      # [from, to, venues or null, sports]
             c = cover[src["city"]]
             cover[src["city"]] = c[:2] + [c[2] if len(c) > 2 else None, src["cover_sports"]]
+        if src.get("cover_match"):       # [from, to, venues, sports, 1]: weekly rows give way only to an overlapping live session
+            c = cover[src["city"]] + [None, None]
+            cover[src["city"]] = c[:2] + [c[2], c[3], 1]
     return cover
 
 
