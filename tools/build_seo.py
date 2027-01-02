@@ -183,7 +183,8 @@ def events_ld(rows, place, upd, city, kind):
         pr = price_of(cost)
         if pr is not None:
             ev["isAccessibleForFree"] = pr == "0"
-            ev["offers"] = {"@type": "Offer", "price": pr, "priceCurrency": "CAD", "url": f"{SITE}/how-to-book/#{htb_anchor(city)}"}
+        ev["offers"] = offer_ld(cost, city)
+        ev["organizer"] = organizer_ld({"rink": place["name"] if isinstance(place, dict) else ""}, city, place)
         out.append(ev)
     return out
 
@@ -269,6 +270,27 @@ def organizer_of(r, city):
     return {"West Vancouver": "District of West Vancouver"}.get(city, f"City of {city}")
 
 
+def organizer_ld(r, city, place):
+    """Google wants a url on the organizer: the session's own booking page, else the city's official booking page."""
+    link = r.get("link") or ""
+    if not link.startswith("http"):
+        hb = {x[0]: x for x in HOW_TO_BOOK}.get(htb_anchor(city, r.get("priv")))
+        link = next((u for _, u in (hb[5] if hb else []) if u.startswith("http")), "") or ev_url(place)
+    return {"@type": "Organization", "name": organizer_of(r, city), "url": link}
+
+
+def offer_ld(cost, city, priv=False, full=False, spots=None, start=None):
+    """Every event gets an offer (Google flags events without one); the price only when the rink posts it."""
+    o = {"@type": "Offer", "priceCurrency": "CAD", "url": f"{SITE}/how-to-book/#{htb_anchor(city, priv)}",
+         "availability": "https://schema.org/" + ("SoldOut" if full else "LimitedAvailability" if isinstance(spots, int) and spots <= 3 else "InStock")}
+    pr = price_of(cost)
+    if pr is not None:
+        o["price"] = pr
+    if start:
+        o["validFrom"] = (start - datetime.timedelta(days=3)).isoformat()
+    return o
+
+
 def dated_events(rows, place, city):
     """One schema.org Event per real session in the next 7 days."""
     out = []
@@ -281,7 +303,7 @@ def dated_events(rows, place, city):
         ev = {"@type": "Event", "name": name if label.lower() in name.lower() else f"{name} ({label})",
               "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "eventStatus": "https://schema.org/EventScheduled",
               "startDate": st.isoformat(), "endDate": en.isoformat(), "location": ev_location(place), "url": ev_url(place),
-              "organizer": {"@type": "Organization", "name": organizer_of(r, city)},
+              "organizer": organizer_ld(r, city, place),
               "description": ", ".join(x for x in [label, f"ages {ages}" if ages and ages[0].isdigit() else ages, cost] if x)}
         spots = r.get("spots")
         if isinstance(spots, int) and spots < 100:
@@ -289,8 +311,7 @@ def dated_events(rows, place, city):
         pr = price_of(cost)
         if pr is not None:
             ev["isAccessibleForFree"] = pr == "0"
-            ev["offers"] = {"@type": "Offer", "price": pr, "priceCurrency": "CAD", "url": f"{SITE}/how-to-book/#{htb_anchor(city, r.get('priv'))}",
-                            "availability": "https://schema.org/" + ("SoldOut" if r.get("full") else "LimitedAvailability" if isinstance(spots, int) and spots <= 3 else "InStock")}
+        ev["offers"] = offer_ld(cost, city, r.get("priv"), r.get("full"), spots, st)
         out.append(ev)
     return out
 
